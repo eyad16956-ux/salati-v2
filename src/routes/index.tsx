@@ -1215,7 +1215,7 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
     { id: "home", icon: Moon, label: t("home", lang) },
     { id: "dhikr", icon: Hand, label: t("dhikrTitle", lang) },
     { id: "garden" as any, icon: Sprout, label: lang === "ar" ? "حديقتي" : "Garden", onClick: () => navigate({ to: "/garden" }) },
-    { id: "assistant", icon: Sparkles, label: lang === "ar" ? "المساعد" : "Assistant", onClick: () => navigate({ to: "/assistant" }) },
+    { id: "assistant", icon: Sparkles, label: lang === "ar" ? ASSISTANT_NAME : "Bayan", onClick: () => navigate({ to: "/assistant" }) },
     { id: "quran", icon: BookOpen, label: t("quranTitle", lang) },
     { id: "calendar", icon: Calendar, label: t("calendar", lang) },
     { id: "social" as any, icon: Users, label: lang === "ar" ? "مجتمع" : "Social", onClick: () => navigate({ to: "/social" }) },

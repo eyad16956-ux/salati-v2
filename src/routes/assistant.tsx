@@ -2,8 +2,9 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
+import bayanIcon from "@/assets/bayan-icon.jpg";
 import {
-  Sparkles, Send, Loader2, Plus, Trash2, Menu, ArrowRight, LogOut, MessageCircle,
+  Send, Loader2, Plus, Trash2, Menu, ArrowRight, LogOut, MessageCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/assistant")({ component: AssistantPage });
@@ -102,8 +103,8 @@ function TrialChat() {
     <div className="flex min-h-screen flex-col bg-background text-foreground" dir="rtl">
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
         <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
-            <Sparkles className="h-5 w-5 text-primary" />
+          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-primary/10">
+            <img src={bayanIcon} alt="بيان" className="h-9 w-9 rounded-full object-cover" />
           </div>
           <div>
             <h1 className="text-sm font-bold">{ASSISTANT_NAME}</h1>
@@ -339,8 +340,8 @@ function ChatShell({ userId }: { userId: string }) {
             <button onClick={() => setSidebarOpen(true)} className="md:hidden">
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10">
-              <Sparkles className="h-5 w-5 text-primary" />
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-primary/10">
+              <img src={bayanIcon} alt="بيان" className="h-9 w-9 rounded-full object-cover" />
             </div>
             <div>
               <h1 className="text-sm font-bold">{ASSISTANT_NAME}</h1>
@@ -422,8 +423,8 @@ function UserBubble({ content }: { content: string }) {
 function AssistantBubble({ content }: { content: string }) {
   return (
     <div className="flex items-start gap-2">
-      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10">
-        <Sparkles className="h-4 w-4 text-primary" />
+      <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10">
+        <img src={bayanIcon} alt="بيان" className="h-7 w-7 rounded-full object-cover" />
       </div>
       <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tl-sm bg-muted px-4 py-2.5 text-sm leading-7 text-foreground">
         {content}
