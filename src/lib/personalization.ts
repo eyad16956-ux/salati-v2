@@ -55,24 +55,30 @@ export const MOOD_DUAS: Record<MoodId, DuaItem[]> = {
 };
 
 /* ============ Daily content engine ============ */
+// نصوص الآيات مسحوبة حرفياً (الرسم العثماني) من api.alquran.cloud بنسخة quran-uthmani،
+// والترجمة من نسخة en.sahih، بتاريخ 29 ديسمبر 2026. مش من الذاكرة.
+// مثال: https://api.alquran.cloud/v1/ayah/2:153/quran-uthmani
+// اسم السورة ورقم الآية مكتوبين جوه النص نفسه، فمفيش تغيير في الواجهة.
 export const DAILY_AYAHS: DuaItem[] = [
-  { ar: "إن مع العسر يسرا.", en: "Indeed, with hardship comes ease. (94:6)" },
-  { ar: "وبشّر الصابرين.", en: "And give good tidings to the patient. (2:155)" },
-  { ar: "وأقم الصلاة لذكري.", en: "And establish prayer for My remembrance. (20:14)" },
-  { ar: "ومن يتوكل على الله فهو حسبه.", en: "Whoever puts their trust in Allah — He is sufficient for them. (65:3)" },
-  { ar: "إن الله مع الصابرين.", en: "Indeed, Allah is with the patient. (2:153)" },
-  { ar: "فاذكروني أذكركم.", en: "So remember Me; I will remember you. (2:152)" },
-  { ar: "ولا تيأسوا من روح الله.", en: "And do not despair of the mercy of Allah. (12:87)" },
+  { ar: "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا (سورة الشرح، الآيتان 5-6)", en: "For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease. (Surah Ash-Sharh, 5-6)" },
+  { ar: "وَلَنَبْلُوَنَّكُم بِشَىْءٍۢ مِّنَ ٱلْخَوْفِ وَٱلْجُوعِ وَنَقْصٍۢ مِّنَ ٱلْأَمْوَٰلِ وَٱلْأَنفُسِ وَٱلثَّمَرَٰتِ ۗ وَبَشِّرِ ٱلصَّٰبِرِينَ (سورة البقرة، الآية 155)", en: "And We will surely test you with something of fear and hunger and a loss of wealth and lives and fruits, but give good tidings to the patient, (Surah Al-Baqara, 155)" },
+  { ar: "إِنَّنِىٓ أَنَا ٱللَّهُ لَآ إِلَٰهَ إِلَّآ أَنَا۠ فَٱعْبُدْنِى وَأَقِمِ ٱلصَّلَوٰةَ لِذِكْرِىٓ (سورة طه، الآية 14)", en: "Indeed, I am Allah. There is no deity except Me, so worship Me and establish prayer for My remembrance. (Surah Taa-Haa, 14)" },
+  { ar: "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ ۚ إِنَّ ٱللَّهَ بَٰلِغُ أَمْرِهِۦ ۚ قَدْ جَعَلَ ٱللَّهُ لِكُلِّ شَىْءٍۢ قَدْرًۭا (سورة الطلاق، الآية 3)", en: "And will provide for him from where he does not expect. And whoever relies upon Allah - then He is sufficient for him. Indeed, Allah will accomplish His purpose. Allah has already set for everything a [decreed] extent. (Surah At-Talaaq, 3)" },
+  { ar: "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّٰبِرِينَ (سورة البقرة، الآية 153)", en: "O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient. (Surah Al-Baqara, 153)" },
+  { ar: "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ (سورة البقرة، الآية 152)", en: "So remember Me; I will remember you. And be grateful to Me and do not deny Me. (Surah Al-Baqara, 152)" },
+  { ar: "يَٰبَنِىَّ ٱذْهَبُوا۟ فَتَحَسَّسُوا۟ مِن يُوسُفَ وَأَخِيهِ وَلَا تَا۟يْـَٔسُوا۟ مِن رَّوْحِ ٱللَّهِ ۖ إِنَّهُۥ لَا يَا۟يْـَٔسُ مِن رَّوْحِ ٱللَّهِ إِلَّا ٱلْقَوْمُ ٱلْكَٰفِرُونَ (سورة يوسف، الآية 87)", en: "O my sons, go and find out about Joseph and his brother and despair not of relief from Allah. Indeed, no one despairs of relief from Allah except the disbelieving people. (Surah Yusuf, 87)" },
 ];
 
+// مفيش نص حديث منسوب هنا عن قصد: دي معاني عامة من هدي النبوة،
+// من غير تنصيص ولا نسبة، لحد ما تتوفر نصوص متحقق منها مع تخريجها.
 export const DAILY_HADITHS: DuaItem[] = [
-  { ar: "أحبّ الأعمال إلى الله أدومها وإن قلّ.", en: "The most beloved deeds to Allah are those done consistently, even if small." },
-  { ar: "إنما الأعمال بالنيات.", en: "Actions are but by intentions." },
-  { ar: "من حُسن إسلام المرء تركه ما لا يعنيه.", en: "Part of one's good Islam is leaving what does not concern them." },
-  { ar: "الكلمة الطيبة صدقة.", en: "A good word is charity." },
-  { ar: "تبسّمك في وجه أخيك صدقة.", en: "Your smile to your brother is charity." },
-  { ar: "لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه.", en: "None of you truly believes until you love for your brother what you love for yourself." },
-  { ar: "الدين النصيحة.", en: "Religion is sincere goodwill." },
+  { ar: "من هدي النبوة: المداومة على العمل القليل أحبّ إلى الله من الكثير المنقطع.", en: "From the Prophet's guidance: steady small deeds are more beloved to Allah than many that are cut off." },
+  { ar: "من هدي النبوة: الأعمال تُوزن بنيّاتها، فاجعل نيّتك خالصة لله.", en: "From the Prophet's guidance: deeds are weighed by their intentions, so keep yours sincere for Allah." },
+  { ar: "من هدي النبوة: من حُسن إسلام المرء تركه ما لا يعنيه.", en: "From the Prophet's guidance: part of a person's good practice is leaving what does not concern them." },
+  { ar: "من هدي النبوة: الكلمة الطيبة صدقة، وبها تُبنى القلوب.", en: "From the Prophet's guidance: a kind word is charity, and hearts are built with it." },
+  { ar: "من هدي النبوة: تبسّمك في وجه أخيك صدقة.", en: "From the Prophet's guidance: your smile to your brother is charity." },
+  { ar: "من هدي النبوة: لا يكتمل إيمان المرء حتى يحب لأخيه ما يحب لنفسه.", en: "From the Prophet's guidance: faith is not complete until one loves for others what one loves for oneself." },
+  { ar: "من هدي النبوة: الدين نصيحة صادقة، فانصح أخاك بلطف.", en: "From the Prophet's guidance: sincere good counsel is part of the religion, so advise gently." },
 ];
 
 export const DAILY_REMINDERS: DuaItem[] = [

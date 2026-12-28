@@ -4,6 +4,35 @@ import { ASSISTANT_SYSTEM_PROMPT } from "@/lib/assistant-config";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
+/* ---------- فلتر أمان على الردود ----------
+ * البرومبت بيمنع تأليف أو نسبة الآيات والأحاديث، لكن الفلتر ده بيمسك الرد
+ * لو الموديل خالف التعليمات: أي نسبة حديث أو آية من غير توثيق بتتحول لرد آمن.
+ */
+const SAFE_REPLY =
+  "مش هأنقل حديثًا أو آية من غير توثيق أتأكد منه. لو محتاج النص أو تخريجه، الأفضل ترجع لمصدر متخصص زي موقع الدرر السنية أو تسأل عالمًا موثوقًا. وأنا أقدر أساعدك في تنظيم صلاتك وروتينك.";
+
+const RELIGIOUS_CLAIM_PATTERNS: RegExp[] = [
+  /قال\s*رسول\s*الله/,
+  /قال\s*النبي/,
+  /عن\s*النبي/,
+  /رسول\s*الله\s*ﷺ/,
+  /رواه\s/,
+  /قال\s*الله\s*تعالى/,
+  /قوله\s*تعالى/,
+  /﴿/,
+  /(سورة\s+\S+\s*[،:]?\s*(الآية|آية)\s*\d)/,
+];
+
+function sanitizeReply(text: string): string {
+  for (const pattern of RELIGIOUS_CLAIM_PATTERNS) {
+    if (pattern.test(text)) {
+      console.warn("[chat] reply replaced by religious-claim filter:", pattern.source);
+      return SAFE_REPLY;
+    }
+  }
+  return text;
+}
+
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
@@ -47,7 +76,8 @@ export const Route = createFileRoute("/api/chat")({
             );
           }
           const aiJson: any = await aiRes.json();
-          const reply = aiJson?.choices?.[0]?.message?.content?.trim() || "عذراً، لم أتمكن من توليد رد.";
+          const rawReply = aiJson?.choices?.[0]?.message?.content?.trim() || "عذراً، لم أتمكن من توليد رد.";
+          const reply = sanitizeReply(rawReply);
           return new Response(JSON.stringify({ trial: true, reply }), { headers: { "Content-Type": "application/json" } });
         }
 
@@ -120,7 +150,8 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const aiJson: any = await aiRes.json();
-        const reply = aiJson?.choices?.[0]?.message?.content?.trim() || "عذراً، لم أتمكن من توليد رد.";
+        const rawReply = aiJson?.choices?.[0]?.message?.content?.trim() || "عذراً، لم أتمكن من توليد رد.";
+        const reply = sanitizeReply(rawReply);
 
         // Save assistant message + bump thread
         await supa.from("chat_messages").insert({
