@@ -630,7 +630,7 @@ function SalahApp() {
         onQuran={() => { setTab("quran"); setMenuOpen(false); }}
       />
 
-      <main className="mx-auto max-w-2xl px-4 pt-4 pb-[104px]">
+      <main className="mx-auto max-w-2xl px-4 pt-4 pb-[124px]">
         {!loc && <LocationCTA onEnable={handleEnableLocation} onPickCity={handlePickCity} loading={loading} error={error} lang={lang} />}
 
         {tab === "home" && <GardenHomeCard log={log} lang={lang} />}
@@ -1074,6 +1074,11 @@ function CalendarView({ log, lang, streakDays, xp, lvl }: any) {
             <Flame className="h-3.5 w-3.5" /> {streakDays} {t("streak", lang)}
           </div>
         </div>
+        {week.every((d: any) => d.count === 0) ? (
+          <div className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-xs leading-relaxed text-muted-foreground">
+            {lang === "ar" ? "لسه مفيش بيانات الأسبوع ده — أول صلاة تسجّلها هتظهر هنا" : "No data this week yet — your first logged prayer shows up here"}
+          </div>
+        ) : (
         <div className="flex h-40 items-end justify-between gap-2">
           {week.map((dd) => {
             const pct = (dd.count / 5) * 100;
@@ -1089,6 +1094,7 @@ function CalendarView({ log, lang, streakDays, xp, lvl }: any) {
             );
           })}
         </div>
+        )}
       </div>
 
       <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
@@ -1209,7 +1215,12 @@ function SettingsView({ settings, setSettings, loc, onDetect }: any) {
 
       <Row icon={MapPin} label={t("location", lang)}>
         <button onClick={onDetect} className="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground">
-          {loc ? `${loc.lat.toFixed(2)}, ${loc.lon.toFixed(2)}` : t("detectLocation", lang)}
+          {loc ? (
+            <span className="flex flex-col items-end leading-tight">
+              <span>{loc.label || (lang === "ar" ? "موقعك الحالي" : "Current location")}</span>
+              <span className="text-[10px] font-normal opacity-70" dir="ltr">{loc.lat.toFixed(2)}, {loc.lon.toFixed(2)}</span>
+            </span>
+          ) : t("detectLocation", lang)}
         </button>
       </Row>
 
@@ -1395,7 +1406,7 @@ function Section({ icon: Icon, title, children }: any) {
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-3 text-center">
+    <div className="w-full min-w-0 rounded-2xl border border-border bg-card p-3 text-center">
       <div className="text-2xl font-black text-primary">{value}</div>
       <div className="text-[10px] text-muted-foreground">{label}</div>
     </div>
