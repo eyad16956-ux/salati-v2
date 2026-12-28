@@ -142,7 +142,7 @@ export function WelcomeScreen({
           <button
             type="button"
             onClick={onSignUp}
-            className="h-[52px] w-full rounded-2xl text-[15px] font-extrabold shadow-[0_16px_34px_-16px_rgba(14,59,46,.55)] transition-transform active:scale-[.99]"
+            className="h-[52px] w-full rounded-2xl text-[15px] font-bold shadow-[0_16px_34px_-16px_rgba(14,59,46,.55)] transition-transform active:scale-[.99]"
             style={{ background: PALETTE.deep, color: PALETTE.ivory }}
           >
             {t.primary}
@@ -150,7 +150,7 @@ export function WelcomeScreen({
           <button
             type="button"
             onClick={onSignIn}
-            className="h-[52px] w-full rounded-2xl border text-[15px] font-extrabold transition-colors active:scale-[.99]"
+            className="h-[52px] w-full rounded-2xl border text-[15px] font-bold transition-colors active:scale-[.99]"
             style={{ borderColor: "rgba(14,59,46,.22)", background: "rgba(255,255,255,.7)", color: PALETTE.deep }}
           >
             {t.secondary}

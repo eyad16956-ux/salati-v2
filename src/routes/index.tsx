@@ -672,8 +672,8 @@ function SalahApp() {
         <WelcomeScreen
           lang={lang}
           onLangChange={(nextLang) => setSettings({ ...settings, lang: nextLang })}
-          onSignIn={() => navigate({ to: "/auth" })}
-          onSignUp={() => navigate({ to: "/auth" })}
+          onSignIn={() => navigate({ to: "/auth", search: {} })}
+          onSignUp={() => navigate({ to: "/auth", search: { mode: "signup" } })}
           onGuest={dismissWelcome}
         />
       )}
