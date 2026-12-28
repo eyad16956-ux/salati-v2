@@ -62,7 +62,7 @@ export function WelcomeScreen({
     >
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[22vh] w-full"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[15vh] w-full opacity-60"
         viewBox="0 0 400 320"
         preserveAspectRatio="xMidYMax slice"
         fill="none"
@@ -111,17 +111,17 @@ export function WelcomeScreen({
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col justify-center gap-9">
+        <div className="flex flex-1 flex-col justify-center gap-8">
         <div className="flex flex-col items-center text-center">
           <img
             src={salatiLogo}
             alt={lang === "ar" ? "صلاتك" : "Salati"}
-            width={210}
-            height={210}
-            className="h-[190px] w-[190px] object-contain"
+            width={148}
+            height={148}
+            className="h-[148px] w-[148px] object-contain"
           />
           <h1
-            className="mt-4 text-[27px] font-black leading-tight tracking-tight"
+            className="mt-12 text-[27px] font-black leading-tight tracking-tight"
             style={{ color: PALETTE.deep }}
           >
             {t.title}
@@ -158,12 +158,12 @@ export function WelcomeScreen({
           <button
             type="button"
             onClick={onGuest}
-            className="h-11 w-full rounded-2xl text-[13px] font-bold transition-colors"
+            className="mt-4 h-11 w-full rounded-2xl text-[13px] font-bold transition-colors"
             style={{ color: PALETTE.muted }}
           >
             {t.guest}
           </button>
-          <p className="pt-1 text-center text-[11px] leading-relaxed" style={{ color: "#7C8C83" }}>
+          <p className="mt-6 text-center text-[11px] leading-relaxed" style={{ color: "#7C8C83" }}>
             {t.note}
           </p>
         </div>
