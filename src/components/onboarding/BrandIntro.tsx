@@ -53,7 +53,8 @@ export function BrandIntro({ lang, onDone }: { lang: "ar" | "en"; onDone: () => 
     doneRef.current = true;
     markIntroSeen();
     setLeaving(true);
-    window.setTimeout(onDone, 380);
+    // فِيد نص ثانية للخلفية العاجية قبل شاشة الترحيب، مهما كان لون آخر فريم في الفيديو
+    window.setTimeout(onDone, 520);
   }, [onDone]);
 
   // لو محتاج fallback من الأول
@@ -101,7 +102,7 @@ export function BrandIntro({ lang, onDone }: { lang: "ar" | "en"; onDone: () => 
 
   return (
     <div
-      className={`fixed inset-0 z-[90] flex items-center justify-center overflow-hidden transition-opacity duration-300 ${leaving ? "opacity-0" : "opacity-100"}`}
+      className="fixed inset-0 z-[90] flex items-center justify-center overflow-hidden"
       style={{
         background: "radial-gradient(120% 80% at 50% 18%, #FFF9EC 0%, #FBF6EA 42%, #F3EEDF 100%)",
         paddingTop: "env(safe-area-inset-top, 0px)",
@@ -115,11 +116,17 @@ export function BrandIntro({ lang, onDone }: { lang: "ar" | "en"; onDone: () => 
       <button
         type="button"
         onClick={finish}
-        className="absolute z-10 rounded-full border border-[#0E3B2E]/12 bg-white/75 px-4 py-2 text-xs font-bold text-[#4C6B5D] backdrop-blur-sm transition-colors hover:bg-white"
+        className="absolute z-20 rounded-full border border-[#0E3B2E]/12 bg-white/75 px-4 py-2 text-xs font-bold text-[#4C6B5D] backdrop-blur-sm transition-colors hover:bg-white"
         style={{ top: "calc(env(safe-area-inset-top, 0px) + 14px)", insetInlineEnd: "16px" }}
       >
         {lang === "ar" ? "تخطي" : "Skip"}
       </button>
+
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-[1] transition-opacity duration-500 ease-out ${leaving ? "opacity-100" : "opacity-0"}`}
+        style={{ background: "#FDF7E7" }}
+      />
 
       {mode === "video" && !reduced ? (
         <video
