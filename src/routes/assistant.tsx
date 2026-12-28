@@ -12,7 +12,7 @@ export const Route = createFileRoute("/assistant")({ component: AssistantPage })
 type Thread = { id: string; title: string; updated_at: string };
 type Message = { id: string; role: "user" | "assistant"; content: string };
 
-const WELCOME = `السلام عليكم ورحمة الله 🤍
+const WELCOME = `السلام عليكم ورحمة الله
 أنا ${ASSISTANT_NAME} في تطبيق صلاتك. أساعدك في تنظيم يومك وعباداتك، وأقدّم دعماً لطيفاً وقت الضيق، وأذكّرك بخطوات عملية صغيرة تناسب حالك.
 
 ملاحظة: لست مفتياً ولا عالماً دينياً — في الأحكام والمسائل الشرعية المهمة راجع عالماً موثوقاً أو دار الإفتاء.`;
@@ -116,9 +116,9 @@ function TrialChat() {
         </Link>
       </header>
 
-      <div className="border-b border-primary/20 bg-primary-soft/40 px-4 py-2 text-center text-[11px] text-primary">
+      <div className="border-b border-gold/40 bg-card px-4 py-2 text-center text-[11px] text-foreground">
         سجّل الدخول لتحفظ محادثاتك وتحصل على تجربة كاملة بدون حدود ·{" "}
-        <button onClick={() => navigate({ to: "/auth" })} className="font-bold underline">تسجيل الدخول</button>
+        <button onClick={() => navigate({ to: "/auth" })} className="font-bold text-primary underline">تسجيل الدخول</button>
       </div>
 
       <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6" style={{ paddingBottom: "8rem" }}>
@@ -162,13 +162,13 @@ function TrialChat() {
             rows={1}
             placeholder={limitReached ? "انتهت التجربة، سجّل الدخول للمتابعة" : "جرّب المساعد الآن..."}
             disabled={sending || limitReached}
-            className="flex-1 resize-none rounded-2xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary disabled:opacity-50"
+            className="flex-1 resize-none rounded-3xl border border-gold/50 bg-card px-4 py-3 text-sm outline-none focus:border-primary disabled:opacity-50"
             style={{ maxHeight: 160 }}
           />
           <button
             onClick={send}
             disabled={sending || !input.trim() || limitReached}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_22px_-12px_rgba(14,59,46,.8)] disabled:opacity-100 disabled:brightness-95"
             aria-label="إرسال"
           >
             {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
@@ -392,7 +392,7 @@ function ChatShell({ userId }: { userId: string }) {
               rows={1}
               placeholder="اكتب سؤالك أو اطلب دعاءً..."
               disabled={sending}
-              className="flex-1 resize-none rounded-2xl border border-border bg-background px-4 py-3 text-sm outline-none focus:border-primary disabled:opacity-50"
+              className="flex-1 resize-none rounded-3xl border border-gold/50 bg-card px-4 py-3 text-sm outline-none focus:border-primary disabled:opacity-50"
               style={{ maxHeight: 160 }}
             />
             <button
@@ -413,7 +413,7 @@ function ChatShell({ userId }: { userId: string }) {
 function UserBubble({ content }: { content: string }) {
   return (
     <div className="flex justify-start">
-      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground">
+      <div className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-tr-md bg-primary px-4 py-2.5 text-sm text-primary-foreground">
         {content}
       </div>
     </div>
@@ -426,7 +426,7 @@ function AssistantBubble({ content }: { content: string }) {
       <div className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10">
         <img src={bayanIcon} alt="بيان" className="h-7 w-7 rounded-full object-cover" />
       </div>
-      <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tl-sm bg-muted px-4 py-2.5 text-sm leading-7 text-foreground">
+      <div className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-tl-md bg-muted px-4 py-2.5 text-sm leading-7 text-foreground">
         {content}
       </div>
     </div>
@@ -448,7 +448,7 @@ function QuickPrompts({ onPick }: { onPick: (p: string) => void }) {
           className="rounded-full border border-border bg-card px-3 py-1.5 text-xs text-foreground/80 hover:border-primary hover:text-primary"
         >{p}</button>
       ))}
-      <div className="w-full text-[10px] text-muted-foreground">أو اكتب سؤالك بحرية 🤍</div>
+      <div className="w-full text-[10px] text-muted-foreground">أو اكتب سؤالك بحرية</div>
     </div>
   );
 }
