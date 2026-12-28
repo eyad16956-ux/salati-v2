@@ -10,6 +10,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
+import { EGYPT_CITIES } from "@/lib/cities";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
 import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
@@ -576,6 +577,13 @@ function SalahApp() {
     } finally { setLoading(false); }
   };
 
+  const handlePickCity = (id: string) => {
+    const city = EGYPT_CITIES.find((c) => c.id === id);
+    if (!city) return;
+    const l = { lat: city.lat, lon: city.lon, label: lang === "ar" ? city.ar : city.en };
+    saveLocation(l); setLoc(l); setError(null);
+  };
+
   const refresh = async () => {
     if (!loc) return;
     setLoading(true);
@@ -607,7 +615,7 @@ function SalahApp() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/30 pb-24">
+    <div className="min-h-screen pb-24" style={{ background: "#FDF7E7" }}>
       <TopBar
         settings={settings} setSettings={setSettings} loc={loc}
         onRefresh={refresh} loading={loading}
@@ -619,10 +627,11 @@ function SalahApp() {
         onHome={() => { setTab("home"); setMenuOpen(false); }}
         onSettings={() => { setTab("settings"); setMenuOpen(false); }}
         onTracker={() => { setTab("tracker"); setMenuOpen(false); }}
+        onQuran={() => { setTab("quran"); setMenuOpen(false); }}
       />
 
       <main className="mx-auto max-w-2xl px-4 pt-4">
-        {!loc && <LocationCTA onEnable={handleEnableLocation} loading={loading} error={error} lang={lang} />}
+        {!loc && <LocationCTA onEnable={handleEnableLocation} onPickCity={handlePickCity} loading={loading} error={error} lang={lang} />}
 
         {tab === "home" && <GardenHomeCard log={log} lang={lang} />}
         {tab === "home" && (
@@ -687,57 +696,83 @@ function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   return (
-    <header className="sticky top-0 z-20 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
+    <header className="sticky top-0 z-20 overflow-hidden" style={{ background: "linear-gradient(135deg, #0E3B2E 0%, #14513C 55%, #0E3B2E 100%)" }}>
+      <svg aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-0 h-full w-40 opacity-[.22]" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid slice" fill="none">
+        <path d="M200 10 C 150 26 120 58 108 108 C 150 88 182 58 200 10 Z" fill="#C9A44D" opacity=".55" />
+        <path d="M176 96 C 146 96 124 78 116 48 C 146 52 168 70 176 96 Z" fill="#FDF7E7" opacity=".35" />
+        <path d="M120 118 C 96 106 86 84 92 60 C 112 74 122 96 120 118 Z" fill="#C9A44D" opacity=".30" />
+      </svg>
+      <div className="relative mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenMenu}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-accent"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[#FDF7E7]/85 transition-colors hover:bg-white/10"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-soft">
-            <Moon className="h-5 w-5 text-primary" strokeWidth={2.4} />
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl" style={{ background: "rgba(253,247,231,.12)", border: "1px solid rgba(201,164,77,.45)" }}>
+            <Moon className="h-5 w-5" style={{ color: "#C9A44D" }} strokeWidth={2.4} />
           </div>
           <div className="leading-tight">
-            <div className="text-lg font-black text-primary">{t("appName", settings.lang)}</div>
-            <div className="text-[10px] text-muted-foreground">{t("tagline", settings.lang)}</div>
+            <div className="text-lg font-black" style={{ color: "#FDF7E7" }}>{t("appName", settings.lang)}</div>
+            <div className="text-[10px]" style={{ color: "rgba(253,247,231,.62)" }}>{t("tagline", settings.lang)}</div>
           </div>
         </div>
         <div className="flex items-center gap-1">
           {loc && (
             <button onClick={onRefresh} disabled={loading}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-accent disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[#FDF7E7]/80 transition-colors hover:bg-white/10 disabled:opacity-50"
               aria-label="Refresh">
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </button>
           )}
           <button onClick={() => setSettings({ ...settings, dark: !settings.dark })}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-accent"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-[#FDF7E7]/80 transition-colors hover:bg-white/10"
             aria-label="Toggle dark mode">
             {mounted && settings.dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
       </div>
+      <div className="relative h-[2px] w-full" style={{ background: "linear-gradient(90deg, rgba(201,164,77,0) 0%, #C9A44D 50%, rgba(201,164,77,0) 100%)" }} />
     </header>
   );
 }
 
 /* ---------------- Location CTA ---------------- */
-function LocationCTA({ onEnable, loading, error, lang }: any) {
+function LocationCTA({ onEnable, onPickCity, loading, error, lang }: any) {
+  const ar = lang === "ar";
   return (
-    <div className="mb-4 rounded-3xl border border-border bg-card p-6 text-center shadow-[var(--shadow-card)]">
-      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft">
-        <MapPin className="h-7 w-7 text-primary" />
+    <div className="mb-4 rounded-3xl p-6 text-center" style={{ background: "#FFFFFF", border: "1px solid rgba(201,164,77,.35)", boxShadow: "0 18px 40px -28px rgba(14,59,46,.45)" }}>
+      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: "rgba(14,59,46,.07)" }}>
+        <MapPin className="h-7 w-7" style={{ color: "#0E3B2E" }} />
       </div>
-      <p className="mb-4 text-sm text-muted-foreground">{t("locationNeeded", lang)}</p>
+      <p className="mb-4 text-sm" style={{ color: "#5A6B62" }}>{t("locationNeeded", lang)}</p>
       <button onClick={onEnable} disabled={loading}
-        className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105 disabled:opacity-60">
+        className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition-transform hover:scale-[1.02] disabled:opacity-60"
+        style={{ background: "#0E3B2E", color: "#FDF7E7" }}>
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
         {t("enableLocation", lang)}
       </button>
       {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
+
+      <div className="mt-5 border-t pt-4" style={{ borderColor: "rgba(201,164,77,.3)" }}>
+        <p className="mb-2 text-xs font-bold" style={{ color: "#0E3B2E" }}>
+          {ar ? "أو اختار محافظتك يدويًا" : "Or pick your governorate"}
+        </p>
+        <select
+          onChange={(e) => { if (e.target.value) onPickCity(e.target.value); }}
+          defaultValue=""
+          aria-label={ar ? "اختيار المحافظة" : "Pick governorate"}
+          className="w-full rounded-2xl px-4 py-3 text-sm font-bold"
+          style={{ background: "#FDF7E7", border: "1px solid rgba(201,164,77,.45)", color: "#0E3B2E" }}
+        >
+          <option value="" disabled>{ar ? "اختار من القائمة" : "Choose from the list"}</option>
+          {EGYPT_CITIES.map((c) => (
+            <option key={c.id} value={c.id}>{ar ? c.ar : c.en}</option>
+          ))}
+        </select>
+      </div>
     </div>
   );
 }
@@ -1261,23 +1296,21 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
   const items: { id: Tab | "assistant"; icon: any; label: string; onClick?: () => void }[] = [
     { id: "home", icon: Moon, label: t("home", lang) },
     { id: "dhikr", icon: Hand, label: t("dhikrTitle", lang) },
-    { id: "garden" as any, icon: Sprout, label: lang === "ar" ? "حديقتي" : "Garden", onClick: () => navigate({ to: "/garden" }) },
     { id: "assistant", icon: Sparkles, label: lang === "ar" ? ASSISTANT_NAME : "Bayan", onClick: () => navigate({ to: "/assistant" }) },
-    { id: "quran", icon: BookOpen, label: t("quranTitle", lang) },
     { id: "calendar", icon: Calendar, label: t("calendar", lang) },
-    { id: "social" as any, icon: Users, label: lang === "ar" ? "مجتمع" : "Social", onClick: () => navigate({ to: "/social" }) },
     { id: "settings", icon: SettingsIcon, label: t("settings", lang) },
   ];
   return (
-    <nav className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-full border border-border bg-card/95 p-1.5 shadow-[var(--shadow-glow)] backdrop-blur-xl">
+    <nav className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[26px] p-1.5 backdrop-blur-xl" style={{ background: "rgba(253,247,231,.96)", border: "1px solid rgba(201,164,77,.4)", boxShadow: "0 18px 40px -22px rgba(14,59,46,.45)" }}>
       <div className="flex items-center justify-around">
         {items.map((it) => {
           const active = tab === it.id;
           return (
             <button key={it.id} onClick={() => it.onClick ? it.onClick() : setTab(it.id as Tab)}
-              className={`flex flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-2 transition-all ${
-                active ? "bg-primary text-primary-foreground" : "text-foreground/60 hover:text-foreground"
-              }`}>
+              className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-2 py-2 transition-all"
+              style={active
+                ? { background: "#0E3B2E", color: "#FDF7E7" }
+                : { color: "#5A6B62" }}>
               <it.icon className="h-5 w-5" />
               <span className="text-[10px] font-bold">{it.label}</span>
             </button>
@@ -1290,7 +1323,7 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
 
 /* ---------------- Side menu ---------------- */
 
-function SideMenu({ open, onClose, lang, onHome, onSettings, onAdmin, adminUnlocked, onLogoutAdmin, onTracker }: any) {
+function SideMenu({ open, onClose, lang, onHome, onSettings, onAdmin, adminUnlocked, onLogoutAdmin, onTracker, onQuran }: any) {
   if (!open) return null;
   const isRtl = lang === "ar";
   const navigate = useNavigate();
@@ -1314,6 +1347,7 @@ function SideMenu({ open, onClose, lang, onHome, onSettings, onAdmin, adminUnloc
         <nav className="space-y-1.5">
           <MenuItem icon={HomeIcon} label={t("home", lang)} onClick={onHome} />
           <MenuItem icon={CheckCircle2} label={t("tracker", lang)} onClick={onTracker} />
+          <MenuItem icon={BookOpen} label={t("quranTitle", lang)} onClick={onQuran} />
           <MenuItem icon={SettingsIcon} label={t("settings", lang)} onClick={onSettings} />
           <MenuItem icon={Sprout} label={lang === "ar" ? "حديقتي" : "My Garden"} onClick={() => { onClose(); navigate({ to: "/garden" }); }} />
           <MenuItem icon={Users} label={lang === "ar" ? "مجتمع" : "Community"} onClick={() => { onClose(); navigate({ to: "/social" }); }} />
