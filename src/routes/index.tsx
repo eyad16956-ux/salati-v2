@@ -10,6 +10,9 @@ import {
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
+import { supabase } from "@/integrations/supabase/client";
+import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
+import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
 
 function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
   const { stage, pct, next } = stageProgress(growthPoints(log));
@@ -297,6 +300,7 @@ function notifyPrayer(prayer: PrayerName, lang: "ar" | "en", title: string, body
 }
 
 function SalahApp() {
+  const navigate = useNavigate();
   const [settings, setSettings] = useSettings();
   const lang = settings.lang;
 
@@ -317,6 +321,37 @@ function SalahApp() {
   const [goalPickerOpen, setGoalPickerOpen] = useState(false);
   const [moodPickerOpen, setMoodPickerOpen] = useState(false);
   const athanPlaying = useAthanPlaybackState();
+  const [introVisible, setIntroVisible] = useState(false);
+  const [welcomePending, setWelcomePending] = useState(false);
+
+  // المقدمة + شاشة الترحيب: مرة واحدة على الجهاز، ومش بتظهر لأصحاب الجلسة أو البيانات الموجودة
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let cancelled = false;
+    const seenIntro = introAlreadySeen();
+    if (!seenIntro) setIntroVisible(true);
+    (async () => {
+      let hasSession = false;
+      try {
+        const { data } = await supabase.auth.getSession();
+        hasSession = !!data.session;
+      } catch {}
+      let hasLocalData = false;
+      let welcomeDone = true;
+      try {
+        hasLocalData = !!localStorage.getItem("salah:log:v1") || !!localStorage.getItem("salah:settings:v1");
+        welcomeDone = localStorage.getItem("salah:welcome:v1") === "1";
+      } catch {}
+      if (cancelled) return;
+      setWelcomePending(!hasSession && !welcomeDone && !hasLocalData);
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const dismissWelcome = () => {
+    try { localStorage.setItem("salah:welcome:v1", "1"); } catch {}
+    setWelcomePending(false);
+  };
 
   // Hydrate from localStorage on client only
   useEffect(() => {
@@ -629,6 +664,18 @@ function SalahApp() {
         <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background shadow-lg animate-in fade-in">
           {t("shareCopied", lang)}
         </div>
+      )}
+
+      {introVisible && <BrandIntro lang={lang} onDone={() => setIntroVisible(false)} />}
+
+      {!introVisible && welcomePending && (
+        <WelcomeScreen
+          lang={lang}
+          onLangChange={(nextLang) => setSettings({ ...settings, lang: nextLang })}
+          onSignIn={() => navigate({ to: "/auth" })}
+          onSignUp={() => navigate({ to: "/auth" })}
+          onGuest={dismissWelcome}
+        />
       )}
     </div>
   );

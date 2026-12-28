@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
-import { Loader2, Sparkles } from "lucide-react";
+import salatiLogo from "@/assets/salati-logo.png";
+import { Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({ component: AuthPage });
 
@@ -66,9 +67,13 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4" dir="rtl">
       <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-xl">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-            <Sparkles className="h-7 w-7 text-primary" />
-          </div>
+          <img
+            src={salatiLogo}
+            alt="صلاتك"
+            width={80}
+            height={80}
+            className="h-20 w-20 object-contain"
+          />
           <h1 className="text-xl font-bold">{ASSISTANT_NAME}</h1>
           <p className="text-xs text-muted-foreground">
             سجّل الدخول لحفظ محادثاتك مع المساعد
