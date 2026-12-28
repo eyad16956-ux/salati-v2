@@ -1,0 +1,2124 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Bell, MapPin, CheckCircle2, Circle, Moon, Sun, Settings as SettingsIcon,
+  Calendar, TrendingUp, Flame, Loader2, RefreshCw, Volume2, VolumeX, X, Languages,
+  Menu, Shield, Lock, Users, Send, Activity, LogOut, Home as HomeIcon,
+  Star, Trophy, Share2, Heart, Sparkles, Target, Smile, BookOpen, Quote, Lightbulb,
+  RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft
+} from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
+import { ASSISTANT_NAME } from "@/lib/assistant-config";
+
+function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
+  const { stage, pct, next } = stageProgress(growthPoints(log));
+  const s = STAGES[Math.max(0, stage - 1)] ?? STAGES[0];
+  return (
+    <Link to="/garden" className="mb-4 flex items-center gap-3 rounded-3xl border border-border bg-card p-4 shadow-sm transition-all hover:bg-accent">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+        <Sprout className="h-6 w-6" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-black text-foreground">
+          {lang === "ar" ? "حديقة الالتزام" : "Consistency Garden"} · {lang === "ar" ? s.ar : s.en}
+        </span>
+        <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-muted">
+          <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(pct * 100)}%` }} />
+        </span>
+        <span className="mt-1 block text-[11px] text-muted-foreground">
+          {next ? (lang === "ar" ? `التالي: ${next.ar}` : `Next: ${next.en}`) : (lang === "ar" ? "حديقتك مزهرة بالكامل 🌸" : "Fully flourishing 🌸")}
+        </span>
+      </span>
+      <ChevronLeft className={`h-5 w-5 text-muted-foreground ${lang === "en" ? "rotate-180" : ""}`} />
+    </Link>
+  );
+}
+import {
+  PRAYER_NAMES, PRAYER_LABELS, type PrayerName, type Times,
+  fetchTimes, fmtCountdown, fmtTime, getLocation, nextPrayer, todayKey, REMINDERS,
+  CALC_METHODS, type CalcMethodId
+} from "@/lib/prayer";
+import {
+  dayCompleted, getCachedTimes, getLog, getSavedLocation, getSettings,
+  saveLocation, setCachedTimes, setSettings as persistSettings, streak,
+  togglePrayer, type Settings
+} from "@/lib/storage";
+import { DUAS, MOTIVATIONS, pickRandom, xpForLog, levelFromXp, type DuaItem } from "@/lib/motivation";
+import {
+  GOALS, MOODS, type GoalId, type MoodId,
+  getGoal, setGoal as persistGoal, getTodayMood, setTodayMood,
+  pickMoodDua, dailyAyah, dailyHadith, dailyReminder, personalizedInsight,
+} from "@/lib/personalization";
+import {
+  suggestedDhikr, getDhikr, incDhikr, resetDhikr, saveDhikrSession,
+  getCustomDhikr, addCustomDhikr, removeCustomDhikr,
+  getQuran, addQuranPages, setQuranGoal, khatmaProgressPct, type QuranGoalKind,
+  getRamadanLog, toggleRamadanField, type RamadanLog,
+} from "@/lib/companion";
+import { hijriInfo, specialDay, getHijriAdjustment, setHijriAdjustment } from "@/lib/hijri";
+import { subscribeToPush, unsubscribeFromPush, getExistingPushSubscription } from "@/lib/push";
+
+export const Route = createFileRoute("/")({ component: SalahApp });
+
+type Tab = "home" | "tracker" | "dhikr" | "quran" | "calendar" | "settings";
+
+function useSettings(): [Settings, (s: Settings) => void] {
+  const [s, setS] = useState<Settings>(() => getSettings());
+  useEffect(() => {
+    persistSettings(s);
+    document.documentElement.classList.toggle("dark", s.dark);
+    document.documentElement.lang = s.lang;
+    document.documentElement.dir = s.lang === "ar" ? "rtl" : "ltr";
+  }, [s]);
+  return [s, setS];
+}
+
+const T = {
+  appName: { ar: "صلاتك", en: "Salah" },
+  tagline: { ar: "رفيقك في طاعتك", en: "Your prayer companion" },
+  greeting: { ar: "السلام عليكم", en: "Peace be upon you" },
+  nextPrayer: { ar: "الصلاة القادمة", en: "Next prayer" },
+  remaining: { ar: "باقي على الصلاة", en: "Remaining" },
+  iPrayed: { ar: "صليت", en: "I prayed" },
+  prayed: { ar: "تمت ✓", en: "Done ✓" },
+  todayProgress: { ar: "صلوات اليوم", en: "Today's prayers" },
+  streak: { ar: "أيام متتالية", en: "Day streak" },
+  thisWeek: { ar: "هذا الأسبوع", en: "This week" },
+  home: { ar: "الرئيسية", en: "Home" },
+  tracker: { ar: "السجل", en: "Tracker" },
+  calendar: { ar: "التقويم", en: "Calendar" },
+  settings: { ar: "الإعدادات", en: "Settings" },
+  loading: { ar: "جاري تحديد الموقع...", en: "Locating..." },
+  refresh: { ar: "تحديث", en: "Refresh" },
+  locationNeeded: { ar: "نحتاج إذن الموقع لحساب مواقيت الصلاة بدقة", en: "We need location access for accurate prayer times" },
+  enableLocation: { ar: "تفعيل الموقع", en: "Enable location" },
+  language: { ar: "اللغة", en: "Language" },
+  darkMode: { ar: "الوضع الليلي", en: "Dark mode" },
+  athanSound: { ar: "صوت الأذان", en: "Athan sound" },
+  notifications: { ar: "الإشعارات", en: "Notifications" },
+  reminderTime: { ar: "تذكير قبل الصلاة (دقيقة)", en: "Reminder before prayer (min)" },
+  location: { ar: "الموقع", en: "Location" },
+  detectLocation: { ar: "تحديد موقعي", en: "Detect my location" },
+  weekly: { ar: "تقدمك الأسبوعي", en: "Weekly progress" },
+  fullDay: { ar: "يوم مكتمل", en: "Complete" },
+  partial: { ar: "جزئي", en: "Partial" },
+  missed: { ar: "فائت", en: "Missed" },
+  monthly: { ar: "آخر 30 يوماً", en: "Last 30 days" },
+  menu: { ar: "القائمة", en: "Menu" },
+  admin: { ar: "لوحة الإدارة", en: "Admin Panel" },
+  adminLogin: { ar: "دخول المسؤول", en: "Admin Login" },
+  adminPassword: { ar: "كلمة سر المسؤول", en: "Admin Password" },
+  enter: { ar: "دخول", en: "Enter" },
+  wrongPassword: { ar: "كلمة سر غير صحيحة", en: "Incorrect password" },
+  logout: { ar: "تسجيل الخروج", en: "Sign out" },
+  calcMethod: { ar: "طريقة حساب المواقيت", en: "Calculation method" },
+  registeredUsers: { ar: "المستخدمون المسجلون", en: "Registered users" },
+  sendNotification: { ar: "إرسال إشعار", en: "Send notification" },
+  appActivity: { ar: "نشاط التطبيق", en: "App activity" },
+  systemConfig: { ar: "إعدادات النظام", en: "System configuration" },
+  totalPrayers: { ar: "إجمالي الصلوات المسجلة", en: "Total tracked prayers" },
+  daysUsed: { ar: "أيام النشاط", en: "Active days" },
+  notifTitle: { ar: "عنوان الإشعار", en: "Notification title" },
+  notifBody: { ar: "نص الإشعار", en: "Notification body" },
+  send: { ar: "إرسال", en: "Send" },
+  sent: { ar: "تم الإرسال ✓", en: "Sent ✓" },
+  resetData: { ar: "مسح كل بيانات الصلاة", en: "Reset all prayer data" },
+  confirmReset: { ar: "هل أنت متأكد؟", en: "Are you sure?" },
+  back: { ar: "رجوع", en: "Back" },
+  level: { ar: "المستوى", en: "Level" },
+  xp: { ar: "نقاط الخبرة", en: "XP" },
+  todayGoal: { ar: "هدف اليوم", en: "Today's goal" },
+  goalText: { ar: "أكمل الصلوات الخمس", en: "Complete all 5 prayers" },
+  shareProgress: { ar: "شارك تقدمك", en: "Share progress" },
+  support: { ar: "ادعمنا", en: "Support us" },
+  thanks: { ar: "شكراً لدعمك ❤️", en: "Thank you ❤️" },
+  amazing: { ar: "ما شاء الله!", en: "MashaAllah!" },
+  closeBtn: { ar: "إغلاق", en: "Close" },
+  shareCopied: { ar: "تم النسخ ✓", en: "Copied ✓" },
+  // Personalization
+  chooseGoal:    { ar: "ما هدفك الروحي؟",          en: "What's your spiritual goal?" },
+  goalSubtitle:  { ar: "سنخصص رحلتك بناءً على هدفك", en: "We'll personalize your journey" },
+  saveGoal:      { ar: "حفظ الهدف",                 en: "Save goal" },
+  myGoal:        { ar: "هدفي",                       en: "My goal" },
+  changeGoal:    { ar: "تغيير",                      en: "Change" },
+  // Mood
+  howFeel:       { ar: "كيف تشعر الآن؟",            en: "How do you feel right now?" },
+  moodSubtitle:  { ar: "سنقترح دعاءً يناسب حالك",    en: "We'll suggest a dua for your moment" },
+  todayMood:     { ar: "شعورك اليوم",                en: "Today's mood" },
+  moodCheck:     { ar: "مزاجك الآن",                 en: "Mood check" },
+  suggestedDua:  { ar: "دعاء مقترح",                 en: "Suggested dua" },
+  // Daily content
+  todayAyah:     { ar: "آية اليوم",                  en: "Verse of the day" },
+  todayHadith:   { ar: "حديث اليوم",                 en: "Hadith of the day" },
+  todayReminder: { ar: "تذكير اليوم",                en: "Reminder of the day" },
+  insight:       { ar: "ملاحظة لك",                  en: "An insight for you" },
+  privacyNote:   { ar: "بياناتك خاصة بك وحدك على هذا الجهاز.", en: "Your data stays private on this device." },
+  // Dhikr
+  dhikrTitle:    { ar: "عدّاد الذكر",        en: "Dhikr Counter" },
+  dhikrToday:    { ar: "ذكر اليوم",          en: "Today's count" },
+  dhikrBest:     { ar: "أفضل سلسلة",          en: "Best streak" },
+  dhikrSuggested:{ ar: "ذكر مقترح الآن",      en: "Suggested now" },
+  dhikrMorning:  { ar: "أذكار الصباح",        en: "Morning dhikr" },
+  dhikrEvening:  { ar: "أذكار المساء",        en: "Evening dhikr" },
+  dhikrAfter:    { ar: "أذكار بعد الصلاة",    en: "After prayer" },
+  reset:         { ar: "تصفير",                en: "Reset" },
+  saveSession:   { ar: "حفظ الجلسة",           en: "Save session" },
+  saved:         { ar: "تم الحفظ ✓",           en: "Saved ✓" },
+  addDhikr:      { ar: "أضف ذكر",              en: "Add dhikr" },
+  customDhikr:   { ar: "أذكاري الخاصة",        en: "My custom dhikr" },
+  // Tasbih styles
+  tasbihCounter: { ar: "عداد عادي",           en: "Counter" },
+  tasbihDigital: { ar: "إلكترونية",           en: "Digital" },
+  tasbihBeads:   { ar: "تقليدية",             en: "Beads" },
+  tapToCount:    { ar: "اضغط على الزر للعد",   en: "Tap the button to count" },
+  pressNextBead: { ar: "اضغط على الحبة المضيئة", en: "Press the highlighted bead" },
+  dhikrTextAr:   { ar: "نص الذكر بالعربية",    en: "Dhikr text (Arabic)" },
+  dhikrTextEn:   { ar: "ترجمة (اختياري)",       en: "Translation (optional)" },
+  dhikrTarget:   { ar: "العدد المستهدف",        en: "Target count" },
+  add:           { ar: "إضافة",                 en: "Add" },
+  cancel:        { ar: "إلغاء",                 en: "Cancel" },
+  // Quran
+  quranTitle:    { ar: "تذكير القرآن",         en: "Quran Reminder" },
+  quranGoal:     { ar: "هدفي اليومي",           en: "My daily goal" },
+  quranToday:    { ar: "قراءتي اليوم",          en: "Read today" },
+  quranTotal:    { ar: "إجمالي صفحاتي",         en: "Total pages" },
+  quranKhatma:   { ar: "تقدم الختمة",           en: "Khatma progress" },
+  quranAddPage:  { ar: "أضف صفحة",              en: "Add page" },
+  quranAyah:     { ar: "آية اليوم",              en: "Verse of the day" },
+  goalPage:      { ar: "صفحة في اليوم",          en: "1 page / day" },
+  goalPartial:   { ar: "جزء صغير يومياً",        en: "Small portion daily" },
+  goalKhatma:    { ar: "ختمة كاملة",             en: "Complete khatma" },
+  // Ramadan
+  ramadanMode:   { ar: "وضع رمضان",              en: "Ramadan Mode" },
+  ramadanActive: { ar: "رمضان مبارك 🌙",          en: "Ramadan Mubarak 🌙" },
+  iftarIn:       { ar: "باقي على الإفطار",        en: "Iftar in" },
+  suhoor:        { ar: "السحور",                  en: "Suhoor" },
+  iftar:         { ar: "الإفطار",                 en: "Iftar" },
+  ramadanGoals:  { ar: "أهداف اليوم",             en: "Today's goals" },
+  hijriDay:      { ar: "اليوم",                    en: "Day" },
+  hijriAdjust:   { ar: "ضبط اليوم الهجري",         en: "Hijri day adjustment" },
+  hijriAdjustNo: { ar: "بدون تعديل",               en: "No adjustment" },
+  hijriDayOff:   { ar: "يوم",                      en: "day" },
+  taraweeh:      { ar: "التراويح / القيام",        en: "Taraweeh" },
+  charity:       { ar: "صدقة أو معروف",            en: "Charity" },
+  ramadanKhatma: { ar: "تقدم ختمة القرآن",         en: "Quran khatma" },
+};
+
+function t(key: keyof typeof T, lang: "ar" | "en") { return T[key][lang]; }
+
+const WEEKDAYS_AR = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const ATHAN_AUDIO_SRC = "/athan.mp3";
+const ATHAN_STATE_EVENT = "salah:athan-state";
+let activeAthanAudio: HTMLAudioElement | null = null;
+let activeAthanToken = 0;
+
+function emitAthanState(isPlaying: boolean) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(ATHAN_STATE_EVENT, { detail: { isPlaying } }));
+}
+
+function stopAthanPlayback() {
+  activeAthanToken += 1;
+  if (activeAthanAudio) {
+    activeAthanAudio.pause();
+    activeAthanAudio.currentTime = 0;
+    activeAthanAudio.onended = null;
+    activeAthanAudio.onerror = null;
+    activeAthanAudio = null;
+  }
+  emitAthanState(false);
+}
+
+async function playAthanPlayback() {
+  if (typeof window === "undefined") return false;
+  stopAthanPlayback();
+  const token = activeAthanToken + 1;
+  activeAthanToken = token;
+  const audio = new Audio(ATHAN_AUDIO_SRC);
+  activeAthanAudio = audio;
+  audio.onended = () => {
+    if (activeAthanToken === token) {
+      activeAthanAudio = null;
+      emitAthanState(false);
+    }
+  };
+  audio.onerror = () => {
+    if (activeAthanToken === token) {
+      activeAthanAudio = null;
+      emitAthanState(false);
+    }
+  };
+  try {
+    await audio.play();
+    if (activeAthanToken === token) emitAthanState(true);
+    return true;
+  } catch {
+    if (activeAthanToken === token) stopAthanPlayback();
+    return false;
+  }
+}
+
+function useAthanPlaybackState() {
+  const [isPlaying, setIsPlaying] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<{ isPlaying: boolean }>).detail;
+      setIsPlaying(!!detail?.isPlaying);
+    };
+    window.addEventListener(ATHAN_STATE_EVENT, handler);
+    return () => window.removeEventListener(ATHAN_STATE_EVENT, handler);
+  }, []);
+  return isPlaying;
+}
+
+function markPrayerAlertSent(kind: "athan" | "reminder", date: string, prayer: PrayerName) {
+  try {
+    const key = `salah:${kind}-sent:${date}:${prayer}`;
+    if (localStorage.getItem(key)) return false;
+    localStorage.setItem(key, "1");
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+function notifyPrayer(prayer: PrayerName, lang: "ar" | "en", title: string, body: string) {
+  if (typeof window === "undefined") return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  new Notification(title || PRAYER_LABELS[prayer][lang], {
+    body,
+    icon: "/icon-192.png",
+    tag: `salati-${prayer}-${title}`,
+  });
+}
+
+function SalahApp() {
+  const [settings, setSettings] = useSettings();
+  const lang = settings.lang;
+
+  const [tab, setTab] = useState<Tab>("home");
+  const [loc, setLoc] = useState<ReturnType<typeof getSavedLocation>>(null);
+  const [times, setTimes] = useState<Times | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => new Date());
+  const [log, setLog] = useState<ReturnType<typeof getLog>>({});
+  const [reminderIdx, setReminderIdx] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [motivation, setMotivation] = useState<{ dua: DuaItem; msg: DuaItem; prayer: PrayerName } | null>(null);
+  const [shareToast, setShareToast] = useState(false);
+  // Personalization state
+  const [goal, setGoalState] = useState<GoalId | null>(null);
+  const [mood, setMoodState] = useState<MoodId | null>(null);
+  const [goalPickerOpen, setGoalPickerOpen] = useState(false);
+  const [moodPickerOpen, setMoodPickerOpen] = useState(false);
+  const athanPlaying = useAthanPlaybackState();
+
+  // Hydrate from localStorage on client only
+  useEffect(() => {
+    setLoc(getSavedLocation());
+    setLog(getLog());
+    const g = getGoal();
+    setGoalState(g);
+    setMoodState(getTodayMood());
+    if (!g) setGoalPickerOpen(true); // first-time onboarding
+  }, []);
+
+  const handlePickGoal = (g: GoalId) => {
+    persistGoal(g); setGoalState(g); setGoalPickerOpen(false);
+  };
+  const handlePickMood = (m: MoodId) => {
+    setTodayMood(m); setMoodState(m); setMoodPickerOpen(false);
+    // Surface a mood-matched dua immediately
+    const dua = pickMoodDua(m);
+    setMotivation({ dua, msg: pickRandom(MOTIVATIONS), prayer: "Fajr" });
+  };
+
+  // tick every second
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Auto-request notification permission and unlock audio on first user interaction
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let done = false;
+    const handler = async () => {
+      if (done) return; done = true;
+      try {
+        if ("Notification" in window && Notification.permission === "default") {
+          const perm = await Notification.requestPermission();
+          if (perm === "granted") {
+            setSettings({ ...settings, notifications: true, athanSound: true });
+          }
+        }
+        // Unlock audio playback on iOS/Safari
+        const a = new Audio(ATHAN_AUDIO_SRC);
+        a.volume = 0; a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+      } catch {}
+      window.removeEventListener("pointerdown", handler);
+      window.removeEventListener("keydown", handler);
+    };
+    window.addEventListener("pointerdown", handler, { once: false });
+    window.addEventListener("keydown", handler, { once: false });
+    return () => {
+      window.removeEventListener("pointerdown", handler);
+      window.removeEventListener("keydown", handler);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Sync existing push subscription with the latest settings/location so
+  // the server can keep sending Athan and reminders while the app is closed
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!loc) return;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const existing = await getExistingPushSubscription();
+        if (!existing || cancelled) return;
+        await subscribeToPush({
+          latitude: loc.lat,
+          longitude: loc.lon,
+          calcMethod: settings.method,
+          reminderMinutes: settings.reminderMinutes,
+          athanEnabled: settings.athanSound,
+          language: settings.lang,
+        });
+      } catch {}
+    })();
+    return () => { cancelled = true; };
+  }, [loc, settings.method, settings.reminderMinutes, settings.athanSound, settings.lang]);
+
+  // Athan playback: precise in-app synchronization for due prayers/reminders.
+  useEffect(() => {
+    if (!times) return;
+    let timeoutId: number | undefined;
+
+    const triggerReminder = (prayer: PrayerName, date: string) => {
+      if (!markPrayerAlertSent("reminder", date, prayer)) return;
+      if (settings.notifications) {
+        notifyPrayer(
+          prayer,
+          settings.lang,
+          PRAYER_LABELS[prayer][settings.lang],
+          settings.lang === "ar"
+            ? `باقي ${settings.reminderMinutes} دقيقة على الصلاة`
+            : `${settings.reminderMinutes} min until prayer`,
+        );
+      }
+    };
+
+    const triggerAthan = (prayer: PrayerName, date: string) => {
+      if (!markPrayerAlertSent("athan", date, prayer)) return;
+      if (settings.athanSound) void playAthanPlayback();
+      if (settings.notifications) {
+        notifyPrayer(
+          prayer,
+          settings.lang,
+          PRAYER_LABELS[prayer][settings.lang],
+          settings.lang === "ar" ? "حان الآن وقت الصلاة" : "It's time to pray",
+        );
+      }
+    };
+
+    const prayerDate = (date: Date, prayer: PrayerName) => {
+      const [h, m] = times[prayer].split(":").map(Number);
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m, 0, 0);
+    };
+
+    const checkDueAlerts = () => {
+      const n = new Date();
+      const today = todayKey(n);
+      for (const p of PRAYER_NAMES) {
+        const at = prayerDate(n, p);
+        if (settings.reminderMinutes > 0) {
+          const remindAt = new Date(at.getTime() - settings.reminderMinutes * 60_000);
+          const reminderDiff = n.getTime() - remindAt.getTime();
+          if (reminderDiff >= 0 && reminderDiff < 90_000) triggerReminder(p, today);
+        }
+        const prayerDiff = n.getTime() - at.getTime();
+        if (prayerDiff >= 0 && prayerDiff < 5 * 60_000) triggerAthan(p, today);
+      }
+    };
+
+    const scheduleNextAlert = () => {
+      window.clearTimeout(timeoutId);
+      const n = new Date();
+      const candidates: Date[] = [];
+      for (const p of PRAYER_NAMES) {
+        const at = prayerDate(n, p);
+        if (at.getTime() > n.getTime()) candidates.push(at);
+        if (settings.reminderMinutes > 0) {
+          const remindAt = new Date(at.getTime() - settings.reminderMinutes * 60_000);
+          if (remindAt.getTime() > n.getTime()) candidates.push(remindAt);
+        }
+      }
+      const tomorrow = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+      for (const p of PRAYER_NAMES) {
+        const at = prayerDate(tomorrow, p);
+        candidates.push(at);
+        if (settings.reminderMinutes > 0) {
+          candidates.push(new Date(at.getTime() - settings.reminderMinutes * 60_000));
+        }
+      }
+      const nextAt = candidates.sort((a, b) => a.getTime() - b.getTime())[0];
+      if (!nextAt) return;
+      const delay = Math.max(500, Math.min(nextAt.getTime() - n.getTime(), 2_147_483_647));
+      timeoutId = window.setTimeout(() => {
+        checkDueAlerts();
+        scheduleNextAlert();
+      }, delay);
+    };
+
+    checkDueAlerts();
+    scheduleNextAlert();
+    const intervalId = window.setInterval(checkDueAlerts, 15_000);
+    const onFocus = () => checkDueAlerts();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.clearTimeout(timeoutId);
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, [times, settings.athanSound, settings.notifications, settings.lang, settings.reminderMinutes]);
+
+  // rotate reminders
+  useEffect(() => {
+    const id = setInterval(() => setReminderIdx((i) => (i + 1) % REMINDERS.length), 8000);
+    return () => clearInterval(id);
+  }, []);
+
+  const activeDateKey = todayKey(now);
+
+  // fetch times when location/date ready
+  useEffect(() => {
+    if (!loc) return;
+    const key = activeDateKey;
+    const cacheKey = `${key}:${settings.method}`;
+    const cached = getCachedTimes(cacheKey);
+    if (cached) { setTimes(cached); return; }
+    setLoading(true);
+    fetchTimes(loc.lat, loc.lon, new Date(), settings.method)
+      .then((t) => { setTimes(t); setCachedTimes(cacheKey, t); })
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [loc, settings.method, activeDateKey]);
+
+  // native app: schedule athan on-device for the next 7 days
+  useEffect(() => {
+    if (!loc) return;
+    import("@/lib/native-athan").then((m) =>
+      m.scheduleNativeAthan({
+        lat: loc.lat, lon: loc.lon, method: settings.method,
+        reminderMinutes: settings.reminderMinutes, athan: settings.athanSound, lang: settings.lang,
+      })
+    ).catch(() => {});
+  }, [loc, settings.method, settings.reminderMinutes, settings.athanSound, settings.lang, activeDateKey]);
+
+  const today = activeDateKey;
+  const todayDone = dayCompleted(log, today);
+  const currentStreak = useMemo(() => streak(log), [log, today]);
+  const xp = useMemo(() => xpForLog(log as any), [log]);
+  const lvl = useMemo(() => levelFromXp(xp), [xp]);
+
+  const handleEnableLocation = async () => {
+    setError(null); setLoading(true);
+    try {
+      const l = await getLocation();
+      saveLocation(l); setLoc(l);
+    } catch (e: any) {
+      setError(lang === "ar" ? "تعذّر الوصول للموقع. يرجى السماح بالوصول." : "Location denied. Please allow access.");
+    } finally { setLoading(false); }
+  };
+
+  const refresh = async () => {
+    if (!loc) return;
+    setLoading(true);
+    try {
+      const t = await fetchTimes(loc.lat, loc.lon, new Date(), settings.method);
+      setTimes(t); setCachedTimes(`${todayKey()}:${settings.method}`, t);
+    } catch (e: any) { setError(e.message); }
+    finally { setLoading(false); }
+  };
+
+  const onToggle = (name: PrayerName) => {
+    const wasDone = !!log[today]?.[name];
+    const next = togglePrayer(today, name);
+    setLog(next);
+    if (!wasDone) {
+      // show motivation only when marking as completed
+      setMotivation({ dua: pickRandom(DUAS), msg: pickRandom(MOTIVATIONS), prayer: name });
+    }
+  };
+
+  const onShare = async () => {
+    const text = lang === "ar"
+      ? `🤍 صلاتك\nصلواتي اليوم: ${todayDone}/5\nسلسلتي: ${currentStreak} يوم 🔥\nالمستوى: ${lvl.level}`
+      : `🤍 Salah\nToday: ${todayDone}/5 prayers\nStreak: ${currentStreak} days 🔥\nLevel: ${lvl.level}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Salah", text });
+      else { await navigator.clipboard.writeText(text); setShareToast(true); setTimeout(() => setShareToast(false), 1800); }
+    } catch {}
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-background to-secondary/30 pb-24">
+      <TopBar
+        settings={settings} setSettings={setSettings} loc={loc}
+        onRefresh={refresh} loading={loading}
+        onOpenMenu={() => setMenuOpen(true)}
+      />
+
+      <SideMenu
+        open={menuOpen} onClose={() => setMenuOpen(false)} lang={lang}
+        onHome={() => { setTab("home"); setMenuOpen(false); }}
+        onSettings={() => { setTab("settings"); setMenuOpen(false); }}
+        onTracker={() => { setTab("tracker"); setMenuOpen(false); }}
+      />
+
+      <main className="mx-auto max-w-2xl px-4 pt-4">
+        {!loc && <LocationCTA onEnable={handleEnableLocation} loading={loading} error={error} lang={lang} />}
+
+        {tab === "home" && <GardenHomeCard log={log} lang={lang} />}
+        {tab === "home" && (
+          <HomeView
+            times={times} now={now} lang={lang} log={log} today={today} todayDone={todayDone} loc={loc}
+            streak={currentStreak} reminder={REMINDERS[reminderIdx]} onToggle={onToggle} loading={loading && !times}
+            xp={xp} lvl={lvl} onShare={onShare} onSupport={() => alert(t("thanks", lang))}
+            goal={goal} mood={mood}
+            onOpenGoal={() => setGoalPickerOpen(true)}
+            onOpenMood={() => setMoodPickerOpen(true)}
+          />
+        )}
+        {tab === "tracker" && (
+          <TrackerView times={times} log={log} today={today} onToggle={onToggle} lang={lang} todayDone={todayDone} />
+        )}
+        {tab === "dhikr" && <DhikrView lang={lang} />}
+        {tab === "quran" && <QuranView lang={lang} />}
+        {tab === "calendar" && <CalendarView log={log} lang={lang} streakDays={currentStreak} xp={xp} lvl={lvl} />}
+        {tab === "settings" && (
+          <SettingsView settings={settings} setSettings={setSettings} loc={loc} onDetect={handleEnableLocation} />
+        )}
+      </main>
+
+      <BottomNav tab={tab} setTab={setTab} lang={lang} />
+
+      <MotivationModal data={motivation} onClose={() => setMotivation(null)} lang={lang} />
+      <GoalPicker open={goalPickerOpen} onClose={() => setGoalPickerOpen(false)} onPick={handlePickGoal} lang={lang} current={goal} />
+      <MoodPicker open={moodPickerOpen} onClose={() => setMoodPickerOpen(false)} onPick={handlePickMood} lang={lang} current={mood} />
+      {athanPlaying && (
+        <button
+          onClick={stopAthanPlayback}
+          className="fixed bottom-24 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-destructive px-4 py-3 text-xs font-bold text-destructive-foreground shadow-lg animate-in fade-in"
+        >
+          <Pause className="h-4 w-4" />
+          {lang === "ar" ? "إيقاف الأذان" : "Stop Athan"}
+        </button>
+      )}
+      {shareToast && (
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-foreground px-4 py-2 text-xs font-bold text-background shadow-lg animate-in fade-in">
+          {t("shareCopied", lang)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Top bar ---------------- */
+function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: any) {
+  // Avoid SSR/CSR icon mismatch: render Moon during SSR, swap to actual after mount
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return (
+    <header className="sticky top-0 z-20 border-b border-border/50 bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onOpenMenu}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-accent"
+            aria-label="Open menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-soft">
+            <Moon className="h-5 w-5 text-primary" strokeWidth={2.4} />
+          </div>
+          <div className="leading-tight">
+            <div className="text-lg font-black text-primary">{t("appName", settings.lang)}</div>
+            <div className="text-[10px] text-muted-foreground">{t("tagline", settings.lang)}</div>
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          {loc && (
+            <button onClick={onRefresh} disabled={loading}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-accent disabled:opacity-50"
+              aria-label="Refresh">
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            </button>
+          )}
+          <button onClick={() => setSettings({ ...settings, dark: !settings.dark })}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/70 hover:bg-accent"
+            aria-label="Toggle dark mode">
+            {mounted && settings.dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ---------------- Location CTA ---------------- */
+function LocationCTA({ onEnable, loading, error, lang }: any) {
+  return (
+    <div className="mb-4 rounded-3xl border border-border bg-card p-6 text-center shadow-[var(--shadow-card)]">
+      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft">
+        <MapPin className="h-7 w-7 text-primary" />
+      </div>
+      <p className="mb-4 text-sm text-muted-foreground">{t("locationNeeded", lang)}</p>
+      <button onClick={onEnable} disabled={loading}
+        className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105 disabled:opacity-60">
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
+        {t("enableLocation", lang)}
+      </button>
+      {error && <p className="mt-3 text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+/* ---------------- Home ---------------- */
+function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, onToggle, loading, xp, lvl, onShare, onSupport, goal, mood, onOpenGoal, onOpenMood, loc }: any) {
+  const next = times ? nextPrayer(times, now) : null;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const dayCompleted = todayDone === 5;
+  // Daily content + insight (client-only to avoid hydration drift on time-based logic)
+  const ayah = useMemo(() => mounted ? dailyAyah() : null, [mounted]);
+  const hadith = useMemo(() => mounted ? dailyHadith() : null, [mounted]);
+  const dailyRem = useMemo(() => mounted ? dailyReminder() : null, [mounted]);
+  const insight = useMemo(() => mounted ? personalizedInsight(log, goal ?? null, lang) : null, [mounted, log, goal, lang]);
+  const goalObj = goal ? GOALS.find(g => g.id === goal) : null;
+  const moodObj = mood ? MOODS.find(m => m.id === mood) : null;
+  return (
+    <div className="space-y-4">
+      {/* Greeting */}
+      <div className="px-1 pt-2 text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
+        <div className="text-xs text-muted-foreground">{t("greeting", lang)}</div>
+        <div className="text-xl font-bold text-foreground min-h-[1.75rem]">
+          {mounted ? now.toLocaleDateString(lang === "ar" ? "ar-SA" : "en-US", { weekday: "long", day: "numeric", month: "long" }) : ""}
+        </div>
+        {mounted && (() => {
+          const h = hijriInfo(now);
+          if (!h.day) return null;
+          return (
+            <div className="mt-0.5 text-[11px] font-bold text-gold" dir={lang === "ar" ? "rtl" : "ltr"}>
+              {lang === "ar"
+                ? `${h.weekdayAr} ${h.day} ${h.monthAr} ${h.year} هـ`
+                : `${h.weekdayEn}, ${h.day} ${h.monthEn} ${h.year} AH`}
+            </div>
+          );
+        })()}
+      </div>
+
+      {mounted && <RamadanBanner lang={lang} times={times} />}
+
+      {mounted && loc && <QiblaCompass lat={loc.lat} lon={loc.lon} lang={lang} />}
+
+      {/* Next prayer hero */}
+      <div className="relative overflow-hidden rounded-3xl p-7 text-center text-primary-foreground shadow-[var(--shadow-glow)]"
+           style={{ background: "var(--gradient-primary)" }}>
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+        <div className="absolute -left-8 -bottom-8 h-32 w-32 rounded-full bg-white/5" />
+        <div className="relative">
+          <div className="text-xs uppercase tracking-widest opacity-80">{t("nextPrayer", lang)}</div>
+          {loading ? (
+            <div className="my-6 flex justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>
+          ) : next ? (
+            <>
+              <div className="mt-2 text-3xl font-black">{PRAYER_LABELS[next.name][lang as "ar" | "en"]}</div>
+              <div className="mt-3 font-mono text-5xl font-bold tracking-wider tabular-nums">{fmtCountdown(next.remainingMs)}</div>
+              <div className="mt-2 text-xs opacity-80">
+                {t("remaining", lang)} • {fmtTime(times[next.name], lang)}
+              </div>
+            </>
+          ) : (
+            <div className="my-6 text-sm opacity-80">—</div>
+          )}
+        </div>
+      </div>
+
+      {/* Quick stats */}
+      <div className="grid grid-cols-2 gap-3">
+        <StatCard icon={CheckCircle2} value={`${todayDone}/5`} label={t("todayProgress", lang)} />
+        <StatCard icon={Flame} value={String(streak)} label={t("streak", lang)} accent />
+      </div>
+
+      {/* Level / XP */}
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold/15 text-gold">
+              <Trophy className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">{t("level", lang)}</div>
+              <div className="text-lg font-black text-foreground">Lv. {lvl.level}</div>
+            </div>
+          </div>
+          <div className="text-end">
+            <div className="text-xs text-muted-foreground">{t("xp", lang)}</div>
+            <div className="text-sm font-bold text-primary">{xp} XP</div>
+          </div>
+        </div>
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+          <div className="h-full rounded-full bg-gradient-to-r from-primary to-gold transition-all" style={{ width: `${lvl.pct}%` }} />
+        </div>
+        <div className="mt-1 text-end text-[10px] text-muted-foreground">{lvl.current}/{lvl.needed} XP</div>
+      </div>
+
+      {/* Today's goal */}
+      <div className={`rounded-3xl border p-5 transition-all ${dayCompleted ? "border-primary bg-primary-soft/40" : "border-gold/30 bg-gold/10"}`}>
+        <div className="flex items-center gap-3">
+          <div className={`flex h-10 w-10 items-center justify-center rounded-2xl ${dayCompleted ? "bg-primary text-primary-foreground" : "bg-gold/20 text-gold"}`}>
+            {dayCompleted ? <Sparkles className="h-5 w-5" /> : <Target className="h-5 w-5" />}
+          </div>
+          <div className="flex-1">
+            <div className="text-xs text-muted-foreground">{t("todayGoal", lang)}</div>
+            <div className="text-sm font-bold text-foreground">
+              {dayCompleted ? t("amazing", lang) : t("goalText", lang)}
+            </div>
+          </div>
+          <div className="text-end font-mono text-sm font-bold text-foreground">{todayDone}/5</div>
+        </div>
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-background/60">
+          <div className="h-full bg-primary transition-all" style={{ width: `${(todayDone / 5) * 100}%` }} />
+        </div>
+      </div>
+
+      {/* Reminder */}
+      <div className="flex items-center gap-3 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-right">
+        <div className="text-2xl">🤍</div>
+        <p className="flex-1 text-sm font-medium text-foreground/90">{reminder}</p>
+      </div>
+
+      {/* Personalized insight */}
+      {insight && (
+        <div className="flex items-start gap-3 rounded-2xl border border-primary/25 bg-primary-soft/50 p-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Lightbulb className="h-4 w-4" />
+          </div>
+          <div className="flex-1">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-primary">{t("insight", lang)}</div>
+            <p className="mt-0.5 text-sm font-medium leading-relaxed text-foreground">{lang === "ar" ? insight.ar : insight.en}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Goal + Mood quick row */}
+      <div className="grid grid-cols-2 gap-3">
+        <button onClick={onOpenGoal}
+          className="flex flex-col items-start gap-1 rounded-2xl border border-border bg-card p-4 text-start transition-transform hover:scale-[1.02]">
+          <div className="flex w-full items-center justify-between">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <Target className="h-4 w-4" />
+            </span>
+            <span className="text-[10px] font-bold text-primary">{t("changeGoal", lang)}</span>
+          </div>
+          <div className="text-[10px] text-muted-foreground">{t("myGoal", lang)}</div>
+          <div className="line-clamp-2 text-xs font-bold text-foreground">
+            {goalObj ? `${goalObj.emoji} ${lang === "ar" ? goalObj.ar : goalObj.en}` : t("chooseGoal", lang)}
+          </div>
+        </button>
+        <button onClick={onOpenMood}
+          className="flex flex-col items-start gap-1 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-start transition-transform hover:scale-[1.02]">
+          <div className="flex w-full items-center justify-between">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold/20 text-gold">
+              <Smile className="h-4 w-4" />
+            </span>
+            <span className="text-[10px] font-bold text-gold">{t("moodCheck", lang)}</span>
+          </div>
+          <div className="text-[10px] text-muted-foreground">{t("todayMood", lang)}</div>
+          <div className="text-xs font-bold text-foreground">
+            {moodObj ? `${moodObj.emoji} ${lang === "ar" ? moodObj.ar : moodObj.en}` : t("howFeel", lang)}
+          </div>
+        </button>
+      </div>
+
+      {/* Daily content engine: Ayah, Hadith, Reminder */}
+      {mounted && (
+        <div className="space-y-3">
+          {ayah && <DailyCard icon={BookOpen} title={t("todayAyah", lang)} item={ayah} lang={lang} accent="primary" />}
+          {hadith && <DailyCard icon={Quote} title={t("todayHadith", lang)} item={hadith} lang={lang} accent="gold" />}
+          {dailyRem && <DailyCard icon={Sparkles} title={t("todayReminder", lang)} item={dailyRem} lang={lang} accent="primary" />}
+        </div>
+      )}
+
+      {/* Prayer list */}
+      {times && (
+        <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
+          {PRAYER_NAMES.map((p, i) => {
+            const done = log[today]?.[p];
+            const isNext = next?.name === p;
+            return (
+              <div key={p}
+                className={`flex items-center justify-between px-5 py-4 ${i > 0 ? "border-t border-border" : ""} ${isNext ? "bg-primary-soft/40" : ""}`}>
+                <div className="flex items-center gap-3 font-mono text-sm tabular-nums text-muted-foreground">
+                  {fmtTime(times[p], lang)}
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-right">
+                    <div className={`text-base font-bold ${isNext ? "text-primary" : "text-foreground"}`}>
+                      {PRAYER_LABELS[p as PrayerName][lang as "ar" | "en"]}
+                    </div>
+                  </div>
+                  <button onClick={() => onToggle(p)}
+                    className={`flex h-9 w-9 items-center justify-center rounded-full transition-all ${
+                      done ? "bg-primary text-primary-foreground" : "border-2 border-border text-muted-foreground hover:border-primary"
+                    }`}
+                    aria-label={`Mark ${p}`}>
+                    {done ? <CheckCircle2 className="h-5 w-5" /> : <Circle className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Share / Support actions */}
+      <div className="grid grid-cols-2 gap-3 pb-2">
+        <button onClick={onShare} className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card px-4 py-3 text-sm font-bold text-foreground transition-transform hover:scale-[1.02]">
+          <Share2 className="h-4 w-4 text-primary" /> {t("shareProgress", lang)}
+        </button>
+        <button onClick={onSupport} className="flex items-center justify-center gap-2 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm font-bold text-foreground transition-transform hover:scale-[1.02]">
+          <Heart className="h-4 w-4 text-gold" /> {t("support", lang)}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ icon: Icon, value, label, accent }: any) {
+  return (
+    <div className={`rounded-2xl border p-4 text-center ${accent ? "border-gold/30 bg-gold/10" : "border-border bg-card"}`}>
+      <Icon className={`mx-auto mb-1 h-5 w-5 ${accent ? "text-gold" : "text-primary"}`} />
+      <div className="text-2xl font-black text-foreground">{value}</div>
+      <div className="text-[11px] text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+/* ---------------- Tracker ---------------- */
+function TrackerView({ times, log, today, onToggle, lang, todayDone }: any) {
+  return (
+    <div className="space-y-4 pt-2">
+      <div className="rounded-3xl border border-border bg-card p-6 text-center shadow-[var(--shadow-card)]">
+        <div className="text-sm text-muted-foreground">{t("todayProgress", lang)}</div>
+        <div className="my-3 text-6xl font-black text-primary">{todayDone}<span className="text-2xl text-muted-foreground">/5</span></div>
+        <div className="mx-auto h-2 w-full max-w-xs overflow-hidden rounded-full bg-secondary">
+          <div className="h-full bg-primary transition-all" style={{ width: `${(todayDone / 5) * 100}%` }} />
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        {PRAYER_NAMES.map((p) => {
+          const done = log[today]?.[p];
+          const time = times?.[p];
+          return (
+            <button key={p} onClick={() => onToggle(p)}
+              className={`flex w-full items-center justify-between rounded-2xl border p-5 text-right transition-all ${
+                done ? "border-primary bg-primary-soft/50" : "border-border bg-card hover:border-primary/50"
+              }`}>
+              <div className="flex items-center gap-3 font-mono text-sm text-muted-foreground tabular-nums">
+                {time ? fmtTime(time, lang) : "—"}
+              </div>
+              <div className="flex items-center gap-3">
+                <div>
+                  <div className="text-lg font-bold text-foreground">{PRAYER_LABELS[p as PrayerName][lang as "ar" | "en"]}</div>
+                  <div className={`text-xs ${done ? "text-primary" : "text-muted-foreground"}`}>
+                    {done ? t("prayed", lang) : t("iPrayed", lang)}
+                  </div>
+                </div>
+                <div className={`flex h-12 w-12 items-center justify-center rounded-full ${
+                  done ? "bg-primary text-primary-foreground" : "border-2 border-border"
+                }`}>
+                  {done ? <CheckCircle2 className="h-6 w-6" /> : <Circle className="h-6 w-6 text-muted-foreground" />}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Calendar ---------------- */
+function CalendarView({ log, lang, streakDays, xp, lvl }: any) {
+  // last 30 days grid
+  const days = useMemo(() => {
+    const arr: { date: string; count: number; d: Date }[] = [];
+    const today = new Date();
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const k = todayKey(d);
+      arr.push({ date: k, d, count: dayCompleted(log, k) });
+    }
+    return arr;
+  }, [log]);
+
+  // weekly bars (last 7 days)
+  const week = days.slice(-7);
+  const labels = lang === "ar" ? WEEKDAYS_AR : WEEKDAYS_EN;
+  const monthlyTotal = days.reduce((a: number, b: any) => a + b.count, 0);
+  const fullDays = days.filter((d: any) => d.count === 5).length;
+
+  return (
+    <div className="space-y-4 pt-2">
+      <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-base font-bold text-foreground">{t("weekly", lang)}</h3>
+          <div className="flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">
+            <Flame className="h-3.5 w-3.5" /> {streakDays} {t("streak", lang)}
+          </div>
+        </div>
+        <div className="flex h-40 items-end justify-between gap-2">
+          {week.map((dd) => {
+            const pct = (dd.count / 5) * 100;
+            return (
+              <div key={dd.date} className="flex flex-1 flex-col items-center gap-1.5">
+                <div className="text-[10px] font-bold text-foreground">{dd.count}</div>
+                <div className="flex w-full flex-1 items-end overflow-hidden rounded-lg bg-secondary">
+                  <div className={`w-full rounded-lg transition-all ${dd.count === 5 ? "bg-primary" : dd.count > 0 ? "bg-gold" : "bg-border"}`}
+                       style={{ height: `${Math.max(pct, 6)}%` }} />
+                </div>
+                <div className="text-[10px] text-muted-foreground">{labels[dd.d.getDay()]}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
+        <h3 className="mb-4 text-base font-bold text-foreground">{t("monthly", lang)}</h3>
+        <div className="mb-4 grid grid-cols-3 gap-2">
+          <Stat value={String(monthlyTotal)} label={lang === "ar" ? "صلوات" : "Prayers"} />
+          <Stat value={String(fullDays)} label={lang === "ar" ? "أيام كاملة" : "Full days"} />
+          <Stat value={`Lv ${lvl?.level ?? 1}`} label={`${xp ?? 0} XP`} />
+        </div>
+        <div className="grid grid-cols-10 gap-1.5">
+          {days.map((dd) => (
+            <div key={dd.date}
+              title={`${dd.date}: ${dd.count}/5`}
+              className={`aspect-square rounded-md ${
+                dd.count === 5 ? "bg-primary" : dd.count >= 3 ? "bg-primary/60" : dd.count > 0 ? "bg-gold/60" : "bg-secondary"
+              }`} />
+          ))}
+        </div>
+        <div className="mt-4 flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
+          <Legend color="bg-primary" label={t("fullDay", lang)} />
+          <Legend color="bg-gold/60" label={t("partial", lang)} />
+          <Legend color="bg-secondary" label={t("missed", lang)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+function Legend({ color, label }: any) {
+  return <div className="flex items-center gap-1.5"><span className={`h-3 w-3 rounded ${color}`} /> {label}</div>;
+}
+
+/* ---------------- Test Athan Button ---------------- */
+function TestAthanButton({ lang }: { lang: "ar" | "en" }) {
+  const isPlaying = useAthanPlaybackState();
+  const [loading, setLoading] = useState(false);
+
+  const handleClick = async () => {
+    if (isPlaying) {
+      stopAthanPlayback();
+      return;
+    }
+    if (loading) return;
+    setLoading(true);
+    try { await playAthanPlayback(); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <button
+      onClick={handleClick}
+      disabled={loading}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-[11px] font-bold transition-colors ${
+        isPlaying
+          ? "border-destructive/40 text-destructive hover:bg-destructive/10"
+          : "text-foreground/80 hover:bg-secondary"
+      } disabled:opacity-60`}
+    >
+      {isPlaying ? (
+        <>
+          <Pause className="h-3 w-3" />
+          {lang === "ar" ? "وقف" : "Stop"}
+        </>
+      ) : (
+        <>
+          {loading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
+          {loading ? (lang === "ar" ? "تشغيل..." : "Playing...") : (lang === "ar" ? "اختبر الأذان" : "Test Athan")}
+        </>
+      )}
+    </button>
+  );
+}
+
+/* ---------------- Settings ---------------- */
+function SettingsView({ settings, setSettings, loc, onDetect }: any) {
+  const { lang } = settings;
+  return (
+    <div className="space-y-3 pt-2">
+      <Row icon={Languages} label={t("language", lang)}>
+        <div className="flex gap-1 rounded-full bg-secondary p-1">
+          {(["ar", "en"] as const).map((l) => (
+            <button key={l} onClick={() => setSettings({ ...settings, lang: l })}
+              className={`rounded-full px-4 py-1 text-xs font-bold ${settings.lang === l ? "bg-primary text-primary-foreground" : "text-foreground/60"}`}>
+              {l === "ar" ? "العربية" : "English"}
+            </button>
+          ))}
+        </div>
+      </Row>
+
+      <Row icon={settings.dark ? Sun : Moon} label={t("darkMode", lang)}>
+        <Toggle on={settings.dark} onChange={(v) => setSettings({ ...settings, dark: v })} />
+      </Row>
+
+      <Row icon={settings.athanSound ? Volume2 : VolumeX} label={t("athanSound", lang)}>
+        <div className="flex items-center gap-2">
+          <TestAthanButton lang={lang} />
+          <Toggle on={settings.athanSound} onChange={(v) => setSettings({ ...settings, athanSound: v })} />
+        </div>
+      </Row>
+
+      <Row icon={Bell} label={t("notifications", lang)}>
+        <Toggle on={settings.notifications} onChange={async (v) => {
+          if (v && "Notification" in window) {
+            const perm = await Notification.requestPermission();
+            setSettings({ ...settings, notifications: perm === "granted" });
+          } else setSettings({ ...settings, notifications: v });
+        }} />
+      </Row>
+
+      <BackgroundPushRow settings={settings} loc={loc} />
+
+      <Row icon={Bell} label={t("reminderTime", lang)}>
+        <select value={settings.reminderMinutes}
+          onChange={(e) => setSettings({ ...settings, reminderMinutes: Number(e.target.value) })}
+          className="rounded-full border border-border bg-background px-3 py-1.5 text-sm font-bold">
+          {[10, 15, 20, 30].map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </Row>
+
+      <Row icon={MapPin} label={t("location", lang)}>
+        <button onClick={onDetect} className="rounded-full bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground">
+          {loc ? `${loc.lat.toFixed(2)}, ${loc.lon.toFixed(2)}` : t("detectLocation", lang)}
+        </button>
+      </Row>
+
+      <Row icon={Calendar} label={t("calcMethod", lang)}>
+        <select
+          value={settings.method}
+          onChange={(e) => setSettings({ ...settings, method: Number(e.target.value) as CalcMethodId })}
+          className="max-w-[55%] rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold"
+        >
+          {CALC_METHODS.map((m) => (
+            <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>
+          ))}
+        </select>
+      </Row>
+
+      <RamadanToggleRow lang={lang} />
+      <HijriAdjustRow lang={lang} />
+    </div>
+  );
+}
+
+function RamadanToggleRow({ lang }: { lang: "ar" | "en" }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    try { setOn(localStorage.getItem("salah:ramadan-force") === "1"); } catch {}
+  }, []);
+  const toggle = (v: boolean) => {
+    try {
+      if (v) { localStorage.setItem("salah:ramadan-force", "1"); localStorage.setItem("salah:ramadan-force-day", "1"); }
+      else { localStorage.removeItem("salah:ramadan-force"); localStorage.removeItem("salah:ramadan-force-day"); }
+    } catch {}
+    setOn(v);
+  };
+  return (
+    <Row icon={Moon} label={t("ramadanMode", lang)}>
+      <Toggle on={on} onChange={toggle} />
+    </Row>
+  );
+}
+
+function HijriAdjustRow({ lang }: { lang: "ar" | "en" }) {
+  const [adj, setAdj] = useState(0);
+  useEffect(() => { setAdj(getHijriAdjustment()); }, []);
+  const change = (v: number) => { setHijriAdjustment(v); setAdj(v); };
+  return (
+    <Row icon={Calendar} label={t("hijriAdjust", lang)}>
+      <select value={adj} onChange={(e) => change(Number(e.target.value))}
+        className="rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">
+        {[-2, -1, 0, 1, 2].map((n) => (
+          <option key={n} value={n}>
+            {n === 0 ? t("hijriAdjustNo", lang) : `${n > 0 ? "+" : ""}${n} ${t("hijriDayOff", lang)}`}
+          </option>
+        ))}
+      </select>
+    </Row>
+  );
+}
+function Row({ icon: Icon, label, children }: any) {
+  return (
+    <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center gap-3">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+          <Icon className="h-4 w-4" />
+        </div>
+        <span className="text-sm font-medium text-foreground">{label}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button onClick={() => onChange(!on)}
+      className={`relative h-6 w-11 rounded-full transition-colors ${on ? "bg-primary" : "bg-border"}`}
+      aria-pressed={on}>
+      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-0.5" : "left-[calc(100%-1.375rem)]"}`} />
+    </button>
+  );
+}
+
+/* ---------------- Bottom nav ---------------- */
+function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; lang: "ar" | "en" }) {
+  const navigate = useNavigate();
+  const items: { id: Tab | "assistant"; icon: any; label: string; onClick?: () => void }[] = [
+    { id: "home", icon: Moon, label: t("home", lang) },
+    { id: "dhikr", icon: Hand, label: t("dhikrTitle", lang) },
+    { id: "garden" as any, icon: Sprout, label: lang === "ar" ? "حديقتي" : "Garden", onClick: () => navigate({ to: "/garden" }) },
+    { id: "assistant", icon: Sparkles, label: lang === "ar" ? "المساعد" : "Assistant", onClick: () => navigate({ to: "/assistant" }) },
+    { id: "quran", icon: BookOpen, label: t("quranTitle", lang) },
+    { id: "calendar", icon: Calendar, label: t("calendar", lang) },
+    { id: "social" as any, icon: Users, label: lang === "ar" ? "مجتمع" : "Social", onClick: () => navigate({ to: "/social" }) },
+    { id: "settings", icon: SettingsIcon, label: t("settings", lang) },
+  ];
+  return (
+    <nav className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-full border border-border bg-card/95 p-1.5 shadow-[var(--shadow-glow)] backdrop-blur-xl">
+      <div className="flex items-center justify-around">
+        {items.map((it) => {
+          const active = tab === it.id;
+          return (
+            <button key={it.id} onClick={() => it.onClick ? it.onClick() : setTab(it.id as Tab)}
+              className={`flex flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-2 transition-all ${
+                active ? "bg-primary text-primary-foreground" : "text-foreground/60 hover:text-foreground"
+              }`}>
+              <it.icon className="h-5 w-5" />
+              <span className="text-[10px] font-bold">{it.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+/* ---------------- Side menu ---------------- */
+
+function SideMenu({ open, onClose, lang, onHome, onSettings, onAdmin, adminUnlocked, onLogoutAdmin, onTracker }: any) {
+  if (!open) return null;
+  const isRtl = lang === "ar";
+  const navigate = useNavigate();
+  return (
+    <div className="fixed inset-0 z-40">
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in" onClick={onClose} />
+      <aside
+        className={`absolute top-0 ${isRtl ? "right-0" : "left-0"} h-full w-72 bg-card border-${isRtl ? "l" : "r"} border-border p-5 shadow-2xl animate-in ${isRtl ? "slide-in-from-right" : "slide-in-from-left"}`}
+      >
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-soft">
+              <Moon className="h-5 w-5 text-primary" />
+            </div>
+            <div className="text-base font-black text-primary">{t("menu", lang)}</div>
+          </div>
+          <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-accent" aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <nav className="space-y-1.5">
+          <MenuItem icon={HomeIcon} label={t("home", lang)} onClick={onHome} />
+          <MenuItem icon={CheckCircle2} label={t("tracker", lang)} onClick={onTracker} />
+          <MenuItem icon={SettingsIcon} label={t("settings", lang)} onClick={onSettings} />
+          <MenuItem icon={Sprout} label={lang === "ar" ? "حديقتي" : "My Garden"} onClick={() => { onClose(); navigate({ to: "/garden" }); }} />
+          <MenuItem icon={Users} label={lang === "ar" ? "مجتمع" : "Community"} onClick={() => { onClose(); navigate({ to: "/social" }); }} />
+          <MenuItem icon={Sparkles} label={lang === "ar" ? ASSISTANT_NAME : "AI Assistant"} onClick={() => { onClose(); navigate({ to: "/assistant" }); }} />
+          <MenuItem icon={Info} label={lang === "ar" ? "من نحن" : "About Us"} onClick={() => { onClose(); navigate({ to: "/about" }); }} />
+        </nav>
+      </aside>
+    </div>
+  );
+}
+
+function MenuItem({ icon: Icon, label, onClick, badge, highlight }: any) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex w-full items-center justify-between rounded-2xl border p-3 text-start transition-all ${
+        highlight ? "border-gold/40 bg-gold/10 hover:bg-gold/15" : "border-border bg-background hover:bg-accent"
+      }`}
+    >
+      <span className="flex items-center gap-3">
+        <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${highlight ? "bg-gold/20 text-gold" : "bg-primary-soft text-primary"}`}>
+          <Icon className="h-4 w-4" />
+        </span>
+        <span className="text-sm font-bold text-foreground">{label}</span>
+      </span>
+      {badge && <span className="text-xs font-bold text-primary">{badge}</span>}
+    </button>
+  );
+}
+
+/* ---------------- Admin gate (password) + Panel ---------------- */
+function Section({ icon: Icon, title, children }: any) {
+  return (
+    <div className="rounded-2xl border border-border bg-background/50 p-4">
+      <div className="mb-3 flex items-center gap-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-soft text-primary">
+          <Icon className="h-3.5 w-3.5" />
+        </span>
+        <h4 className="text-sm font-black text-foreground">{title}</h4>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-3 text-center">
+      <div className="text-2xl font-black text-primary">{value}</div>
+      <div className="text-[10px] text-muted-foreground">{label}</div>
+    </div>
+  );
+}
+
+/* ---------------- Motivation modal (post-prayer) ---------------- */
+function MotivationModal({ data, onClose, lang }: { data: { dua: DuaItem; msg: DuaItem; prayer: PrayerName } | null; onClose: () => void; lang: "ar" | "en" }) {
+  useEffect(() => {
+    if (!data) return;
+    const id = setTimeout(onClose, 6500);
+    return () => clearTimeout(id);
+  }, [data, onClose]);
+  if (!data) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in" onClick={onClose} />
+      <div
+        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card p-6 text-center shadow-[var(--shadow-glow)] animate-in fade-in zoom-in-95"
+        dir={lang === "ar" ? "rtl" : "ltr"}
+      >
+        <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10" />
+        <div className="absolute -left-8 -bottom-8 h-24 w-24 rounded-full bg-gold/10" />
+        <div className="relative">
+          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <Sparkles className="h-7 w-7" />
+          </div>
+          <div className="text-xs uppercase tracking-widest text-muted-foreground">
+            {PRAYER_LABELS[data.prayer][lang]} • +10 XP
+          </div>
+          <p className="mt-2 text-base font-bold text-foreground">{lang === "ar" ? data.msg.ar : data.msg.en}</p>
+          <div className="my-4 h-px w-full bg-border" />
+          <p className={`text-sm leading-relaxed text-foreground/80 ${lang === "ar" ? "font-arabic text-base" : ""}`}>
+            {lang === "ar" ? data.dua.ar : data.dua.en}
+          </p>
+          <button
+            onClick={onClose}
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-[var(--shadow-soft)] transition-transform hover:scale-105"
+          >
+            <Star className="h-4 w-4" /> {lang === "ar" ? "آمين" : "Ameen"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Daily content card ---------------- */
+function DailyCard({ icon: Icon, title, item, lang, accent }: { icon: any; title: string; item: DuaItem; lang: "ar" | "en"; accent: "primary" | "gold" }) {
+  const isGold = accent === "gold";
+  return (
+    <div className={`rounded-2xl border p-4 ${isGold ? "border-gold/30 bg-gold/5" : "border-border bg-card"} shadow-[var(--shadow-card)]`}>
+      <div className="mb-2 flex items-center gap-2">
+        <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${isGold ? "bg-gold/20 text-gold" : "bg-primary-soft text-primary"}`}>
+          <Icon className="h-3.5 w-3.5" />
+        </span>
+        <h4 className={`text-[11px] font-black uppercase tracking-wider ${isGold ? "text-gold" : "text-primary"}`}>{title}</h4>
+      </div>
+      <p className={`text-sm leading-relaxed text-foreground/90 ${lang === "ar" ? "text-base font-medium" : ""}`}>
+        {lang === "ar" ? item.ar : item.en}
+      </p>
+    </div>
+  );
+}
+
+/* ---------------- Goal picker ---------------- */
+function GoalPicker({ open, onClose, onPick, lang, current }: { open: boolean; onClose: () => void; onPick: (g: GoalId) => void; lang: "ar" | "en"; current: GoalId | null }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in" onClick={onClose} />
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-glow)] animate-in fade-in zoom-in-95"
+           dir={lang === "ar" ? "rtl" : "ltr"}>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                <Target className="h-4 w-4" />
+              </span>
+              <h3 className="text-lg font-black text-foreground">{t("chooseGoal", lang)}</h3>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{t("goalSubtitle", lang)}</p>
+          </div>
+          <button onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-accent" aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="space-y-2">
+          {GOALS.map((g) => {
+            const active = current === g.id;
+            return (
+              <button key={g.id} onClick={() => onPick(g.id)}
+                className={`flex w-full items-center gap-3 rounded-2xl border p-3.5 text-start transition-all ${
+                  active ? "border-primary bg-primary-soft/60" : "border-border bg-background hover:border-primary/40"
+                }`}>
+                <span className="text-2xl">{g.emoji}</span>
+                <span className="flex-1 text-sm font-bold text-foreground">{lang === "ar" ? g.ar : g.en}</span>
+                {active && <CheckCircle2 className="h-5 w-5 text-primary" />}
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-4 text-center text-[10px] text-muted-foreground">🔒 {t("privacyNote", lang)}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Mood picker ---------------- */
+function MoodPicker({ open, onClose, onPick, lang, current }: { open: boolean; onClose: () => void; onPick: (m: MoodId) => void; lang: "ar" | "en"; current: MoodId | null }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in" onClick={onClose} />
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-glow)] animate-in fade-in zoom-in-95"
+           dir={lang === "ar" ? "rtl" : "ltr"}>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/20 text-gold">
+                <Smile className="h-4 w-4" />
+              </span>
+              <h3 className="text-lg font-black text-foreground">{t("howFeel", lang)}</h3>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{t("moodSubtitle", lang)}</p>
+          </div>
+          <button onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-accent" aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {MOODS.map((m) => {
+            const active = current === m.id;
+            return (
+              <button key={m.id} onClick={() => onPick(m.id)}
+                className={`flex flex-col items-center gap-1 rounded-2xl border p-3 transition-all ${
+                  active ? "border-gold bg-gold/15" : "border-border bg-background hover:border-gold/40"
+                }`}>
+                <span className="text-2xl">{m.emoji}</span>
+                <span className="text-[11px] font-bold text-foreground">{lang === "ar" ? m.ar : m.en}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Ramadan banner (home) ---------------- */
+function RamadanBanner({ lang, times }: { lang: "ar" | "en"; times: Times | null }) {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
+  const info = useMemo(() => hijriInfo(now), [now]);
+  const [khatmaPct, setKhatmaPct] = useState(0);
+  useEffect(() => { setKhatmaPct(khatmaProgressPct(getQuran())); }, []);
+  if (!info.isRamadan) return null;
+  let countdown = "—";
+  if (times?.Maghrib) {
+    const [h, m] = times.Maghrib.split(":").map(Number);
+    const target = new Date(now); target.setHours(h, m, 0, 0);
+    const diff = target.getTime() - now.getTime();
+    if (diff > 0) countdown = fmtCountdown(diff);
+  }
+  const special = specialDay(info);
+  const dayPct = Math.min(100, Math.round((info.day / 30) * 100));
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-gold/40 p-5 text-center shadow-[var(--shadow-card)]"
+         style={{ background: "linear-gradient(135deg, oklch(0.18 0.04 280), oklch(0.28 0.06 270))" }}>
+      <div className="absolute -right-6 -top-6 text-7xl opacity-10">🌙</div>
+      <div className="absolute -left-3 bottom-10 text-5xl opacity-10">🏮</div>
+      <div className="relative text-white">
+        <div className="text-[10px] font-bold uppercase tracking-widest opacity-80">{t("ramadanMode", lang)}</div>
+        <div className="mt-1 text-lg font-black">{t("ramadanActive", lang)}</div>
+        {special && (
+          <div className="mx-auto mt-1.5 w-fit rounded-full border border-gold/50 bg-gold/20 px-3 py-0.5 text-[11px] font-bold">
+            {lang === "ar" ? special.ar : special.en}
+          </div>
+        )}
+        <div className="mt-2 text-xs opacity-80">{lang === "ar" ? `اليوم ${info.day} من 30` : `Day ${info.day} of 30`}</div>
+        <div className="mx-auto mt-1 h-1.5 w-40 overflow-hidden rounded-full bg-white/15">
+          <div className="h-full rounded-full bg-gradient-to-r from-gold to-white transition-all" style={{ width: `${dayPct}%` }} />
+        </div>
+        <div className="mt-3 rounded-2xl bg-white/10 p-3 backdrop-blur">
+          <div className="text-[10px] uppercase opacity-70">{t("iftarIn", lang)}</div>
+          <div className="font-mono text-3xl font-black tabular-nums">{countdown}</div>
+        </div>
+        <div className="mt-3 rounded-2xl bg-white/10 p-3 backdrop-blur">
+          <div className="mb-1 flex items-center justify-between text-[10px] opacity-80">
+            <span>{t("ramadanKhatma", lang)}</span>
+            <span className="font-bold">{khatmaPct}%</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+            <div className="h-full rounded-full bg-gradient-to-r from-gold to-white transition-all" style={{ width: `${khatmaPct}%` }} />
+          </div>
+        </div>
+        <RamadanGoals lang={lang} />
+      </div>
+    </div>
+  );
+}
+
+function RamadanGoals({ lang }: { lang: "ar" | "en" }) {
+  const today = todayKey();
+  const [log, setLog] = useState<RamadanLog>({});
+  useEffect(() => { setLog(getRamadanLog()); }, []);
+  const day = log[today] || { suhoor: false, iftar: false, taraweeh: false, charity: false };
+  const toggle = (f: "suhoor" | "iftar" | "taraweeh" | "charity") => setLog(toggleRamadanField(today, f));
+  return (
+    <div className="mt-3" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className="mb-1.5 text-start text-[10px] font-bold uppercase tracking-wider text-white/75">{t("ramadanGoals", lang)}</div>
+      <div className="grid grid-cols-2 gap-2">
+        {(["suhoor", "iftar", "taraweeh", "charity"] as const).map((f) => {
+          const on = day[f];
+          return (
+            <button key={f} onClick={() => toggle(f)}
+              className={`rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
+                on ? "border-gold bg-gold/30 text-white" : "border-white/30 bg-white/5 text-white/80"
+              }`}>
+              {on ? "✓ " : ""}{t(f, lang)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Dhikr view ---------------- */
+function DhikrView({ lang }: { lang: "ar" | "en" }) {
+  const [state, setState] = useState(() => ({ count: 0, bestStreak: 0 } as { count: number; bestStreak: number }));
+  const [savedToast, setSavedToast] = useState(false);
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [customs, setCustoms] = useState<{ ar: string; en?: string; target?: number }[]>([]);
+  const [showAdd, setShowAdd] = useState(false);
+  const [newAr, setNewAr] = useState("");
+  const [newEn, setNewEn] = useState("");
+  const [newTarget, setNewTarget] = useState("33");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [tasbihMode, setTasbihMode] = useState<"counter" | "digital" | "beads">(() => {
+    try { return ((localStorage.getItem("salah:tasbih-mode") as any) || "counter"); } catch { return "counter" as const; }
+  });
+  const setMode = (m: "counter" | "digital" | "beads") => {
+    setTasbihMode(m);
+    try { localStorage.setItem("salah:tasbih-mode", m); } catch {}
+  };
+  useEffect(() => {
+    const s = getDhikr();
+    setState({ count: s.count, bestStreak: s.bestStreak || 0 });
+    setCustoms(getCustomDhikr());
+  }, []);
+  const sug = useMemo(() => suggestedDhikr(), [refreshKey]);
+  const current = sug.list[selectedIdx] ?? sug.list[0];
+  const target = current?.target || 33;
+  const pct = Math.min(100, (state.count / target) * 100);
+
+  const tap = () => {
+    if (typeof navigator !== "undefined" && (navigator as any).vibrate) (navigator as any).vibrate(8);
+    const s = incDhikr(); setState({ count: s.count, bestStreak: s.bestStreak || 0 });
+  };
+  const onReset = () => { const s = resetDhikr(); setState({ count: s.count, bestStreak: s.bestStreak || 0 }); };
+  const onSave = () => {
+    const s = saveDhikrSession(); setState({ count: s.count, bestStreak: s.bestStreak || 0 });
+    setSavedToast(true); setTimeout(() => setSavedToast(false), 1600);
+  };
+
+  const sugLabel = sug.kind === "morning" ? t("dhikrMorning", lang) : sug.kind === "evening" ? t("dhikrEvening", lang) : t("dhikrAfter", lang);
+
+  const onAdd = () => {
+    const ar = newAr.trim();
+    if (!ar) return;
+    addCustomDhikr({ ar, en: newEn.trim() || ar, target: Math.max(1, Number(newTarget) || 33) });
+    setNewAr(""); setNewEn(""); setNewTarget("33"); setShowAdd(false);
+    setCustoms(getCustomDhikr());
+    setRefreshKey(k => k + 1);
+  };
+  const onRemove = (idx: number) => {
+    setCustoms(removeCustomDhikr(idx));
+    setRefreshKey(k => k + 1);
+    setSelectedIdx(0);
+  };
+
+  return (
+    <div className="space-y-4 pt-2" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className="grid grid-cols-2 gap-3">
+        <StatCard icon={Hand} value={String(state.count)} label={t("dhikrToday", lang)} />
+        <StatCard icon={Flame} value={String(state.bestStreak)} label={t("dhikrBest", lang)} accent />
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <div className="text-[10px] font-bold uppercase tracking-widest text-primary">{sugLabel}</div>
+        <div className="mt-1 text-lg font-black text-foreground">
+          {current ? (lang === "ar" ? current.ar : current.en) : ""}
+        </div>
+
+        {/* Tasbih style picker */}
+        <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-muted p-1 text-[11px] font-bold">
+          {([
+            ["counter", t("tasbihCounter", lang), Hand],
+            ["digital", t("tasbihDigital", lang), Sparkles],
+            ["beads", t("tasbihBeads", lang), Circle],
+          ] as const).map(([id, label, Icon]) => (
+            <button key={id} onClick={() => setMode(id)}
+              className={`flex items-center justify-center gap-1 rounded-full px-2 py-1.5 transition-all ${
+                tasbihMode === id ? "bg-card text-primary shadow" : "text-muted-foreground"
+              }`}>
+              <Icon className="h-3.5 w-3.5" /> {label}
+            </button>
+          ))}
+        </div>
+
+        {tasbihMode === "counter" && (
+          <div className="mt-4 flex flex-col items-center">
+            <button onClick={tap}
+              className="relative flex h-44 w-44 items-center justify-center rounded-full text-5xl font-black text-primary-foreground shadow-[var(--shadow-glow)] transition-transform active:scale-95"
+              style={{ background: "var(--gradient-primary)" }}
+              aria-label="Increment dhikr">
+              {state.count}
+            </button>
+            <div className="mt-3 text-xs text-muted-foreground">/ {target}</div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
+              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+        )}
+        {tasbihMode === "digital" && (
+          <DigitalTasbih count={state.count} target={target} pct={pct} onTap={tap} lang={lang} />
+        )}
+        {tasbihMode === "beads" && (
+          <BeadsTasbih count={state.count} onTap={tap} lang={lang} />
+        )}
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button onClick={onReset} className="flex items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 text-sm font-bold text-foreground hover:bg-accent">
+            <RotateCcw className="h-4 w-4" /> {t("reset", lang)}
+          </button>
+          <button onClick={onSave} className="flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">
+            <Save className="h-4 w-4" /> {savedToast ? t("saved", lang) : t("saveSession", lang)}
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-4">
+        <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-primary">{t("dhikrSuggested", lang)}</div>
+        <div className="space-y-1.5">
+          {sug.list.map((d, i) => (
+            <button key={i} onClick={() => setSelectedIdx(i)}
+              className={`flex w-full items-center justify-between rounded-2xl border p-3 text-start transition-all ${
+                selectedIdx === i ? "border-primary bg-primary-soft/50" : "border-border bg-background hover:border-primary/40"
+              }`}>
+              <span className="text-sm font-bold text-foreground">{lang === "ar" ? d.ar : d.en}</span>
+              <span className="text-[10px] font-bold text-muted-foreground">×{d.target}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-4">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-primary">{t("customDhikr", lang)}</span>
+          <button onClick={() => setShowAdd(s => !s)}
+            className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground">
+            <Plus className="h-3 w-3" /> {t("addDhikr", lang)}
+          </button>
+        </div>
+        {showAdd && (
+          <div className="mb-3 space-y-2 rounded-2xl border border-border bg-background p-3">
+            <input value={newAr} onChange={e => setNewAr(e.target.value)} placeholder={t("dhikrTextAr", lang)}
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground" dir="rtl" />
+            <input value={newEn} onChange={e => setNewEn(e.target.value)} placeholder={t("dhikrTextEn", lang)}
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground" />
+            <input value={newTarget} onChange={e => setNewTarget(e.target.value)} type="number" min={1} placeholder={t("dhikrTarget", lang)}
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground" />
+            <div className="flex gap-2">
+              <button onClick={() => setShowAdd(false)} className="flex-1 rounded-full border border-border bg-background px-3 py-2 text-xs font-bold">{t("cancel", lang)}</button>
+              <button onClick={onAdd} className="flex-1 rounded-full bg-primary px-3 py-2 text-xs font-bold text-primary-foreground">{t("add", lang)}</button>
+            </div>
+          </div>
+        )}
+        {customs.length === 0 && !showAdd && (
+          <p className="text-center text-xs text-muted-foreground">—</p>
+        )}
+        <div className="space-y-1.5">
+          {customs.map((d, i) => (
+            <div key={i} className="flex items-center justify-between rounded-2xl border border-border bg-background p-3">
+              <span className="text-sm font-bold text-foreground">{lang === "ar" ? d.ar : (d.en || d.ar)}</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-bold text-muted-foreground">×{d.target}</span>
+                <button onClick={() => onRemove(i)} className="text-muted-foreground hover:text-destructive">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="text-center text-[10px] text-muted-foreground">🔒 {t("privacyNote", lang)}</p>
+    </div>
+  );
+}
+
+/* ---------------- Quran view ---------------- */
+function QuranView({ lang }: { lang: "ar" | "en" }) {
+  const [state, setState] = useState(() => getQuran());
+  useEffect(() => { setState(getQuran()); }, []);
+  const ayah = useMemo(() => dailyAyah(), []);
+  const goalDone = state.todayPages >= state.goal.pagesPerDay;
+  const todayPct = Math.min(100, (state.todayPages / state.goal.pagesPerDay) * 100);
+  const khatmaPct = khatmaProgressPct(state);
+
+  const setKind = (kind: QuranGoalKind) => {
+    const pagesPerDay = kind === "page" ? 1 : kind === "partial" ? 3 : 20;
+    setState(setQuranGoal({ kind, pagesPerDay }));
+  };
+
+  return (
+    <div className="space-y-4 pt-2" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+            <BookOpen className="h-5 w-5" />
+          </div>
+          <div className="flex-1">
+            <div className="text-xs text-muted-foreground">{t("quranToday", lang)}</div>
+            <div className="text-lg font-black text-foreground">{state.todayPages} / {state.goal.pagesPerDay}</div>
+          </div>
+          {goalDone && <Sparkles className="h-5 w-5 text-gold" />}
+        </div>
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${todayPct}%` }} />
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button onClick={() => setState(addQuranPages(-1))}
+            className="flex items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 text-sm font-bold text-foreground hover:bg-accent">
+            <Minus className="h-4 w-4" /> 1
+          </button>
+          <button onClick={() => setState(addQuranPages(1))}
+            className="flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">
+            <Plus className="h-4 w-4" /> {t("quranAddPage", lang)}
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-primary">{t("quranGoal", lang)}</span>
+          <span className="text-[10px] text-muted-foreground">{t("quranTotal", lang)}: {state.pagesRead}</span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {(["page", "partial", "khatma"] as QuranGoalKind[]).map((k) => {
+            const active = state.goal.kind === k;
+            const label = k === "page" ? t("goalPage", lang) : k === "partial" ? t("goalPartial", lang) : t("goalKhatma", lang);
+            return (
+              <button key={k} onClick={() => setKind(k)}
+                className={`rounded-2xl border p-3 text-xs font-bold transition-all ${
+                  active ? "border-primary bg-primary-soft/60 text-primary" : "border-border bg-background text-foreground hover:border-primary/40"
+                }`}>
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-4">
+          <div className="mb-1 flex items-center justify-between text-[11px] text-muted-foreground">
+            <span>{t("quranKhatma", lang)}</span>
+            <span className="font-bold text-foreground">{khatmaPct}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+            <div className="h-full rounded-full bg-gradient-to-r from-primary to-gold transition-all" style={{ width: `${khatmaPct}%` }} />
+          </div>
+        </div>
+      </div>
+
+      <DailyCard icon={Quote} title={t("quranAyah", lang)} item={ayah} lang={lang} accent="primary" />
+      <p className="text-center text-[10px] text-muted-foreground">🔒 {t("privacyNote", lang)}</p>
+    </div>
+  );
+}
+
+/* ---------------- Background push row ---------------- */
+function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: number; lon: number } | null }) {
+  const lang = settings.lang;
+  const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancel = false;
+    (async () => {
+      const sub = await getExistingPushSubscription();
+      if (!cancel) setEnabled(!!sub);
+    })();
+    return () => { cancel = true; };
+  }, []);
+
+  const labels = lang === "ar"
+    ? {
+        title: "أذان وإشعارات في الخلفية",
+        sub: "يصلك تنبيه الأذان حتى لو التطبيق مقفول",
+        on: "مفعّل",
+        enable: "تفعيل",
+        disable: "إيقاف",
+        needLoc: "فعّل تحديد الموقع أولاً",
+        denied: "تم رفض إذن الإشعارات",
+        ok: "تم التفعيل بنجاح ✅",
+        err: "تعذر التفعيل",
+        test: "اختبر الإشعار الآن",
+        testTitle: "إشعار تجريبي 🤍",
+        testBody: "الإشعارات تعمل بنجاح",
+        testSent: "تم إرسال الإشعار التجريبي",
+        testNeed: "فعّل الإشعارات أولاً",
+      }
+    : {
+        title: "Background Athan & alerts",
+        sub: "Get prayer alerts even when the app is closed",
+        on: "Enabled",
+        enable: "Enable",
+        disable: "Disable",
+        needLoc: "Enable location first",
+        denied: "Notification permission denied",
+        ok: "Enabled successfully ✅",
+        err: "Failed to enable",
+        test: "Send a test notification",
+        testTitle: "Test notification 🤍",
+        testBody: "Notifications are working",
+        testSent: "Test notification sent",
+        testNeed: "Enable notifications first",
+      };
+
+  const onEnable = async () => {
+    if (!loc) { setMsg(labels.needLoc); return; }
+    setBusy(true); setMsg(null);
+    try {
+      const r = await subscribeToPush({
+        latitude: loc.lat,
+        longitude: loc.lon,
+        calcMethod: settings.method,
+        reminderMinutes: settings.reminderMinutes,
+        athanEnabled: settings.athanSound,
+        language: settings.lang,
+      });
+      if (r.ok) { setEnabled(true); setMsg(labels.ok); }
+      else { setMsg(r.error?.includes("denied") ? labels.denied : labels.err); }
+    } finally { setBusy(false); }
+  };
+
+  const onDisable = async () => {
+    setBusy(true);
+    try { await unsubscribeFromPush(); setEnabled(false); setMsg(null); }
+    finally { setBusy(false); }
+  };
+
+  const onTest = async () => {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+    if (Notification.permission !== "granted") { setMsg(labels.testNeed); return; }
+    setBusy(true); setMsg(null);
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg) {
+        await reg.showNotification(labels.testTitle, {
+          body: labels.testBody,
+          icon: "/icon-192.png",
+          badge: "/icon-192.png",
+          tag: "salati-test",
+          dir: lang === "ar" ? "rtl" : "ltr",
+          lang,
+        });
+      } else {
+        new Notification(labels.testTitle, { body: labels.testBody, icon: "/icon-192.png" });
+      }
+      setMsg(labels.testSent);
+    } catch {
+      setMsg(labels.err);
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <Bell className="h-4 w-4 text-primary" />
+            <span className="text-sm font-bold">{labels.title}</span>
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{labels.sub}</p>
+        </div>
+        {enabled ? (
+          <button onClick={onDisable} disabled={busy}
+            className="rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-foreground/70 disabled:opacity-50">
+            {busy ? "..." : labels.disable}
+          </button>
+        ) : (
+          <button onClick={onEnable} disabled={busy}
+            className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">
+            {busy ? "..." : labels.enable}
+          </button>
+        )}
+      </div>
+      <button
+        onClick={onTest}
+        disabled={busy}
+        className="mt-3 w-full rounded-full border border-border bg-background px-3 py-2 text-xs font-bold text-foreground/80 hover:bg-secondary disabled:opacity-50"
+      >
+        {labels.test}
+      </button>
+      {msg && <p className="mt-2 text-[11px] font-medium text-primary">{msg}</p>}
+    </div>
+  );
+}
+
+/* ---------------- Qibla Compass ---------------- */
+// Bearing from user (lat1,lon1) to Kaaba (lat2,lon2) in degrees clockwise from North.
+function qiblaBearing(lat1: number, lon1: number): number {
+  const lat2 = 21.4225, lon2 = 39.8262;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const toDeg = (r: number) => (r * 180) / Math.PI;
+  const dLon = toRad(lon2 - lon1);
+  const y = Math.sin(dLon) * Math.cos(toRad(lat2));
+  const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+            Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
+  return (toDeg(Math.atan2(y, x)) + 360) % 360;
+}
+
+function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar" | "en" }) {
+  const bearing = useMemo(() => qiblaBearing(lat, lon), [lat, lon]);
+  const [heading, setHeading] = useState<number | null>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [needsPerm, setNeedsPerm] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const AnyDO: any = (window as any).DeviceOrientationEvent;
+    if (AnyDO && typeof AnyDO.requestPermission === "function") setNeedsPerm(true);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
+      const h = typeof e.webkitCompassHeading === "number"
+        ? e.webkitCompassHeading
+        : (e.alpha != null ? 360 - e.alpha : null);
+      if (h != null) setHeading(h);
+    };
+    window.addEventListener("deviceorientationabsolute" as any, handler as any, true);
+    window.addEventListener("deviceorientation", handler as any, true);
+    return () => {
+      window.removeEventListener("deviceorientationabsolute" as any, handler as any, true);
+      window.removeEventListener("deviceorientation", handler as any, true);
+    };
+  }, [enabled]);
+
+  const enable = async () => {
+    try {
+      const AnyDO: any = (window as any).DeviceOrientationEvent;
+      if (AnyDO && typeof AnyDO.requestPermission === "function") {
+        const res = await AnyDO.requestPermission();
+        if (res !== "granted") return;
+      }
+      setEnabled(true);
+    } catch { setEnabled(true); }
+  };
+
+  const needleRotation = heading != null ? bearing - heading : bearing;
+  const aligned = heading != null && Math.abs(((needleRotation % 360) + 540) % 360 - 180) < 10;
+
+  const L = {
+    title: lang === "ar" ? "بوصلة القبلة" : "Qibla Compass",
+    hint: lang === "ar" ? "وجّه هاتفك ليتّجه السهم للأعلى" : "Point your phone so the arrow faces up",
+    enable: lang === "ar" ? "تفعيل البوصلة" : "Enable compass",
+    bearing: lang === "ar" ? "اتجاه القبلة" : "Qibla bearing",
+    aligned: lang === "ar" ? "أنت في اتجاه القبلة 🕋" : "You're facing the Qibla 🕋",
+  };
+
+  return (
+    <div className="rounded-3xl border border-gold/30 bg-gradient-to-br from-gold/15 via-card to-primary-soft/40 p-5 shadow-[var(--shadow-card)]">
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl">🕋</span>
+          <div>
+            <div className="text-sm font-black text-foreground">{L.title}</div>
+            <div className="text-[10px] text-muted-foreground">{L.bearing}: {Math.round(bearing)}°</div>
+          </div>
+        </div>
+        {aligned && (
+          <span className="rounded-full bg-primary px-2 py-1 text-[10px] font-bold text-primary-foreground animate-pulse">
+            {L.aligned}
+          </span>
+        )}
+      </div>
+
+      <div className="relative mx-auto my-2 flex h-44 w-44 items-center justify-center">
+        {/* outer glow */}
+        <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-gold/30 via-transparent to-primary/30 blur-2xl" />
+        {/* dial */}
+        <div className="relative flex h-40 w-40 items-center justify-center rounded-full border-2 border-gold/40 bg-background/70 shadow-inner">
+          {/* cardinals */}
+          <span className="absolute top-2 text-[10px] font-bold text-muted-foreground">N</span>
+          <span className="absolute bottom-2 text-[10px] font-bold text-muted-foreground">S</span>
+          <span className="absolute left-2 text-[10px] font-bold text-muted-foreground">W</span>
+          <span className="absolute right-2 text-[10px] font-bold text-muted-foreground">E</span>
+          {/* tick ring */}
+          <div className="absolute inset-2 rounded-full border border-dashed border-gold/30" />
+          {/* Qibla needle */}
+          <div
+            className="absolute h-full w-full transition-transform duration-300 ease-out"
+            style={{ transform: `rotate(${needleRotation}deg)` }}
+          >
+            <div className="absolute left-1/2 top-2 -translate-x-1/2">
+              <div className="mx-auto h-0 w-0 border-b-[18px] border-l-[10px] border-r-[10px] border-b-primary border-l-transparent border-r-transparent drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
+              <div className="mx-auto -mt-0.5 h-16 w-1 bg-gradient-to-b from-primary to-primary/30" />
+            </div>
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-lg">🕋</div>
+          </div>
+          {/* center pin */}
+          <div className="absolute h-3 w-3 rounded-full bg-gold ring-2 ring-background" />
+        </div>
+      </div>
+
+      {enabled ? (
+        <p className="text-center text-[11px] text-muted-foreground">{L.hint}</p>
+      ) : (
+        <button
+          onClick={enable}
+          className="mx-auto flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-[var(--shadow-glow)]"
+        >
+          <MapPin className="h-3.5 w-3.5" />
+          {needsPerm ? L.enable : L.enable}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Tasbih styles (digital device + traditional beads) ---------------- */
+function DigitalTasbih({ count, target, pct, onTap, lang }: { count: number; target: number; pct: number; onTap: () => void; lang: "ar" | "en" }) {
+  const lit = count === 0 ? 0 : count % 33 === 0 ? 33 : count % 33;
+  return (
+    <div className="mt-4 flex flex-col items-center">
+      <div className="w-full max-w-[270px] rounded-[2.25rem] border border-border bg-background p-4 shadow-[var(--shadow-card)]">
+        <div className="flex items-center justify-between px-1">
+          <span className="h-1.5 w-8 rounded-full bg-secondary" />
+          <span className="text-[9px] font-bold tracking-widest text-muted-foreground">TASBIH</span>
+          <span className="h-1.5 w-8 rounded-full bg-secondary" />
+        </div>
+        <div className="mt-2 rounded-2xl border border-primary/25 bg-primary/10 p-3 text-center" dir="ltr">
+          <div className="font-mono text-4xl font-black tabular-nums text-primary">{count}</div>
+          <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">/ {target} · {Math.round(pct)}%</div>
+        </div>
+        <div className="relative mx-auto mt-3 h-36 w-36">
+          {Array.from({ length: 33 }).map((_, i) => {
+            const a = (i / 33) * 2 * Math.PI - Math.PI / 2;
+            const r = 62;
+            return (
+              <span key={i}
+                className={`absolute h-2 w-2 rounded-full transition-colors ${i < lit ? "bg-primary" : "bg-secondary"}`}
+                style={{ left: `calc(50% + ${Math.cos(a) * r}px)`, top: `calc(50% + ${Math.sin(a) * r}px)` }} />
+            );
+          })}
+          <button onClick={onTap}
+            className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-3xl font-black text-primary-foreground shadow-[var(--shadow-glow)] transition-transform active:scale-90"
+            aria-label="Increment dhikr">
+            +
+          </button>
+        </div>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+      <p className="mt-2 text-center text-[10px] text-muted-foreground">{t("tapToCount", lang)}</p>
+    </div>
+  );
+}
+
+function BeadsTasbih({ count, onTap, lang }: { count: number; onTap: () => void; lang: "ar" | "en" }) {
+  const k = count === 0 ? 0 : count % 33 === 0 ? 33 : count % 33;
+  const next = k % 33;
+  return (
+    <div className="mt-4 flex flex-col items-center">
+      <div className="relative h-72 w-72">
+        <div className="absolute inset-6 rounded-full border-2 border-border" />
+        {Array.from({ length: 33 }).map((_, i) => {
+          const a = (i / 33) * 2 * Math.PI - Math.PI / 2;
+          const cx = 50 + 44 * Math.cos(a);
+          const cy = 50 + 44 * Math.sin(a);
+          const pressed = i < k;
+          const isNext = i === next;
+          return (
+            <span key={i} className="absolute" style={{ left: `${cx}%`, top: `${cy}%`, transform: "translate(-50%, -50%)" }}>
+              <button
+                onClick={() => { if (isNext) onTap(); }}
+                aria-label={`bead ${i + 1}`}
+                className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all duration-150 active:scale-75 ${
+                  isNext
+                    ? "border-primary bg-primary shadow-[var(--shadow-glow)] animate-pulse"
+                    : pressed
+                      ? "border-primary/40 bg-primary-soft"
+                      : "border-border bg-card hover:border-primary/40"
+                }`}
+              />
+            </span>
+          );
+        })}
+      </div>
+      <div className="font-mono text-3xl font-black tabular-nums text-primary">{count}</div>
+      <p className="text-center text-[10px] text-muted-foreground">{t("pressNextBead", lang)}</p>
+    </div>
+  );
+}

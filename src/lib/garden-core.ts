@@ -1,0 +1,284 @@
+// Pure garden logic — no browser APIs, no network. Imported by garden.ts (persistence/sync) and tests.
+import type { PrayerLog } from "./storage";
+import { PRAYER_NAMES } from "./prayer";
+
+/* ================= Types ================= */
+
+export interface GardenEvent {
+  id: string; // stable id — guarantees no duplicate events on retries/merges
+  type: "created" | "stage" | "flower" | "customized";
+  at: string; // ISO
+  ref?: string; // stage number (as string) or flower id
+}
+
+export interface GardenState {
+  createdAt: string;
+  stage: number; // persisted maximum stage — never regresses
+  bestPoints: number;
+  flowers: string[]; // unlocked flower ids — never removed
+  placements: Record<string, string | null>; // slot id -> flower id | null
+  events: GardenEvent[];
+  lastVisit: string;
+}
+
+/* ================= Growth rules (centralized — adjust here) ================= */
+
+export const POINTS_PER_PRAYER = 1;
+export const FULL_DAY_BONUS = 2;
+
+export interface StageDef {
+  id: number;
+  ar: string;
+  en: string;
+  threshold: number;
+  descAr: string;
+  descEn: string;
+}
+
+export const STAGES: StageDef[] = [
+  { id: 1, ar: "البذرة", en: "Seed", threshold: 0, descAr: "بداية رحلتك — بذرة صغيرة تنتظر أول صلاة", descEn: "The start of your journey — a small seed awaits" },
+  { id: 2, ar: "البرعم", en: "Sprout", threshold: 3, descAr: "أول ورقة خضراء ظهرت في حديقتك", descEn: "Your first green leaf has appeared" },
+  { id: 3, ar: "الشتلة", en: "Seedling", threshold: 12, descAr: "نبتة تنمو مع أول أزهار صغيرة", descEn: "A growing plant with its first tiny flowers" },
+  { id: 4, ar: "الشجرة", en: "Tree", threshold: 30, descAr: "شجرة واضحة تحيط بها نباتات صغيرة", descEn: "A young tree surrounded by plants" },
+  { id: 5, ar: "حديقة نامية", en: "Growing Garden", threshold: 60, descAr: "أشجار وأزهار وممرات صغيرة", descEn: "Trees, flowers and small pathways" },
+  { id: 6, ar: "حديقة مزهرة", en: "Flourishing Garden", threshold: 120, descAr: "حديقة غنية بالتفاصيل والزينة", descEn: "A rich, detailed garden full of life" },
+];
+
+export function growthPoints(log: PrayerLog): number {
+  let pts = 0;
+  for (const day of Object.values(log || {})) {
+    if (!day) continue;
+    let done = 0;
+    for (const p of PRAYER_NAMES) if (day[p]) { done++; pts += POINTS_PER_PRAYER; }
+    if (done === PRAYER_NAMES.length) pts += FULL_DAY_BONUS;
+  }
+  return pts;
+}
+
+export function stageFromPoints(points: number): number {
+  let stage = 1;
+  for (const s of STAGES) if (points >= s.threshold) stage = s.id;
+  return stage;
+}
+
+export function stageProgress(points: number): { stage: number; pct: number; next?: StageDef } {
+  const stage = stageFromPoints(points);
+  const cur = STAGES[stage - 1];
+  const next = STAGES[stage] as StageDef | undefined;
+  const pct = next
+    ? Math.min(1, Math.max(0, (points - cur.threshold) / (next.threshold - cur.threshold)))
+    : 1;
+  return { stage, pct, next };
+}
+
+/* ================= Flowers ================= */
+
+export interface FlowerDef {
+  id: string;
+  ar: string;
+  en: string;
+  unlockStage: number;
+  petal: string;
+  petalDeep: string;
+  center: string;
+  petals: number; // petal count for the SVG glyph
+}
+
+export const FLOWERS: FlowerDef[] = [
+  { id: "wildflower", ar: "زهور البر", en: "Wildflowers", unlockStage: 1, petal: "#b98cd6", petalDeep: "#9a5fc0", center: "#f7d154", petals: 6 },
+  { id: "jasmine", ar: "الياسمين", en: "Jasmine", unlockStage: 2, petal: "#fbf7ee", petalDeep: "#d9cbae", center: "#e9b83c", petals: 5 },
+  { id: "lavender", ar: "الخزامى", en: "Lavender", unlockStage: 2, petal: "#9d7bd8", petalDeep: "#7c55b8", center: "#d9c7f0", petals: 8 },
+  { id: "tulip", ar: "التوليب", en: "Tulip", unlockStage: 3, petal: "#e86a6a", petalDeep: "#c74242", center: "#f3e3b3", petals: 4 },
+  { id: "lily", ar: "الزنبق", en: "Lily", unlockStage: 3, petal: "#f6e9b8", petalDeep: "#d4b95a", center: "#d9762e", petals: 6 },
+  { id: "rose", ar: "الوردة", en: "Rose", unlockStage: 4, petal: "#e2557e", petalDeep: "#b93a5e", center: "#f6d7de", petals: 7 },
+  { id: "sunflower", ar: "دوار الشمس", en: "Sunflower", unlockStage: 4, petal: "#f2c14e", petalDeep: "#d99a1e", center: "#7a4a1e", petals: 10 },
+  { id: "cherry", ar: "زهرة الكرز", en: "Cherry Blossom", unlockStage: 5, petal: "#f3b8cc", petalDeep: "#e18aa9", center: "#e2574d", petals: 5 },
+  { id: "daffodil", ar: "النرجس", en: "Daffodil", unlockStage: 5, petal: "#f7d154", petalDeep: "#d9a81e", center: "#c9741f", petals: 6 },
+  { id: "chrysanthemum", ar: "الأقحوان", en: "Chrysanthemum", unlockStage: 6, petal: "#e9953c", petalDeep: "#c9701f", center: "#f2c14e", petals: 8 },
+  { id: "peony", ar: "الفاوانيا", en: "Peony", unlockStage: 6, petal: "#f19bb4", petalDeep: "#d15f86", center: "#f6d7de", petals: 7 },
+];
+
+export interface GardenSlot {
+  id: string;
+  ar: string;
+  en: string;
+  x: number; // scene coordinates (viewBox 360x240)
+  y: number;
+}
+
+export const GARDEN_SLOTS: GardenSlot[] = [
+  { id: "back-center", ar: "الخلفية الوسطى", en: "Back center", x: 180, y: 178 },
+  { id: "back-left", ar: "الخلفية اليسرى", en: "Back left", x: 128, y: 182 },
+  { id: "back-right", ar: "الخلفية اليمنى", en: "Back right", x: 232, y: 182 },
+  { id: "far-left", ar: "الطرف الأيسر", en: "Far left", x: 46, y: 194 },
+  { id: "far-right", ar: "الطرف الأيمن", en: "Far right", x: 314, y: 194 },
+  { id: "mid-left", ar: "الوسطى اليسرى", en: "Middle left", x: 74, y: 202 },
+  { id: "mid-right", ar: "الوسطى اليمنى", en: "Middle right", x: 286, y: 202 },
+  { id: "front-left", ar: "الأمامية اليسرى", en: "Front left", x: 146, y: 226 },
+  { id: "front-right", ar: "الأمامية اليمنى", en: "Front right", x: 214, y: 226 },
+  { id: "front-center", ar: "الأمامية الوسطى", en: "Front center", x: 180, y: 233 },
+];
+
+/* ================= Season (visual only — never affects progress) ================= */
+
+export type Season = "spring" | "summer" | "autumn" | "winter";
+
+export function currentSeason(d = new Date()): Season {
+  const m = d.getMonth() + 1;
+  if (m >= 3 && m <= 5) return "spring";
+  if (m >= 6 && m <= 8) return "summer";
+  if (m >= 9 && m <= 11) return "autumn";
+  return "winter";
+}
+
+export const SEASON_LABEL: Record<Season, { ar: string; en: string; emoji: string }> = {
+  spring: { ar: "الربيع", en: "Spring", emoji: "🌸" },
+  summer: { ar: "الصيف", en: "Summer", emoji: "☀️" },
+  autumn: { ar: "الخريف", en: "Autumn", emoji: "🍂" },
+  winter: { ar: "الشتاء", en: "Winter", emoji: "❄️" },
+};
+
+export interface SeasonPalette {
+  skyTop: string; skyBottom: string; ground: string; groundDeep: string; accent: string;
+  leaf: string; leaf2: string;
+}
+
+export const SEASON_PALETTE: Record<Season, SeasonPalette> = {
+  spring: { skyTop: "#dcefd8", skyBottom: "#f4f9ee", ground: "#8fbf6f", groundDeep: "#6ea354", accent: "#f3b8cc", leaf: "#67a457", leaf2: "#548a44" },
+  summer: { skyTop: "#d8ecd8", skyBottom: "#f6f7e9", ground: "#7cb35e", groundDeep: "#5e9446", accent: "#f2c14e", leaf: "#5e9c4b", leaf2: "#4c8340" },
+  autumn: { skyTop: "#e9e4d3", skyBottom: "#f7f2e5", ground: "#b0a05e", groundDeep: "#8f7f45", accent: "#e9953c", leaf: "#a58a45", leaf2: "#8f7439" },
+  winter: { skyTop: "#dde6ea", skyBottom: "#f3f6f7", ground: "#9ab584", groundDeep: "#7c976a", accent: "#cdd9de", leaf: "#7f9d72", leaf2: "#6b8860" },
+};
+
+/* ================= State ================= */
+
+export function defaultGardenState(now = new Date()): GardenState {
+  const at = now.toISOString();
+  return {
+    createdAt: at,
+    stage: 1,
+    bestPoints: 0,
+    flowers: [],
+    placements: {},
+    events: [{ id: "created", type: "created", at }],
+    lastVisit: at,
+  };
+}
+
+export interface GardenRefreshResult {
+  state: GardenState;
+  stageUp: number[]; // stages newly reached by this refresh
+  unlocked: string[]; // flowers newly unlocked by this refresh
+}
+
+/**
+ * Applies real recorded progress to the garden state.
+ * - Stage never regresses (a break can never wither the garden).
+ * - Events use stable ids, so retries never duplicate them.
+ */
+export function refreshGarden(prev: GardenState, log: PrayerLog, now = new Date()): GardenRefreshResult {
+  const at = now.toISOString();
+  const pts = growthPoints(log);
+  const computed = stageFromPoints(pts);
+  const stage = Math.max(prev.stage, computed);
+
+  const events = [...prev.events];
+  const stageUp: number[] = [];
+  for (let s = prev.stage + 1; s <= stage; s++) {
+    events.push({ id: `stage:${s}`, type: "stage", at, ref: String(s) });
+    stageUp.push(s);
+  }
+
+  const unlocked: string[] = [];
+  for (const f of FLOWERS) {
+    if (f.unlockStage <= stage && !prev.flowers.includes(f.id)) {
+      events.push({ id: `flower:${f.id}`, type: "flower", at, ref: f.id });
+      unlocked.push(f.id);
+    }
+  }
+
+  const state: GardenState = {
+    ...prev,
+    stage,
+    bestPoints: Math.max(prev.bestPoints, pts),
+    flowers: unlocked.length ? [...prev.flowers, ...unlocked] : prev.flowers,
+    events: events.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id)),
+    lastVisit: at,
+  };
+  return { state, stageUp, unlocked };
+}
+
+/** Places/removes a flower. Locked flowers are rejected; rearranging never loses unlocks or progress. */
+export function placeFlower(prev: GardenState, slotId: string, flowerId: string | null, now = new Date()): GardenState {
+  if (flowerId && !prev.flowers.includes(flowerId)) return prev;
+  const placements = { ...prev.placements, [slotId]: flowerId };
+  const events = prev.events.some((e) => e.id === "customized")
+    ? prev.events
+    : [...prev.events, { id: "customized", type: "customized" as const, at: now.toISOString() }];
+  return { ...prev, placements, events, lastVisit: now.toISOString() };
+}
+
+/** Fills every empty slot with unlocked flowers (deterministic round-robin). Locked flowers are never used. */
+export function autoDecorate(prev: GardenState, now = new Date()): GardenState {
+  if (!prev.flowers.length) return prev;
+  const placements = { ...prev.placements };
+  let changed = false;
+  for (let i = 0; i < GARDEN_SLOTS.length; i++) {
+    const slot = GARDEN_SLOTS[i];
+    if (!placements[slot.id]) {
+      placements[slot.id] = prev.flowers[i % prev.flowers.length];
+      changed = true;
+    }
+  }
+  if (!changed) return prev;
+  const events = prev.events.some((e) => e.id === "customized")
+    ? prev.events
+    : [...prev.events, { id: "customized", type: "customized" as const, at: now.toISOString() }];
+  return { ...prev, placements, events, lastVisit: now.toISOString() };
+}
+
+/** Removes every placed flower. Unlocks and progress are untouched. */
+export function clearDecorations(prev: GardenState, now = new Date()): GardenState {
+  const hasAny = GARDEN_SLOTS.some((s) => prev.placements[s.id]);
+  if (!hasAny) return prev;
+  const events = prev.events.some((e) => e.id === "customized")
+    ? prev.events
+    : [...prev.events, { id: "customized", type: "customized" as const, at: now.toISOString() }];
+  return { ...prev, placements: {}, events, lastVisit: now.toISOString() };
+}
+
+/** Merges local and cloud states without losing any progress, unlock, or event. */
+export function mergeStates(a: GardenState, b: GardenState): GardenState {
+  const byId = new Map<string, GardenEvent>();
+  for (const e of [...a.events, ...b.events]) if (!byId.has(e.id)) byId.set(e.id, e);
+  const events = [...byId.values()].sort((x, y) => x.at.localeCompare(y.at) || x.id.localeCompare(y.id));
+  const richer = a.stage >= b.stage ? a : b; // placements come from the more advanced garden
+  return {
+    createdAt: a.createdAt <= b.createdAt ? a.createdAt : b.createdAt,
+    stage: Math.max(a.stage, b.stage),
+    bestPoints: Math.max(a.bestPoints, b.bestPoints),
+    flowers: [...new Set([...a.flowers, ...b.flowers])],
+    placements: { ...richer.placements },
+    events,
+    lastVisit: a.lastVisit >= b.lastVisit ? a.lastVisit : b.lastVisit,
+  };
+}
+
+/** Defensively normalizes raw stored/cloud data. */
+export function sanitizeGarden(raw: any): GardenState {
+  const d = defaultGardenState();
+  const events: GardenEvent[] = Array.isArray(raw?.events)
+    ? raw.events.filter((e: any) => e && typeof e.id === "string" && typeof e.at === "string" && typeof e.type === "string")
+    : d.events;
+  return {
+    createdAt: typeof raw?.createdAt === "string" ? raw.createdAt : d.createdAt,
+    stage: Math.min(STAGES.length, Math.max(1, Number(raw?.stage) || 1)),
+    bestPoints: Math.max(0, Number(raw?.bestPoints) || 0),
+    flowers: Array.isArray(raw?.flowers)
+      ? [...new Set((raw.flowers.filter((f: any) => typeof f === "string" && FLOWERS.some((x) => x.id === f)) as string[]))]
+      : [],
+    placements: raw?.placements && typeof raw.placements === "object" ? { ...raw.placements } : {},
+    events,
+    lastVisit: typeof raw?.lastVisit === "string" ? raw.lastVisit : d.lastVisit,
+  };
+}

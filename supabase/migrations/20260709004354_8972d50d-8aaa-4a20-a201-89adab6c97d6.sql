@@ -1,0 +1,1 @@
+CREATE POLICY "Authenticated users can read broadcasts" ON public.broadcasts FOR SELECT TO authenticated USING (true);
