@@ -30,11 +30,11 @@ function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
         <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-muted">
           <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(pct * 100)}%` }} />
         </span>
-        <span className="mt-1 block text-[11px] text-muted-foreground">
-          {next ? (lang === "ar" ? `التالي: ${next.ar}` : `Next: ${next.en}`) : (lang === "ar" ? "حديقتك مزهرة بالكامل 🌸" : "Fully flourishing 🌸")}
+        <span className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
+          <span>{next ? (lang === "ar" ? `التالي: ${next.ar}` : `Next: ${next.en}`) : (lang === "ar" ? "حديقتك مزهرة بالكامل" : "Fully flourishing")}</span>
+          <span className="font-bold text-primary">{Math.round(pct * 100)}%</span>
         </span>
       </span>
-      <ChevronLeft className={`h-5 w-5 text-muted-foreground ${lang === "en" ? "rotate-180" : ""}`} />
     </Link>
   );
 }
@@ -730,7 +730,7 @@ function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: 
           <button onClick={() => setSettings({ ...settings, dark: !settings.dark })}
             className="flex h-9 w-9 items-center justify-center rounded-full text-[#FDF7E7]/80 transition-colors hover:bg-white/10"
             aria-label="Toggle dark mode">
-            {mounted && settings.dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {mounted && settings.dark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
         </div>
       </div>
