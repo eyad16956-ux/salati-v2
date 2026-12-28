@@ -615,7 +615,7 @@ function SalahApp() {
   };
 
   return (
-    <div className="min-h-screen pb-24" style={{ background: "#FDF7E7" }}>
+    <div className="min-h-screen bg-background pb-24">
       <TopBar
         settings={settings} setSettings={setSettings} loc={loc}
         onRefresh={refresh} loading={loading}
@@ -630,7 +630,7 @@ function SalahApp() {
         onQuran={() => { setTab("quran"); setMenuOpen(false); }}
       />
 
-      <main className="mx-auto max-w-2xl px-4 pt-4">
+      <main className="mx-auto max-w-2xl px-4 pt-4 pb-32">
         {!loc && <LocationCTA onEnable={handleEnableLocation} onPickCity={handlePickCity} loading={loading} error={error} lang={lang} />}
 
         {tab === "home" && <GardenHomeCard log={log} lang={lang} />}
@@ -1301,7 +1301,7 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
     { id: "settings", icon: SettingsIcon, label: t("settings", lang) },
   ];
   return (
-    <nav className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[26px] p-1.5 backdrop-blur-xl" style={{ background: "rgba(253,247,231,.96)", border: "1px solid rgba(201,164,77,.4)", boxShadow: "0 18px 40px -22px rgba(14,59,46,.45)" }}>
+    <nav className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[26px] p-1.5 backdrop-blur-xl" style={{ background: "var(--card)", border: "1px solid var(--border)", boxShadow: "0 18px 40px -22px rgba(14,59,46,.45)" }}>
       <div className="flex items-center justify-around">
         {items.map((it) => {
           const active = tab === it.id;
@@ -1309,8 +1309,8 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
             <button key={it.id} onClick={() => it.onClick ? it.onClick() : setTab(it.id as Tab)}
               className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-2 py-2 transition-all"
               style={active
-                ? { background: "#0E3B2E", color: "#FDF7E7" }
-                : { color: "#5A6B62" }}>
+                ? { background: "var(--primary)", color: "var(--primary-foreground)" }
+                : { color: "var(--muted-foreground)" }}>
               <it.icon className="h-5 w-5" />
               <span className="text-[10px] font-bold">{it.label}</span>
             </button>
@@ -2065,14 +2065,14 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
     hint: lang === "ar" ? "وجّه هاتفك ليتّجه السهم للأعلى" : "Point your phone so the arrow faces up",
     enable: lang === "ar" ? "تفعيل البوصلة" : "Enable compass",
     bearing: lang === "ar" ? "اتجاه القبلة" : "Qibla bearing",
-    aligned: lang === "ar" ? "أنت في اتجاه القبلة 🕋" : "You're facing the Qibla 🕋",
+    aligned: lang === "ar" ? "أنت في اتجاه القبلة" : "You're facing the Qibla",
   };
 
   return (
-    <div className="rounded-3xl border border-gold/30 bg-gradient-to-br from-gold/15 via-card to-primary-soft/40 p-5 shadow-[var(--shadow-card)]">
+    <div className="rounded-3xl border border-gold/30 bg-card p-5 shadow-[var(--shadow-card)]">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-2xl">🕋</span>
+          <KaabaIcon className="h-7 w-7" />
           <div>
             <div className="text-sm font-black text-foreground">{L.title}</div>
             <div className="text-[10px] text-muted-foreground">{L.bearing}: {Math.round(bearing)}°</div>
@@ -2106,7 +2106,9 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
               <div className="mx-auto h-0 w-0 border-b-[18px] border-l-[10px] border-r-[10px] border-b-primary border-l-transparent border-r-transparent drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
               <div className="mx-auto -mt-0.5 h-16 w-1 bg-gradient-to-b from-primary to-primary/30" />
             </div>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-lg">🕋</div>
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+              <KaabaIcon className="h-5 w-5" />
+            </div>
           </div>
           {/* center pin */}
           <div className="absolute h-3 w-3 rounded-full bg-gold ring-2 ring-background" />
@@ -2125,6 +2127,18 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
         </button>
       )}
     </div>
+  );
+}
+
+/* ---------------- Kaaba icon (SVG, replaces the emoji) ---------------- */
+function KaabaIcon({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+      <rect x="5" y="4.5" width="14" height="15" rx="2" fill="#0E3B2E" />
+      <rect x="5" y="8" width="14" height="2.2" fill="#C9A44D" />
+      <rect x="10.5" y="12.2" width="3" height="5.4" rx=".8" fill="#C9A44D" opacity=".85" />
+      <rect x="5" y="4.5" width="14" height="15" rx="2" stroke="#C9A44D" strokeWidth="1.1" />
+    </svg>
   );
 }
 
