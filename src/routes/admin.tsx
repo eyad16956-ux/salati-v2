@@ -5,30 +5,58 @@ import {
   Shield, Users, Trophy, Send, Ban, Check, Loader2, ArrowLeft, Plus, Trash2, Activity, Lock, LogOut, Lightbulb, X,
 } from "lucide-react";
 
-const ADMIN_USERNAME = "Eyadmohammed";
-const ADMIN_PASSWORD = "Eyad@Salah#admin";
-const UNLOCK_KEY = "admin-panel-unlocked";
+// لوحة الإدارة محمية بجلسة Supabase + دور admin في قاعدة البيانات (has_role).
+// ممنوع كتابة أي اسم مستخدم أو كلمة مرور هنا: الملف ده بيوصل للمتصفح كـ JS.
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "لوحة الإدارة — صلاتك" }] }),
   component: AdminPage,
 });
 
+type AdminGate = "checking" | "signed-out" | "denied" | "ready";
+
+/** فحص دور الأدمن من قاعدة البيانات — لا اعتماد على أي قيمة في الكود أو المتصفح. */
+async function isAdminUser(userId: string): Promise<boolean> {
+  const { data, error } = await (supabase.rpc as any)("has_role", {
+    _user_id: userId,
+    _role: "admin",
+  });
+  return !error && !!data;
+}
+
 function AdminPage() {
   const navigate = useNavigate();
-  const [unlocked, setUnlocked] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return sessionStorage.getItem(UNLOCK_KEY) === "1";
-  });
+  const [gate, setGate] = useState<AdminGate>("checking");
   const [tab, setTab] = useState<"stats" | "users" | "challenges" | "broadcast" | "suggestions">("stats");
 
-  const logout = () => {
-    sessionStorage.removeItem(UNLOCK_KEY);
-    setUnlocked(false);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (!data.session) { setGate("signed-out"); return; }
+      const ok = await isAdminUser(data.session.user.id);
+      if (cancelled) return;
+      setGate(ok ? "ready" : "denied");
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setGate("signed-out");
   };
 
-  if (!unlocked) {
-    return <AdminLogin onUnlock={() => { sessionStorage.setItem(UNLOCK_KEY, "1"); setUnlocked(true); }} onBack={() => navigate({ to: "/" })} />;
+  if (gate === "checking") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (gate !== "ready") {
+    return <AdminLogin gate={gate} onUnlock={() => setGate("ready")} onBack={() => navigate({ to: "/" })} />;
   }
 
   return (
@@ -73,22 +101,49 @@ function AdminPage() {
   );
 }
 
-/* ---- Admin login gate ---- */
-function AdminLogin({ onUnlock, onBack }: { onUnlock: () => void; onBack: () => void }) {
-  const [username, setUsername] = useState("");
+/* ---- Admin login gate (Supabase auth + admin role) ---- */
+function AdminLogin({
+  gate,
+  onUnlock,
+  onBack,
+}: {
+  gate: "signed-out" | "denied";
+  onUnlock: () => void;
+  onBack: () => void;
+}) {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [err, setErr] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (username.trim() === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-      setErr(false); onUnlock();
-    } else setErr(true);
+    setErr(null);
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error || !data.user) {
+        setErr("بيانات الدخول غير صحيحة");
+        return;
+      }
+      const ok = await isAdminUser(data.user.id);
+      if (!ok) {
+        await supabase.auth.signOut();
+        setErr("هذا الحساب لا يملك صلاحية الإدارة");
+        return;
+      }
+      onUnlock();
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4" dir="rtl">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl border border-border bg-card p-6 shadow-2xl">
         <button type="button" onClick={onBack} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-accent">
           <ArrowLeft className="h-4 w-4" />
         </button>
@@ -97,28 +152,39 @@ function AdminLogin({ onUnlock, onBack }: { onUnlock: () => void; onBack: () => 
         </div>
         <div className="text-center">
           <h1 className="text-lg font-black">دخول المسؤول</h1>
-          <p className="mt-1 text-xs text-muted-foreground">لوحة الإدارة مقصورة على المسؤول فقط</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {gate === "denied"
+              ? "الحساب المسجّل حالياً لا يملك صلاحية الإدارة"
+              : "سجّل الدخول بحساب المسؤول (نفس حساب التطبيق)"}
+          </p>
         </div>
         <div className="space-y-2">
           <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="اسم المستخدم"
-            autoComplete="off"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="البريد الإلكتروني"
             className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary"
           />
           <input
-            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            required
+            autoComplete="current-password"
             placeholder="كلمة المرور"
-            autoComplete="off"
             className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm outline-none focus:border-primary"
           />
         </div>
-        {err && <p className="text-center text-xs font-bold text-destructive">بيانات غير صحيحة</p>}
-        <button type="submit" className="w-full rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground shadow">
-          دخول
+        {err && <p className="text-center text-xs font-bold text-destructive">{err}</p>}
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-full rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground shadow disabled:opacity-60"
+        >
+          {busy ? "جارٍ التحقق…" : "دخول"}
         </button>
       </form>
     </div>
@@ -196,7 +262,6 @@ function UsersView() {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${sess.session?.access_token ?? ""}`,
-        "x-admin-key": ADMIN_PASSWORD,
       },
       body: JSON.stringify({ userId: u.id }),
     });
@@ -383,8 +448,9 @@ function SuggestionsAdmin() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
+      const { data: sess } = await supabase.auth.getSession();
       const res = await fetch("/api/public/admin/suggestions", {
-        headers: { "x-admin-key": ADMIN_PASSWORD },
+        headers: { Authorization: `Bearer ${sess.session?.access_token ?? ""}` },
       });
       const j = await res.json().catch(() => ({ items: [] }));
       setItems(j.items || []);
@@ -396,9 +462,13 @@ function SuggestionsAdmin() {
   useEffect(() => { load(); }, [load]);
 
   const setStatus = async (id: string, status: "approved" | "declined" | "pending") => {
+    const { data: sess } = await supabase.auth.getSession();
     await fetch("/api/public/admin/suggestions", {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", "x-admin-key": ADMIN_PASSWORD },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sess.session?.access_token ?? ""}`,
+      },
       body: JSON.stringify({ id, status }),
     });
     load();
@@ -406,9 +476,13 @@ function SuggestionsAdmin() {
 
   const del = async (id: string) => {
     if (!confirm("حذف الاقتراح نهائياً؟")) return;
+    const { data: sess } = await supabase.auth.getSession();
     await fetch("/api/public/admin/suggestions", {
       method: "DELETE",
-      headers: { "Content-Type": "application/json", "x-admin-key": ADMIN_PASSWORD },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sess.session?.access_token ?? ""}`,
+      },
       body: JSON.stringify({ id }),
     });
     load();
