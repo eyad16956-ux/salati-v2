@@ -630,7 +630,7 @@ function SalahApp() {
         onQuran={() => { setTab("quran"); setMenuOpen(false); }}
       />
 
-      <main className="mx-auto max-w-2xl px-4 pt-4 pb-32">
+      <main className="mx-auto max-w-2xl px-4 pt-4 pb-[104px]">
         {!loc && <LocationCTA onEnable={handleEnableLocation} onPickCity={handlePickCity} loading={loading} error={error} lang={lang} />}
 
         {tab === "home" && <GardenHomeCard log={log} lang={lang} />}
@@ -1301,18 +1301,18 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
     { id: "settings", icon: SettingsIcon, label: t("settings", lang) },
   ];
   return (
-    <nav className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[26px] p-1.5 backdrop-blur-xl" style={{ background: "var(--card)", border: "1px solid var(--border)", boxShadow: "0 18px 40px -22px rgba(14,59,46,.45)" }}>
-      <div className="flex items-center justify-around">
+    <nav className="fixed bottom-4 left-1/2 z-30 h-[66px] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-[26px] p-1.5 backdrop-blur-xl" style={{ background: "var(--card)", border: "1px solid var(--border)", boxShadow: "0 18px 40px -22px rgba(14,59,46,.45)" }}>
+      <div className="flex h-full items-stretch justify-around gap-1">
         {items.map((it) => {
           const active = tab === it.id;
           return (
             <button key={it.id} onClick={() => it.onClick ? it.onClick() : setTab(it.id as Tab)}
-              className="flex flex-1 flex-col items-center gap-0.5 rounded-[20px] px-2 py-2 transition-all"
+              className="flex flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[20px] px-1 transition-all"
               style={active
                 ? { background: "var(--primary)", color: "var(--primary-foreground)" }
                 : { color: "var(--muted-foreground)" }}>
               <it.icon className="h-5 w-5" />
-              <span className="text-[10px] font-bold">{it.label}</span>
+              <span className="w-full truncate text-center text-[10px] font-bold leading-none">{it.label}</span>
             </button>
           );
         })}
@@ -1715,7 +1715,7 @@ function DhikrView({ lang }: { lang: "ar" | "en" }) {
               aria-label="Increment dhikr">
               {state.count}
             </button>
-            <div className="mt-3 text-xs text-muted-foreground">/ {target}</div>
+            <div className="mt-3 text-xs text-muted-foreground" dir="ltr">{state.count} / {target}</div>
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
               <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
             </div>
