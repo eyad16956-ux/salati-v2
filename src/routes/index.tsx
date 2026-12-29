@@ -20,7 +20,7 @@ function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
   const { stage, pct, next } = stageProgress(growthPoints(log));
   const s = STAGES[Math.max(0, stage - 1)] ?? STAGES[0];
   return (
-    <Link to="/garden" className="mb-4 flex items-center gap-3 rounded-[30px] border border-border bg-card p-5 shadow-[var(--shadow-card)] transition-all hover:bg-accent">
+    <Link to="/garden" className="relative z-10 mb-4 flex items-center gap-3 rounded-[30px] border border-border bg-card p-5 shadow-[var(--shadow-card)] transition-all hover:bg-accent">
       {lang === "ar"
         ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
         : <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" />}
@@ -28,9 +28,12 @@ function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
         <span className="block text-[15px] font-black text-foreground">
           {lang === "ar" ? "حديقة الالتزام" : "Consistency Garden"}
         </span>
-        <span className="relative mt-2 block h-2 rounded-full" style={{ background: "var(--track)" }}>
+        <span
+          className="relative mt-2 block h-2.5 rounded-full"
+          style={{ background: "linear-gradient(to right, rgba(201,164,77,.5), rgba(46,125,95,.42))" }}
+        >
           <span className="absolute inset-y-0 right-0 rounded-full" style={{ width: `${Math.round(pct * 100)}%`, background: "var(--leaf-2)" }} />
-          <LeafBlade className="absolute -top-1 -left-1 h-4 w-4" fill="var(--leaf-2)" opacity={0.9} />
+          <LeafBlade className="absolute -top-[3px] -left-1 h-[18px] w-[18px]" fill="var(--leaf-2)" opacity={1} />
         </span>
         <span className="mt-2 block text-[11px] text-muted-foreground">
           {lang === "ar" ? `المرحلة : ${s.ar}` : `Stage: ${s.en}`}
@@ -626,7 +629,7 @@ function SalahApp() {
   return (
     <div className="relative isolate min-h-screen overflow-x-clip bg-background pb-24">
       <BotanicalBackdrop />
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[3] overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <LeafBranch variant="medium" className="absolute -left-12 bottom-[58px] h-40 w-32" opacity={0.85} />
         <LeafBranch variant="pair" className="absolute -right-5 top-[54%] h-28 w-24" flip opacity={0.8} />
       </div>
@@ -644,7 +647,7 @@ function SalahApp() {
         onQuran={() => { setTab("quran"); setMenuOpen(false); }}
       />
 
-      <main className="mx-auto max-w-2xl px-4 pt-4 pb-[124px]">
+      <main className="relative z-10 mx-auto max-w-2xl px-4 pt-4 pb-[124px]">
         {!loc && <LocationCTA onEnable={handleEnableLocation} onPickCity={handlePickCity} loading={loading} error={error} lang={lang} />}
 
         {tab === "home" && <GardenHomeCard log={log} lang={lang} />}
@@ -716,7 +719,8 @@ function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: 
       </svg>
       <LeafBranch variant="pair" className="pointer-events-none absolute -left-3 -top-3 h-24 w-20" opacity={0.6} />
       <LeafBlade className="pointer-events-none absolute -top-6 right-10 h-20 w-20" fill="var(--leaf-3)" opacity={0.22} />
-      <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-2.5">
+      {/* Mockup order, physical left to right: menu, logo, actions */}
+      <div dir="ltr" className="relative mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-2.5">
         <button
           onClick={onOpenMenu}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10"
@@ -810,15 +814,15 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
               <stop offset="100%" stopColor="#0A2A21" />
             </linearGradient>
           </defs>
-          <path d="M0 96 C 120 30 260 16 390 58 L390 224 L0 224 Z" fill="url(#heroWash)" />
-          <path d="M0 96 C 120 30 260 16 390 58" stroke="#C9A44D" strokeWidth="1.4" fill="none" opacity=".5" />
+          <path d="M0 112 C 74 44 188 24 390 68 L390 224 L0 224 Z" fill="url(#heroWash)" />
+          <path d="M0 112 C 74 44 188 24 390 68" stroke="#C9A44D" strokeWidth="1.4" fill="none" opacity=".5" />
         </svg>
         <LeafBranch variant="long" className="pointer-events-none absolute -left-4 -top-12 h-[290px] w-[126px]" opacity={0.9} />
         <LeafBlade className="pointer-events-none absolute -right-6 bottom-2 h-24 w-24" fill="#2E7D5F" opacity={0.35} />
         <div className="relative px-5 pb-6 pt-[104px] text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
-          <div className="text-[17px]" style={{ color: "rgba(253,247,231,.82)" }}>{t("greeting", lang)}</div>
-          <div className="mt-1 text-[27px] font-black leading-snug min-h-[2.2rem]" style={{ color: "#FDF7E7" }}>
-            {mounted ? now.toLocaleDateString(lang === "ar" ? "ar-SA" : "en-US", { weekday: "long", day: "numeric", month: "long" }) : ""}
+          <div className="text-[13px]" style={{ color: "rgba(253,247,231,.8)" }}>{t("greeting", lang)}</div>
+          <div className="mt-1 text-[29px] font-black leading-tight min-h-[2.4rem]" style={{ color: "#FDF7E7" }} dir="ltr">
+            {mounted ? now.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" }) : ""}
           </div>
           {mounted && (() => {
             const h = hijriInfo(now);
@@ -2121,9 +2125,7 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
 
   return (
     <div className="relative overflow-hidden rounded-[30px] border border-border bg-card p-5 shadow-[var(--shadow-card)]">
-      <MosqueSkyline className="pointer-events-none absolute -bottom-1 left-0 h-24 w-full" opacity={0.34} />
-      <LeafBranch variant="medium" className="pointer-events-none absolute -left-4 -top-4 h-40 w-28" opacity={0.55} />
-      <LeafBranch variant="pair" className="pointer-events-none absolute -right-3 bottom-24 h-24 w-20" flip opacity={0.45} />
+      <MosqueSkyline className="pointer-events-none absolute -bottom-2 left-0 h-[76px] w-full" opacity={0.4} />
       <div className="relative mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <KaabaIcon className="h-8 w-8" />

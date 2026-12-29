@@ -261,11 +261,33 @@ export function SproutArt({ className = "h-12 w-12" }: { className?: string }) {
 
 export function MosqueSkyline({ className = "", opacity = 0.34 }: { className?: string; opacity?: number }) {
   return (
-    <svg viewBox="0 0 220 90" preserveAspectRatio="none" className={className} fill="none" aria-hidden="true" style={{ opacity }}>
-      <path
-        d="M0 90 L0 66 C 14 62 22 54 24 44 L24 26 L28 26 L28 44 C 34 38 40 30 44 22 C 48 30 54 38 60 44 L60 30 L64 30 L64 48 C 78 54 96 56 110 52 C 116 40 124 30 132 24 C 140 30 148 40 154 52 C 170 56 190 58 220 54 L220 90 Z"
-        fill="var(--leaf-2)"
-      />
+    <svg viewBox="0 0 360 100" preserveAspectRatio="none" className={className} fill="none" aria-hidden="true" style={{ opacity }}>
+      <g fill="var(--leaf-2)">
+        {/* far city, softer */}
+        <g opacity=".45">
+          <rect x="0" y="72" width="30" height="28" />
+          <rect x="32" y="64" width="24" height="36" />
+          <rect x="58" y="76" width="26" height="24" />
+          <rect x="196" y="70" width="26" height="30" />
+          <rect x="224" y="62" width="22" height="38" />
+          <rect x="300" y="74" width="26" height="26" />
+          <rect x="328" y="66" width="32" height="34" />
+        </g>
+        {/* left minaret */}
+        <rect x="40" y="36" width="9" height="64" />
+        <rect x="36" y="42" width="17" height="4" />
+        <path d="M36 36 H53 L44.5 24 Z" />
+        {/* main dome */}
+        <path d="M92 100 V74 H104 C 104 54 120 42 138 42 C 156 42 172 54 172 74 H184 V100 Z" />
+        <rect x="135" y="34" width="6" height="10" />
+        <circle cx="138" cy="32" r="3.5" />
+        {/* second dome */}
+        <path d="M212 100 V82 H224 C 224 68 234 60 246 60 C 258 60 268 68 268 82 H280 V100 Z" />
+        {/* right minaret */}
+        <rect x="308" y="42" width="9" height="58" />
+        <rect x="304" y="48" width="17" height="4" />
+        <path d="M304 42 H321 L312.5 30 Z" />
+      </g>
     </svg>
   );
 }
