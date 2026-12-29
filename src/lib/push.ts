@@ -1,7 +1,9 @@
 import { apiUrl } from "./api";
-import { urlBase64ToUint8Array } from "./vapid";
+import { fetchVapidPublicKey, urlBase64ToUint8Array } from "./vapid";
 
-// المفتاح العام لـ VAPID (آمن إنه يكون في التطبيق). الخاص في Supabase Secrets.
+// Legacy key from the old server setup; its private half is gone. The app asks
+// the worker for the live key (fetchVapidPublicKey) and only falls back here if
+// that request fails.
 export const VAPID_PUBLIC_KEY =
   "BHpLxoSIXtrZD7UiJpFXiZsWOsVz_BraPVcUi8bKA5wGvNouLkLkfWuLo5VogfeSdliW_c49pR3mhd81NbfVrp4";
 
@@ -87,6 +89,31 @@ export async function getExistingPushSubscription(): Promise<PushSubscription | 
   }
 }
 
+const PUSH_TIMEOUT_MS = 15000;
+
+/** POST/DELETE JSON to the push worker with a timeout. Never throws. */
+async function pushRequest(path: string, body: unknown, method: "POST" | "DELETE" = "POST") {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), PUSH_TIMEOUT_MS);
+  try {
+    const res = await fetch(apiUrl(path), {
+      method,
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    let json: any = null;
+    try {
+      json = await res.json();
+    } catch {}
+    return { ok: res.ok, status: res.status, json };
+  } catch {
+    return { ok: false, status: 0, json: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function subscribeToPush(opts: {
   latitude: number;
   longitude: number;
@@ -105,59 +132,64 @@ export async function subscribeToPush(opts: {
   const reg = await ensureServiceWorker();
   if (!reg) return { ok: false, error: "service worker failed" };
 
-  // المفتاح العام مش سر — سايب في الكود عشان المتصفح يعرف يسجّل الاشتراك
-  const publicKey = VAPID_PUBLIC_KEY;
+  // The worker owns the VAPID pair (generated once, kept in its KV), so the
+  // key has to come from there or the push service rejects the subscription.
+  const publicKey = await fetchVapidPublicKey();
+  if (!publicKey) return { ok: false, error: "push server unreachable" };
 
   let sub = await reg.pushManager.getSubscription();
+  // A subscription made with a different VAPID key can never be delivered to,
+  // so it is dropped and remade.
+  if (sub) {
+    const current = sub.options?.applicationServerKey;
+    if (current) {
+      const a = new Uint8Array(current as ArrayBuffer);
+      const b = urlBase64ToUint8Array(publicKey);
+      const same = a.length === b.length && a.every((v, i) => v === b[i]);
+      if (!same) {
+        try {
+          await sub.unsubscribe();
+        } catch {}
+        sub = null;
+      }
+    }
+  }
   if (!sub) {
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicKey).buffer as ArrayBuffer,
-    });
+    try {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey).buffer as ArrayBuffer,
+      });
+    } catch (e) {
+      return { ok: false, error: "subscribe failed" };
+    }
   }
 
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
-  const { supabase } = await import("@/integrations/supabase/client");
-  const { data: session } = await supabase.auth.getSession();
-  const uid = session.session?.user.id ?? null;
-  if (!uid) return { ok: false, error: "not signed in" };
-
-  const json: any = sub.toJSON();
-  const row = {
-    user_id: uid,
-    endpoint: json.endpoint,
-    p256dh: json.keys?.p256dh ?? "",
-    auth: json.keys?.auth ?? "",
-    timezone: tz,
+  const r = await pushRequest("/api/public/push/subscribe", {
+    subscription: sub.toJSON(),
     latitude: opts.latitude,
     longitude: opts.longitude,
+    timezone: tz,
     calc_method: opts.calcMethod,
     reminder_minutes: opts.reminderMinutes,
     athan_enabled: opts.athanEnabled,
     language: opts.language,
-    prefs: opts.prayers ?? loadPrayerPrefs(),
-    updated_at: new Date().toISOString(),
-  };
-  const { error } = await (supabase as any)
-    .from("push_subscriptions")
-    .upsert(row, { onConflict: "endpoint" });
-  if (error) return { ok: false, error: error.message };
+    prayers: opts.prayers ?? loadPrayerPrefs(),
+  });
+  if (!r.ok) return { ok: false, error: r.json?.error || "server error" };
   return { ok: true };
 }
 
 export async function updatePushSettings(prefs: PrayerPrefs, language: "ar" | "en"): Promise<boolean> {
   const sub = await getExistingPushSubscription();
   if (!sub) return false;
-  try {
-    const { supabase } = await import("@/integrations/supabase/client");
-    const { error } = await (supabase as any)
-      .from("push_subscriptions")
-      .update({ prefs, language, updated_at: new Date().toISOString() })
-      .eq("endpoint", sub.endpoint);
-    return !error;
-  } catch {
-    return false;
-  }
+  const r = await pushRequest("/api/public/push/settings", {
+    endpoint: sub.endpoint,
+    prayers: prefs,
+    language,
+  });
+  return r.ok;
 }
 
 export async function unsubscribeFromPush(): Promise<void> {
@@ -167,8 +199,15 @@ export async function unsubscribeFromPush(): Promise<void> {
   try {
     await sub.unsubscribe();
   } catch {}
-  try {
-    const { supabase } = await import("@/integrations/supabase/client");
-    await (supabase as any).from("push_subscriptions").delete().eq("endpoint", endpoint);
-  } catch {}
+  await pushRequest("/api/public/push/unsubscribe", { endpoint }, "DELETE");
+  await pushRequest("/api/public/push/subscribe", { endpoint }, "DELETE");
+}
+
+/** Ask the worker to send one real push, so the test proves the whole path. */
+export async function sendTestPush(): Promise<{ ok: boolean; error?: string }> {
+  const sub = await getExistingPushSubscription();
+  if (!sub) return { ok: false, error: "not subscribed" };
+  const r = await pushRequest("/api/public/push/test", { endpoint: sub.endpoint });
+  if (r.ok && r.json?.ok) return { ok: true };
+  return { ok: false, error: r.json?.error || "send failed" };
 }

@@ -83,7 +83,7 @@ import {
 import { hijriInfo, getHijriAdjustment, setHijriAdjustment } from "@/lib/hijri";
 import {
   subscribeToPush, unsubscribeFromPush, getExistingPushSubscription,
-  loadPrayerPrefs, savePrayerPrefs, updatePushSettings, pushSupported,
+  loadPrayerPrefs, savePrayerPrefs, updatePushSettings, pushSupported, sendTestPush,
   PRAYER_KEYS, type PrayerPrefs,
 } from "@/lib/push";
 import { syncLog, scheduleLogPush, downloadLogFile, loadSyncMeta, logDayCount } from "@/lib/log-sync";
@@ -1963,6 +1963,14 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
     if (Notification.permission !== "granted") { setMsg(labels.testNeed); return; }
     setBusy(true); setMsg(null);
     try {
+      // Real push through the worker, so this proves the closed-app path and
+      // not just that the phone can draw a notification locally.
+      if (enabled) {
+        const r = await sendTestPush();
+        if (r.ok) { setMsg(labels.testSent); return; }
+        setMsg(labels.err);
+        return;
+      }
       const reg = await navigator.serviceWorker?.getRegistration();
       if (reg) {
         await reg.showNotification(lang === "ar" ? "صلاتك" : "Salati", {
