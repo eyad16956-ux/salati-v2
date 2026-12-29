@@ -573,7 +573,8 @@ function FriendsView({ userId }: { userId: string }) {
         .select("id, username, invite_code, display_name, avatar_id, badge_id, show_in_community, streak_days, weekly_prayers, challenge_points, azkar_count")
         .in("id", ids)
         .order("streak_days", { ascending: false });
-      setFriends((fp as any) || []);
+      // اللي قافل الظهور مش بيبان لحد، ولا حتى في قايمة أصدقائه.
+      setFriends(((fp as any) || []).filter((f: Profile) => f.show_in_community !== false));
     } else setFriends([]);
 
     // تشجيع وصلك ومشوفتوش لسه
@@ -584,9 +585,11 @@ function FriendsView({ userId }: { userId: string }) {
     if (ns && ns.length) {
       const fromIds = Array.from(new Set((ns as any[]).map((n) => n.from_user)));
       const { data: np } = await supabase.from("profiles")
-        .select("id, username, display_name, avatar_id").in("id", fromIds);
-      const byId = new Map<string, any>(((np as any[]) || []).map((p: any) => [p.id, p]));
-      setIncoming((ns as any[]).map((n) => ({ id: n.id, from: (byId.get(n.from_user) as Person) || { username: "صديق" } })));
+        .select("id, username, display_name, avatar_id, show_in_community").in("id", fromIds);
+      const vis = new Map<string, any>(((np as any[]) || []).filter((p: any) => p.show_in_community !== false).map((p: any) => [p.id, p]));
+      setIncoming((ns as any[])
+        .filter((n) => vis.has(n.from_user))
+        .map((n) => ({ id: n.id, from: vis.get(n.from_user) as Person })));
     } else setIncoming([]);
 
     setLoading(false);
