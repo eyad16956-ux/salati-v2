@@ -1,3 +1,4 @@
+account_id = "e4044ba5f15cc876f8f257a8a2a70ff5"
 # Cloudflare Worker: بيان assistant + prayer push notifications.
 # Deployed by .github/workflows/deploy-worker.yml — the workflow fills in
 # account_id and the KV namespace id from the CLOUDFLARE_API_TOKEN secret.
@@ -13,7 +14,7 @@ binding = "AI"
 # Web Push subscriptions, VAPID keys and cached prayer-time calendars.
 [[kv_namespaces]]
 binding = "SALATI_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "cba788e8a24b4494a87de5218974c8b8"
 
 # Every minute: look for a prayer that starts in this minute and push it.
 [triggers]

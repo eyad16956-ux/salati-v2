@@ -83,6 +83,22 @@ async function runModel(env, messages) {
   return text || "عذراً، لم أتمكن من توليد رد.";
 }
 
+// Small models occasionally drop a word from another alphabet into Arabic
+// (a stray Russian "давайте" showed up in testing). One retry fixes it.
+const FOREIGN_SCRIPT = /[\u0400-\u04FF\u4E00-\u9FFF\u3040-\u30FF]/;
+
+async function runModelClean(env, messages) {
+  const first = await runModel(env, messages);
+  if (!FOREIGN_SCRIPT.test(first)) return first;
+  console.warn("[chat] foreign script in reply, retrying once");
+  try {
+    const second = await runModel(env, messages);
+    return FOREIGN_SCRIPT.test(second) ? first : second;
+  } catch {
+    return first;
+  }
+}
+
 function aiErrorResponse(err, cors) {
   const kind = err?.kind === "rate" ? "rate" : "ai";
   return json({ error: kind, detail: String(err?.message || err).slice(0, 200) }, cors, kind === "rate" ? 429 : 500);
@@ -109,7 +125,7 @@ export async function handleChat(request, env, cors) {
   // ---------- no session: stateless trial reply ----------
   if (!token || !supaReady) {
     try {
-      const reply = await runModel(env, [...history, { role: "user", content: message }]);
+      const reply = await runModelClean(env, [...history, { role: "user", content: message }]);
       return json({ trial: true, reply: sanitizeReply(reply) }, cors);
     } catch (err) {
       return aiErrorResponse(err, cors);
@@ -137,7 +153,7 @@ export async function handleChat(request, env, cors) {
       console.error("[chat] thread create failed:", error?.message);
       // Still answer — losing history is better than a dead chat.
       try {
-        const reply = await runModel(env, [...history, { role: "user", content: message }]);
+        const reply = await runModelClean(env, [...history, { role: "user", content: message }]);
         return json({ reply: sanitizeReply(reply) }, cors);
       } catch (err) {
         return aiErrorResponse(err, cors);
@@ -163,7 +179,7 @@ export async function handleChat(request, env, cors) {
 
   let reply;
   try {
-    reply = sanitizeReply(await runModel(env, [...prior, { role: "user", content: message }]));
+    reply = sanitizeReply(await runModelClean(env, [...prior, { role: "user", content: message }]));
   } catch (err) {
     return aiErrorResponse(err, cors);
   }
