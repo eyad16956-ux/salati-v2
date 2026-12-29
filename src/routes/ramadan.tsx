@@ -63,9 +63,12 @@ function RamadanPage() {
   /* الشاشة دي بتلبس هوية رمضان على مستوى الصفحة كلها،
      وأول ما نسيبها بترجع للاختيار المحفوظ في الإعدادات. */
   useEffect(() => {
+    /* الشاشة دي بتفتح لوحدها من لينك مباشر كمان، فبتلبس الوضع الليلي
+       والوضع الرمضاني من الإعدادات المحفوظة قبل أي حاجة. */
+    const stored = getSettings();
+    document.documentElement.classList.toggle("dark", !!stored.dark);
     document.documentElement.classList.add("ramadan");
     /* فتح الشاشة دي = اختار الوضع الرمضاني، وبنحفظ اختياره */
-    const stored = getSettings();
     if (!stored.ramadan) setSettings({ ...stored, ramadan: true });
     return () => {
       document.documentElement.classList.toggle("ramadan", !!getSettings().ramadan);
