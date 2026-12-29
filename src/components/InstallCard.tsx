@@ -34,7 +34,7 @@ export function InstallCard({ lang = "ar" }: { lang?: "ar" | "en" }) {
   };
 
   return (
-    <div className="relative mb-4 overflow-hidden rounded-[26px] border border-[color-mix(in_srgb,var(--gold)_55%,transparent)] bg-[linear-gradient(150deg,#0B513B_0%,#073F32_70%)] p-4 text-[#F8F2E5] shadow-[var(--shadow-card)]">
+    <div className="install-brand relative mb-4 overflow-hidden rounded-[26px] border border-[color-mix(in_srgb,var(--gold)_55%,transparent)] bg-[linear-gradient(150deg,#0B513B_0%,#073F32_70%)] p-4 text-[#F8F2E5] shadow-[var(--shadow-card)]">
       <button onClick={dismiss} aria-label={lang === "ar" ? "إغلاق" : "Close"}
         className="absolute end-2.5 top-2.5 rounded-full p-1 text-[#E7D5A8]/70">
         <X className="h-3.5 w-3.5" />

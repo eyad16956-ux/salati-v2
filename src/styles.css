@@ -709,6 +709,11 @@ html:not(.ramadan) body {
   color: var(--ram-royal);
 }
 
+/* كارت تنزيل التطبيق بيلبس بنفسجي رمضان بدل الأخضر، عشان مايبقاش بقعة خضرا وسط الشاشة */
+.ramadan .install-brand {
+  background: linear-gradient(150deg, #4A2F6B 0%, #24143F 70%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ramadan-fade { animation: none; }
   .ram-tile { transition: none; }
