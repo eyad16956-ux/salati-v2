@@ -32,7 +32,7 @@ export function MihrabArch({
         className="absolute inset-x-[17%] bottom-[3%] top-[17%] overflow-hidden"
         style={{
           borderRadius: "48% 48% 10px 10px / 34% 34% 10px 10px",
-          background: `radial-gradient(120% 100% at 50% 0%, ${wash} 0%, color-mix(in srgb, ${wash} 78%, #EDE3CC) 100%)`,
+          background: `radial-gradient(120% 100% at 50% 0%, ${wash} 0%, color-mix(in srgb, ${wash} 90%, var(--gold)) 100%)`,
           boxShadow: "inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent)",
         }}
       >
