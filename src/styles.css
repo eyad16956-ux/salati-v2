@@ -406,3 +406,122 @@
 .dark .year-season--summer { background: #C6A45A; }
 .dark .year-season--autumn { background: #A9713C; }
 .dark .year-season--winter { background: #6E8792; }
+
+/* =======================================================================
+   Dhikr — the three tasbih objects
+   A medallion and an instrument. Scoped to the dhikr screen; the
+   rest of the app keeps its own surfaces.
+   ======================================================================= */
+
+/* ---- 1. عداد عادي: a struck medallion ---- */
+.dhikr-medallion { filter: drop-shadow(0 20px 34px rgba(7, 63, 50, .28)); }
+.dhikr-medallion__bezel {
+  background: conic-gradient(from 210deg,
+    #F3E3B6 0deg, #C6A45A 42deg, #8E6F30 78deg, #E9D49A 120deg,
+    #C6A45A 168deg, #7E6229 210deg, #E9D49A 250deg, #C6A45A 300deg, #F3E3B6 360deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .5),
+    inset 0 2px 6px rgba(255, 255, 255, .35),
+    0 2px 4px rgba(7, 63, 50, .35);
+}
+.dhikr-medallion__face {
+  background: radial-gradient(120% 110% at 50% 12%, #12674E 0%, #0B513B 42%, #073F32 78%, #052E25 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(198, 164, 90, .55),
+    inset 0 4px 16px rgba(0, 0, 0, .45),
+    inset 0 -3px 10px rgba(248, 242, 229, .08);
+}
+.dhikr-medallion__count {
+  font-size: 66px;
+  font-weight: 900;
+  line-height: 1;
+  color: #F8F2E5;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .5), 0 -1px 0 rgba(255, 255, 255, .12), 0 6px 14px rgba(0, 0, 0, .35);
+}
+
+/* ---- 2. إلكترونية: the counter as an object ---- */
+.dhikr-dev__plate { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: auto; filter: drop-shadow(0 18px 26px rgba(7, 63, 50, .28)); }
+.dhikr-dev__body {
+  position: relative;
+  background: linear-gradient(180deg, #FDFAF1 0%, #F7EDD8 46%, #EBDCBC 100%);
+  border: 1.5px solid #C6A45A;
+  border-radius: 96px 96px 120px 120px;
+  box-shadow:
+    0 26px 44px -26px rgba(7, 63, 50, .65),
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -10px 20px rgba(160, 130, 70, .18);
+}
+.dhikr-dev__screen {
+  background: linear-gradient(180deg, #12674E 0%, #0B513B 55%, #093F30 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent);
+  box-shadow: inset 0 1px 0 rgba(248, 242, 229, .14), 0 2px 6px rgba(7, 63, 50, .35);
+}
+.dhikr-dev__lcd {
+  background: linear-gradient(180deg, #E6EADA 0%, #D6DDC7 58%, #CAD3BA 100%);
+  box-shadow: inset 0 2px 6px rgba(7, 63, 50, .3), inset 0 0 0 1px rgba(120, 130, 100, .35);
+}
+.dhikr-dev__count {
+  font-family: "IBM Plex Sans Arabic", ui-monospace, monospace;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #0B513B;
+  letter-spacing: .02em;
+}
+.dhikr-dev__label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: color-mix(in srgb, var(--gold) 78%, #4a3a12);
+}
+.dhikr-dev__ring {
+  background: radial-gradient(120% 110% at 50% 8%, #12674E 0%, #0B513B 48%, #073F32 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, .45),
+    inset 0 -3px 8px rgba(248, 242, 229, .08),
+    0 8px 16px -10px rgba(7, 63, 50, .8);
+}
+.dhikr-dev__bigface {
+  background: radial-gradient(circle at 36% 26%, #FFF5D8 0%, #E6CD8A 28%, #C6A45A 62%, #9A7B36 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, .85),
+    inset 0 -5px 10px rgba(110, 85, 34, .55),
+    0 10px 18px -10px rgba(7, 63, 50, .85);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.dhikr-dev__big:active .dhikr-dev__bigface {
+  transform: scale(.97) translateY(1px);
+  box-shadow: inset 0 2px 8px rgba(110, 85, 34, .6), inset 0 -2px 6px rgba(255, 255, 255, .5);
+}
+.dhikr-dev__smallface {
+  background: radial-gradient(circle at 36% 26%, #FFF5D8 0%, #E6CD8A 30%, #C6A45A 64%, #9A7B36 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 80%, #6E5522);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, .9),
+    inset 0 -2px 5px rgba(110, 85, 34, .5),
+    0 5px 10px -6px rgba(7, 63, 50, .8);
+}
+.dhikr-dev__small:active .dhikr-dev__smallface { transform: scale(.94); }
+.dhikr-dev__sprig { color: rgba(160, 128, 66, .5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-tile, .lux-btn-emerald, .lux-btn-ivory { transition: none; }
+  .dhikr-plunger { transition: none; }
+}
+
+/* ---- 2. إلكترونية: Eyad's device, as he drew it ---- */
+.dhikr-device__shell {
+  display: block;
+  filter: drop-shadow(0 22px 34px rgba(7, 63, 50, .3));
+}
+.dhikr-device__count {
+  padding-right: 13px;
+  transform: translateY(.06em);
+  font-family: "IBM Plex Sans Arabic", ui-monospace, monospace;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .01em;
+  color: #24463A;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}

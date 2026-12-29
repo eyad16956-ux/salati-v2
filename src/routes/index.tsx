@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
 import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
 import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafBranch, LeafSpray, MosqueSkyline, SproutArt } from "@/components/botanical";
+import { TasbihRing, TasbihDigital } from "@/components/tasbih-lux";
 
 function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
   const { stage, pct, next } = stageProgress(growthPoints(log));
@@ -191,9 +192,7 @@ const T = {
   // Tasbih styles
   tasbihCounter: { ar: "عداد عادي",           en: "Counter" },
   tasbihDigital: { ar: "إلكترونية",           en: "Digital" },
-  tasbihBeads:   { ar: "تقليدية",             en: "Beads" },
   tapToCount:    { ar: "اضغط على الزر للعد",   en: "Tap the button to count" },
-  pressNextBead: { ar: "اضغط على الحبة المضيئة", en: "Press the highlighted bead" },
   dhikrTextAr:   { ar: "نص الذكر بالعربية",    en: "Dhikr text (Arabic)" },
   dhikrTextEn:   { ar: "ترجمة (اختياري)",       en: "Translation (optional)" },
   dhikrTarget:   { ar: "العدد المستهدف",        en: "Target count" },
@@ -1695,10 +1694,12 @@ function DhikrView({ lang }: { lang: "ar" | "en" }) {
   const [newEn, setNewEn] = useState("");
   const [newTarget, setNewTarget] = useState("33");
   const [refreshKey, setRefreshKey] = useState(0);
-  const [tasbihMode, setTasbihMode] = useState<"counter" | "digital" | "beads">(() => {
-    try { return ((localStorage.getItem("salah:tasbih-mode") as any) || "counter"); } catch { return "counter" as const; }
+  // two modes now: a saved "beads" from an earlier build falls back to the medallion
+  const [tasbihMode, setTasbihMode] = useState<"counter" | "digital">(() => {
+    try { return localStorage.getItem("salah:tasbih-mode") === "digital" ? "digital" : "counter"; }
+    catch { return "counter" as const; }
   });
-  const setMode = (m: "counter" | "digital" | "beads") => {
+  const setMode = (m: "counter" | "digital") => {
     setTasbihMode(m);
     try { localStorage.setItem("salah:tasbih-mode", m); } catch {}
   };
@@ -1752,11 +1753,10 @@ function DhikrView({ lang }: { lang: "ar" | "en" }) {
         </div>
 
         {/* Tasbih style picker */}
-        <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-muted p-1 text-[11px] font-bold">
+        <div className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-[11px] font-bold">
           {([
             ["counter", t("tasbihCounter", lang), Hand],
             ["digital", t("tasbihDigital", lang), Sparkles],
-            ["beads", t("tasbihBeads", lang), Circle],
           ] as const).map(([id, label, Icon]) => (
             <button key={id} onClick={() => setMode(id)}
               className={`flex items-center justify-center gap-1 rounded-full px-2 py-1.5 transition-all ${
@@ -1768,24 +1768,15 @@ function DhikrView({ lang }: { lang: "ar" | "en" }) {
         </div>
 
         {tasbihMode === "counter" && (
-          <div className="mt-4 flex flex-col items-center">
-            <button onClick={tap}
-              className="relative flex h-44 w-44 items-center justify-center rounded-full text-5xl font-black text-primary-foreground shadow-[var(--shadow-glow)] transition-transform active:scale-95"
-              style={{ background: "var(--gradient-primary)" }}
-              aria-label="Increment dhikr">
-              {state.count}
-            </button>
-            <div className="mt-3 text-xs text-muted-foreground" dir="ltr">{state.count} / {target}</div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
-              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
+          <TasbihRing count={state.count} target={target} pct={pct} onTap={tap} />
         )}
         {tasbihMode === "digital" && (
-          <DigitalTasbih count={state.count} target={target} pct={pct} onTap={tap} lang={lang} />
-        )}
-        {tasbihMode === "beads" && (
-          <BeadsTasbih count={state.count} onTap={tap} lang={lang} />
+          <TasbihDigital
+            count={state.count}
+            onTap={tap}
+            onReset={onReset}
+            hint={t("tapToCount", lang)}
+          />
         )}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button onClick={onReset} className="flex items-center justify-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 text-sm font-bold text-foreground hover:bg-accent">
@@ -2255,78 +2246,3 @@ function KaabaIcon({ className = "h-6 w-6" }: { className?: string }) {
   );
 }
 
-/* ---------------- Tasbih styles (digital device + traditional beads) ---------------- */
-function DigitalTasbih({ count, target, pct, onTap, lang }: { count: number; target: number; pct: number; onTap: () => void; lang: "ar" | "en" }) {
-  const lit = count === 0 ? 0 : count % 33 === 0 ? 33 : count % 33;
-  return (
-    <div className="mt-4 flex flex-col items-center">
-      <div className="w-full max-w-[270px] rounded-[2.25rem] border border-border bg-background p-4 shadow-[var(--shadow-card)]">
-        <div className="flex items-center justify-between px-1">
-          <span className="h-1.5 w-8 rounded-full bg-secondary" />
-          <span className="text-[9px] font-bold tracking-widest text-muted-foreground">TASBIH</span>
-          <span className="h-1.5 w-8 rounded-full bg-secondary" />
-        </div>
-        <div className="mt-2 rounded-2xl border border-primary/25 bg-primary/10 p-3 text-center" dir="ltr">
-          <div className="font-mono text-4xl font-black tabular-nums text-primary">{count}</div>
-          <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">/ {target} · {Math.round(pct)}%</div>
-        </div>
-        <div className="relative mx-auto mt-3 h-36 w-36">
-          {Array.from({ length: 33 }).map((_, i) => {
-            const a = (i / 33) * 2 * Math.PI - Math.PI / 2;
-            const r = 62;
-            return (
-              <span key={i}
-                className={`absolute h-2 w-2 rounded-full transition-colors ${i < lit ? "bg-primary" : "bg-secondary"}`}
-                style={{ left: `calc(50% + ${Math.cos(a) * r}px)`, top: `calc(50% + ${Math.sin(a) * r}px)` }} />
-            );
-          })}
-          <button onClick={onTap}
-            className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-3xl font-black text-primary-foreground shadow-[var(--shadow-glow)] transition-transform active:scale-90"
-            aria-label="Increment dhikr">
-            +
-          </button>
-        </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
-        </div>
-      </div>
-      <p className="mt-2 text-center text-[10px] text-muted-foreground">{t("tapToCount", lang)}</p>
-    </div>
-  );
-}
-
-function BeadsTasbih({ count, onTap, lang }: { count: number; onTap: () => void; lang: "ar" | "en" }) {
-  const k = count === 0 ? 0 : count % 33 === 0 ? 33 : count % 33;
-  const next = k % 33;
-  return (
-    <div className="mt-4 flex flex-col items-center">
-      <div className="relative h-72 w-72">
-        <div className="absolute inset-6 rounded-full border-2 border-border" />
-        {Array.from({ length: 33 }).map((_, i) => {
-          const a = (i / 33) * 2 * Math.PI - Math.PI / 2;
-          const cx = 50 + 44 * Math.cos(a);
-          const cy = 50 + 44 * Math.sin(a);
-          const pressed = i < k;
-          const isNext = i === next;
-          return (
-            <span key={i} className="absolute" style={{ left: `${cx}%`, top: `${cy}%`, transform: "translate(-50%, -50%)" }}>
-              <button
-                onClick={() => { if (isNext) onTap(); }}
-                aria-label={`bead ${i + 1}`}
-                className={`flex h-6 w-6 items-center justify-center rounded-full border transition-all duration-150 active:scale-75 ${
-                  isNext
-                    ? "border-primary bg-primary shadow-[var(--shadow-glow)] animate-pulse"
-                    : pressed
-                      ? "border-primary/40 bg-primary-soft"
-                      : "border-border bg-card hover:border-primary/40"
-                }`}
-              />
-            </span>
-          );
-        })}
-      </div>
-      <div className="font-mono text-3xl font-black tabular-nums text-primary">{count}</div>
-      <p className="text-center text-[10px] text-muted-foreground">{t("pressNextBead", lang)}</p>
-    </div>
-  );
-}
