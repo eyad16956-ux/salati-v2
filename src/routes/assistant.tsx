@@ -2,12 +2,12 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
-import { getSettings } from "@/lib/storage";
+import { getSettings, setSettings as persistSettings } from "@/lib/storage";
 import bayanIcon from "@/assets/bayan-icon.jpg";
 import {
-  Send, Loader2, Plus, Trash2, Menu, ArrowRight, LogOut, MessageCircle,
+  Send, Loader2, Plus, Trash2, Menu, ArrowRight, LogOut, MessageCircle, Moon, Sun,
 } from "lucide-react";
-import { BotanicalBackdrop, LeafBlade, LeafSpray } from "@/components/botanical";
+import { BotanicalBackdrop, LeafBranch } from "@/components/botanical";
 
 export const Route = createFileRoute("/assistant")({ component: AssistantPage });
 
@@ -20,6 +20,65 @@ const WELCOME = `السلام عليكم ورحمة الله
 ملاحظة: لست مفتياً ولا عالماً دينياً — في الأحكام والمسائل الشرعية المهمة راجع عالماً موثوقاً أو دار الإفتاء.`;
 
 const TRIAL_LIMIT = 5;
+
+/* ---------------- shared assistant top bar ---------------- */
+/** Same bar as the rest of the app: back on the left, identity in the centre,
+ *  theme on the right, cream wash and a leaf branch on the corner. */
+function AssistantTopBar({ subtitle, onMenu }: { subtitle: string; onMenu?: () => void }) {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    try { setDark(!!getSettings().dark); } catch {}
+  }, []);
+  const toggleTheme = () => {
+    try {
+      const next = { ...getSettings(), dark: !dark };
+      persistSettings(next);
+      document.documentElement.classList.toggle("dark", next.dark);
+      setDark(next.dark);
+    } catch {}
+  };
+  return (
+    <header className="sticky top-0 z-20 overflow-hidden border-b border-border" style={{ background: "var(--background)" }}>
+      <svg aria-hidden="true" viewBox="0 0 390 130" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+        <path d="M0 0 H390 V54 C 300 100 150 108 0 74 Z" fill="var(--leaf-wash)" />
+      </svg>
+      <LeafBranch variant="pair" className="pointer-events-none absolute -left-3 -top-3 h-24 w-20" opacity={0.6} />
+      <div dir="ltr" className="relative mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-2.5">
+        <div className="flex shrink-0 items-center gap-1">
+          {onMenu && (
+            <button
+              onClick={onMenu}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/10 md:hidden"
+              aria-label="المحادثات"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          )}
+          <Link to="/" className="flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs font-bold text-foreground/80 transition-colors hover:bg-foreground/10">
+            <ArrowRight className="h-4 w-4" /> التطبيق
+          </Link>
+        </div>
+        <div className="flex min-w-0 items-center gap-2" dir="rtl">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10">
+            <img src={bayanIcon} alt={ASSISTANT_NAME} className="h-9 w-9 rounded-full object-cover" />
+          </div>
+          <div className="min-w-0 text-right">
+            <h1 className="truncate text-[15px] font-black" style={{ color: "var(--brand-text)" }}>{ASSISTANT_NAME}</h1>
+            <p className="truncate text-[9px] font-bold" style={{ color: "var(--brand-text)", opacity: .65 }}>{subtitle}</p>
+          </div>
+        </div>
+        <button
+          onClick={toggleTheme}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/10"
+          aria-label="Toggle dark mode"
+        >
+          {dark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        </button>
+      </div>
+    </header>
+  );
+}
+
 
 function useSession() {
   const [state, setState] = useState<{ loading: boolean; userId: string | null }>({ loading: true, userId: null });
@@ -112,22 +171,7 @@ function TrialChat() {
   return (
     <div className="relative isolate flex min-h-screen flex-col bg-background text-foreground" dir="rtl">
       <BotanicalBackdrop />
-      <header className="sticky top-0 z-20 flex items-center justify-between overflow-hidden border-b border-border bg-card/80 px-4 py-3 backdrop-blur dark:bg-background/85">
-        <LeafSpray className="pointer-events-none absolute -top-10 -left-10 h-32 w-32" opacity={0.3} />
-        <LeafBlade className="pointer-events-none absolute -bottom-6 right-16 h-16 w-16" fill="var(--leaf-gold)" opacity={0.22} />
-        <div className="relative flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-primary/10">
-            <img src={bayanIcon} alt="بيان" className="h-9 w-9 rounded-full object-cover" />
-          </div>
-          <div>
-            <h1 className="text-sm font-bold">{ASSISTANT_NAME}</h1>
-            <p className="text-[10px] text-muted-foreground">تجربة مجانية · {remaining}/{TRIAL_LIMIT} رسائل متبقية</p>
-          </div>
-        </div>
-        <Link to="/" className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted">
-          <ArrowRight className="h-3.5 w-3.5" /> التطبيق
-        </Link>
-      </header>
+      <AssistantTopBar subtitle={`تجربة مجانية · ${remaining}/${TRIAL_LIMIT} رسائل متبقية`} />
 
       <div className="border-b border-gold/40 bg-card px-4 py-2 dark:border-gold/25 dark:bg-transparent text-center text-[11px] text-foreground">
         سجّل الدخول لتحفظ محادثاتك وتحصل على تجربة كاملة بدون حدود ·{" "}
@@ -166,7 +210,6 @@ function TrialChat() {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 overflow-hidden border-t border-border bg-card/90 p-3 backdrop-blur">
-        <LeafSpray className="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32" opacity={0.22} />
         <div className="relative mx-auto flex max-w-2xl items-end gap-2">
           <textarea
             ref={inputRef}
@@ -350,25 +393,7 @@ function ChatShell({ userId }: { userId: string }) {
       {/* Main */}
       <div className="flex min-h-screen flex-1 flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-20 flex items-center justify-between overflow-hidden border-b border-border bg-card/80 px-4 py-3 backdrop-blur dark:bg-background/85">
-          <LeafSpray className="pointer-events-none absolute -top-10 -left-10 h-32 w-32" opacity={0.3} />
-          <LeafBlade className="pointer-events-none absolute -bottom-6 right-16 h-16 w-16" fill="var(--leaf-gold)" opacity={0.22} />
-          <div className="relative flex items-center gap-2">
-            <button onClick={() => setSidebarOpen(true)} className="md:hidden">
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-primary/10">
-              <img src={bayanIcon} alt="بيان" className="h-9 w-9 rounded-full object-cover" />
-            </div>
-            <div>
-              <h1 className="text-sm font-bold">{ASSISTANT_NAME}</h1>
-              <p className="text-[10px] text-muted-foreground">دعم يومي وتنظيم للعبادات · في الأحكام الشرعية راجع عالماً موثوقاً</p>
-            </div>
-          </div>
-          <Link to="/" className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted">
-            <ArrowRight className="h-3.5 w-3.5" /> التطبيق
-          </Link>
-        </header>
+        <AssistantTopBar subtitle="دعم يومي وتنظيم للعبادات" onMenu={() => setSidebarOpen(true)} />
 
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6" style={{ paddingBottom: "8rem" }}>
@@ -398,7 +423,6 @@ function ChatShell({ userId }: { userId: string }) {
 
         {/* Composer */}
         <div className="fixed bottom-0 left-0 right-0 overflow-hidden border-t border-border bg-card/90 p-3 backdrop-blur md:right-72">
-          <LeafSpray className="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32" opacity={0.22} />
           <div className="relative mx-auto flex max-w-2xl items-end gap-2">
             <textarea
               ref={inputRef}
