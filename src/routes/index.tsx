@@ -10,6 +10,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
+import { assetUrl } from "@/lib/api";
 import { EGYPT_CITIES } from "@/lib/cities";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
@@ -230,7 +231,7 @@ function t(key: keyof typeof T, lang: "ar" | "en") { return T[key][lang]; }
 const WEEKDAYS_AR = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
 const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const ATHAN_AUDIO_SRC = "/athan.mp3";
+const ATHAN_AUDIO_SRC = assetUrl("athan.mp3");
 const ATHAN_STATE_EVENT = "salah:athan-state";
 let activeAthanAudio: HTMLAudioElement | null = null;
 let activeAthanToken = 0;
@@ -311,7 +312,7 @@ function notifyPrayer(prayer: PrayerName, lang: "ar" | "en", title: string, body
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   new Notification(title || PRAYER_LABELS[prayer][lang], {
     body,
-    icon: "/icon-192.png",
+    icon: assetUrl("icon-192.png"),
     tag: `salati-${prayer}-${title}`,
   });
 }
@@ -2021,14 +2022,14 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
       if (reg) {
         await reg.showNotification(labels.testTitle, {
           body: labels.testBody,
-          icon: "/icon-192.png",
-          badge: "/icon-192.png",
+          icon: assetUrl("icon-192.png"),
+          badge: assetUrl("icon-192.png"),
           tag: "salati-test",
           dir: lang === "ar" ? "rtl" : "ltr",
           lang,
         });
       } else {
-        new Notification(labels.testTitle, { body: labels.testBody, icon: "/icon-192.png" });
+        new Notification(labels.testTitle, { body: labels.testBody, icon: assetUrl("icon-192.png") });
       }
       setMsg(labels.testSent);
     } catch {

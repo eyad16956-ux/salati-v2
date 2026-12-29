@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { apiUrl } from "@/lib/api";
 import {
   Shield, Users, Trophy, Send, Ban, Check, Loader2, ArrowLeft, Plus, Trash2, Activity, Lock, LogOut, Lightbulb, X,
 } from "lucide-react";
@@ -257,7 +258,7 @@ function UsersView() {
   const deleteUser = async (u: any) => {
     if (!confirm(`حذف المستخدم «${u.username}» نهائياً؟ لا يمكن التراجع.`)) return;
     const { data: sess } = await supabase.auth.getSession();
-    const res = await fetch("/api/public/admin/delete-user", {
+    const res = await fetch(apiUrl("/api/public/admin/delete-user"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -409,7 +410,7 @@ function BroadcastView() {
     setBusy(true); setMsg("");
     try {
       const { data: sess } = await supabase.auth.getSession();
-      const res = await fetch("/api/public/broadcast", {
+      const res = await fetch(apiUrl("/api/public/broadcast"), {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${sess.session?.access_token}` },
         body: JSON.stringify({ title, body }),
@@ -449,7 +450,7 @@ function SuggestionsAdmin() {
     setLoading(true);
     try {
       const { data: sess } = await supabase.auth.getSession();
-      const res = await fetch("/api/public/admin/suggestions", {
+      const res = await fetch(apiUrl("/api/public/admin/suggestions"), {
         headers: { Authorization: `Bearer ${sess.session?.access_token ?? ""}` },
       });
       const j = await res.json().catch(() => ({ items: [] }));
@@ -463,7 +464,7 @@ function SuggestionsAdmin() {
 
   const setStatus = async (id: string, status: "approved" | "declined" | "pending") => {
     const { data: sess } = await supabase.auth.getSession();
-    await fetch("/api/public/admin/suggestions", {
+    await fetch(apiUrl("/api/public/admin/suggestions"), {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -477,7 +478,7 @@ function SuggestionsAdmin() {
   const del = async (id: string) => {
     if (!confirm("حذف الاقتراح نهائياً؟")) return;
     const { data: sess } = await supabase.auth.getSession();
-    await fetch("/api/public/admin/suggestions", {
+    await fetch(apiUrl("/api/public/admin/suggestions"), {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",

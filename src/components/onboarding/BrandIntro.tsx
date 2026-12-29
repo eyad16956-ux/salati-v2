@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import salatiLogo from "@/assets/salati-logo.png";
+import { assetUrl } from "@/lib/api";
 
 const INTRO_KEY = "salah:intro:v1";
 const MAX_MS = 8000; // أقصى مدة للمقدمة
 const FALLBACK_MS = 2000; // لو الفيديو مش موجود
-const VIDEO_SRC = "/intro.mp4";
+const VIDEO_SRC = assetUrl("intro.mp4");
 
 export function introAlreadySeen(): boolean {
   try {
