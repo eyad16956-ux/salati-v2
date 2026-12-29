@@ -470,7 +470,7 @@ function PrivateCommunitiesList({
 }
 
 /* ============ Leaderboard ============ */
-function LeaderboardView({ userId, memberIds, emptyLabel }: { userId: string; memberIds?: string[]; emptyLabel?: string }) {
+function LeaderboardView({ userId, memberIds, emptyLabel, respectVisibility = true }: { userId: string; memberIds?: string[]; emptyLabel?: string; respectVisibility?: boolean }) {
   const [metric, setMetric] = useState<Metric>("streak_days");
   const [rows, setRows] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -487,11 +487,11 @@ function LeaderboardView({ userId, memberIds, emptyLabel }: { userId: string; me
     if (memberIds) q = q.in("id", memberIds);
     q.then(({ data }) => {
       const all = ((data as any) || []) as Profile[];
-      // اللي قافل الظهور مبيبانش لحد. هو بس اللي بيشوف صفّه.
-      setRows(all.filter((r) => r.show_in_community !== false || r.id === userId));
+      // في المجتمع العام: اللي قافل الظهور مبيبانش لحد. في المجتمع الخاص بين أصحابه بيظهر عادي.
+      setRows(respectVisibility ? all.filter((r) => r.show_in_community !== false || r.id === userId) : all);
       setLoading(false);
     });
-  }, [metric, memberIds ? memberIds.join(",") : "all"]);
+  }, [metric, memberIds ? memberIds.join(",") : "all", respectVisibility]);
 
   const myRank = rows.findIndex((r) => r.id === userId);
 
@@ -740,6 +740,19 @@ function FriendsView({ userId }: { userId: string }) {
             <p className="mt-2 text-[10px] text-gray-500">امسح الكود بكاميرا الهاتف</p>
           </div>
         )}
+      </div>
+
+      {/* ترتيبك مع أصدقائك — المجتمع الخاص، الظهور فيه مش اختياري */}
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="mb-2 flex items-center gap-1 text-sm font-black text-foreground">
+          <Trophy className="h-4 w-4 text-gold" /> ترتيبك مع أصدقائك
+        </h3>
+        <LeaderboardView
+          userId={userId}
+          memberIds={friends.length ? [userId, ...friends.map((f) => f.id)] : []}
+          emptyLabel="ضيف صديق الأول عشان تتنافسوا"
+          respectVisibility={false}
+        />
       </div>
 
       {/* Search & add by username */}

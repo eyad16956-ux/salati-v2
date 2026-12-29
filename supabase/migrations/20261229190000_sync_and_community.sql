@@ -131,12 +131,15 @@ create policy "own log delete" on public.prayer_logs for delete to authenticated
 alter table public.profiles add column if not exists display_name text;
 alter table public.profiles add column if not exists avatar_id text;
 alter table public.profiles add column if not exists badge_id text;
--- الظهور في المجتمع: مفعّل افتراضياً. اللي بيقفله بيختفي من لوحة المجتمع
--- ومن البحث عن الأصدقاء، وهو لسه شايف نفسه وحديقته وتقدمه عادي.
+-- الظهور في المجتمع العام: مفعّل افتراضياً. اللي بيقفله بيختفي من لوحة المجتمع
+-- العام ومن البحث العام بس. المجتمع الخاص بين الأصدقاء شغال مهما قفل،
+-- وهو لسه شايف نفسه وحديقته وتقدمه عادي.
 alter table public.profiles add column if not exists show_in_community boolean not null default true;
 
--- القراءة: الأعضاء الظاهرين بس، وكمان صاحب الصف نفسه وصاحب التطبيق.
--- القاعدة دي هي اللي بتخفي المخفي فعلاً على مستوى قاعدة البيانات،
+-- القراءة: الأعضاء الظاهرين في المجتمع العام، وكمان صاحب الصف نفسه،
+-- وصاحب التطبيق، وأي حد بينه وبينه صداقة — لأن المجتمع الخاص بين الأصدقاء
+-- شغال مهما كان مفتاح الظهور العام مقفول.
+-- القاعدة دي هي اللي بتخفي المخفي من المجتمع العام على مستوى قاعدة البيانات،
 -- مش بس في الشاشة.
 do $$
 declare r record;
@@ -148,8 +151,29 @@ begin
   end loop;
 end $$;
 
+-- الأصدقاء: الجدول موجود من أول migrations، والـ create ده بيضمن إن
+-- القاعدة تحت تشتغل حتى على مشروع جديد فيه الملف ده لوحده.
+create table if not exists public.friendships (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  friend_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  unique (user_id, friend_id),
+  check (user_id <> friend_id)
+);
+
+drop policy if exists "members see visible profiles" on public.profiles;
 create policy "members see visible profiles" on public.profiles for select to authenticated
-  using (coalesce(show_in_community, true) or id = auth.uid() or public.is_owner());
+  using (
+    coalesce(show_in_community, true)
+    or id = auth.uid()
+    or public.is_owner()
+    or exists (
+      select 1 from public.friendships f
+      where (f.user_id = auth.uid() and f.friend_id = profiles.id)
+         or (f.friend_id = auth.uid() and f.user_id = profiles.id)
+    )
+  );
 
 -- كل واحد بيعدّل ملفه هو. مفيش حد يعدّل ملف حد تاني غير صاحب المعرّف.
 drop policy if exists "own profile update" on public.profiles;

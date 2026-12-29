@@ -407,14 +407,14 @@ function SignedIn({
       <div className="rounded-3xl border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-sm font-medium text-foreground">الظهور في المجتمع</div>
+            <div className="text-sm font-medium text-foreground">الظهور في المجتمع العام</div>
             <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
               {visible
-                ? "اسمك وصورتك وسلسلتك بيبانوا في لوحة المجتمع."
-                : "اسمك وصورتك وسلسلتك مخفيين عن كل الناس. تقدمك في حديقتك وحسابك زي ما هو."}
+                ? "اسمك وصورتك وسلسلتك بيبانوا في لوحة المجتمع العام. لو مش عايز، اقفله — المجتمع الخاص مع صحابك شغال عادي."
+                : "مخفي من المجتمع العام بس. المجتمع الخاص مع صحابك شغال زي ما هو، وأصدقاؤك لسه بيشوفوك ويتنافسوا معاك."}
             </p>
           </div>
-          <button role="switch" aria-checked={visible} aria-label="الظهور في المجتمع" onClick={toggleVisible}
+          <button role="switch" aria-checked={visible} aria-label="الظهور في المجتمع العام" onClick={toggleVisible}
             className="relative h-6 w-11 shrink-0 rounded-full transition-colors"
             style={{ background: visible ? "var(--primary)" : "var(--muted)" }}>
             <span className="absolute top-0.5 h-5 w-5 rounded-full bg-card shadow transition-all"
