@@ -1243,17 +1243,23 @@ function SettingsView({ settings, setSettings, loc, onDetect }: any) {
         </button>
       </Row>
 
-      <Row icon={Calendar} label={t("calcMethod", lang)}>
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <Calendar className="h-4 w-4" />
+          </div>
+          <span className="text-sm font-medium text-foreground">{t("calcMethod", lang)}</span>
+        </div>
         <select
           value={settings.method}
           onChange={(e) => setSettings({ ...settings, method: Number(e.target.value) as CalcMethodId })}
-          className="w-[190px] max-w-[62%] rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-bold"
+          className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-xs font-bold text-foreground"
         >
           {CALC_METHODS.map((m) => (
             <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>
           ))}
         </select>
-      </Row>
+      </div>
 
       <RamadanToggleRow lang={lang} />
       <HijriAdjustRow lang={lang} />

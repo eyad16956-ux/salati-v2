@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
+import { getSettings } from "@/lib/storage";
 import bayanIcon from "@/assets/bayan-icon.jpg";
 import {
   Send, Loader2, Plus, Trash2, Menu, ArrowRight, LogOut, MessageCircle,
@@ -37,6 +38,14 @@ function useSession() {
 function AssistantPage() {
   const navigate = useNavigate();
   const { loading, userId } = useSession();
+
+  // The assistant page is reached directly (menu / deep link), so it applies the
+  // saved light-dark choice itself — same source of truth as the main app.
+  useEffect(() => {
+    try {
+      document.documentElement.classList.toggle("dark", !!getSettings().dark);
+    } catch {}
+  }, []);
 
   if (loading) {
     return (
