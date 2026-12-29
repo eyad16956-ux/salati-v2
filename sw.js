@@ -1,33 +1,108 @@
-// Salati Service Worker - handles push notifications when app is closed.
+// Salati Service Worker — بيخلي التطبيق يفتح من غير نت، وبيستقبل إشعارات Push.
 //
-// The site is served from a sub-path on GitHub Pages (/salati-v2/), so every
-// asset URL is resolved against the registration scope. A leading "/" is
-// stripped first: new URL("/icon-192.png", scope) resolves against the origin
-// root, which drops the sub-path and 404s.
-const VERSION = "v3";
+// الموقع على GitHub Pages تحت مسار فرعي (/salati-v2/)، فكل رابط بيتحسب
+// بالنسبة لـ scope التسجيل.
+const VERSION = "v4";
+const SHELL_CACHE = `salati-shell-${VERSION}`;
+const ASSET_CACHE = `salati-assets-${VERSION}`;
 
 const FALLBACK_ICON = "icon-192.png";
-// Android masks `badge` to a monochrome silhouette, so this one is white on
-// transparency; the full-colour app icon would render as a solid white square.
 const FALLBACK_BADGE = "badge-96.png";
 
 function scoped(path, fallback) {
   const scope = self.registration.scope;
   const value = String(path || "").replace(/^\/+/, "");
   try {
-    // Absolute URLs (the worker sends those) pass through unchanged.
     return new URL(value || fallback, scope).href;
   } catch (e) {
     return new URL(fallback, scope).href;
   }
 }
 
-self.addEventListener("install", (e) => {
-  self.skipWaiting();
+// القشرة + الأذان: بيتحفظوا أول تثبيت عشان التطبيق يفتح أوفلاين.
+const CORE = [
+  "",
+  "index.html",
+  "manifest.json",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-192-maskable.png",
+  "badge-96.png",
+  "athan.mp3",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      await Promise.all(
+        CORE.map(async (p) => {
+          try {
+            const res = await fetch(scoped(p, "index.html"), { cache: "reload" });
+            if (res.ok) await cache.put(scoped(p, "index.html"), res.clone());
+          } catch (e) {
+            /* الملف مش موجود دلوقتي — الكاش وقت الاستخدام هيملاه */
+          }
+        }),
+      );
+      await self.skipWaiting();
+    })(),
+  );
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(self.clients.claim());
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys.filter((k) => k !== SHELL_CACHE && k !== ASSET_CACHE).map((k) => caches.delete(k)),
+      );
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // فتح صفحة: من الشبكة، ولو مفيش نت أو رجع 404 (مسار عميق على Pages) نستخدم القشرة
+  if (req.mode === "navigate") {
+    event.respondWith(
+      (async () => {
+        try {
+          const res = await fetch(req);
+          if (res && res.ok) {
+            const cache = await caches.open(SHELL_CACHE);
+            cache.put(scoped("index.html", "index.html"), res.clone());
+            return res;
+          }
+        } catch (e) {}
+        const cache = await caches.open(SHELL_CACHE);
+        return (await cache.match(scoped("index.html", "index.html"))) ||
+          (await cache.match(scoped("", "index.html"))) ||
+          new Response("", { status: 503 });
+      })(),
+    );
+    return;
+  }
+
+  // الملفات: من الكاش فورًا وبنحدّثها في الخلفية
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(ASSET_CACHE);
+      const hit = await cache.match(req);
+      const network = fetch(req)
+        .then((res) => {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        })
+        .catch(() => null);
+      return hit || (await network) || new Response("", { status: 504 });
+    })(),
+  );
 });
 
 self.addEventListener("push", (event) => {
@@ -62,10 +137,10 @@ self.addEventListener("notificationclick", (event) => {
         if ("focus" in c) return c.focus();
       }
       if (self.clients.openWindow) return self.clients.openWindow(url);
-    })
+    }),
   );
 });
 
-self.addEventListener("pushsubscriptionchange", (event) => {
-  // best-effort: the app re-subscribes on next open
+self.addEventListener("pushsubscriptionchange", () => {
+  // التطبيق بيعيد التسجيل عند أول فتح
 });
