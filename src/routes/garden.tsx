@@ -265,7 +265,7 @@ function GardenPage() {
                 onClick={onAutoDecorate}
                 className="flex-1 rounded-2xl bg-primary px-3 py-2.5 text-xs font-black text-primary-foreground transition hover:opacity-90"
               >
-                ✨ {t("autoDecorate")}
+                <Sparkles className="h-4 w-4" /> {t("autoDecorate")}
               </button>
               <button
                 onClick={onClearDecor}
