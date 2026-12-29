@@ -22,6 +22,7 @@ export const Route = createFileRoute("/social")({
 type Profile = {
   id: string; username: string; invite_code: string | null;
   display_name?: string | null; avatar_id?: string | null; badge_id?: string | null;
+  show_in_community?: boolean | null;
   streak_days: number; weekly_prayers: number; challenge_points: number; azkar_count: number;
 };
 
@@ -53,7 +54,6 @@ function SocialPage() {
   }, []);
   const [me, setMe] = useState<Profile | null>(null);
   const [setupOpen, setSetupOpen] = useState(false);
-  const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -70,16 +70,13 @@ function SocialPage() {
     if (!uid) { setMe(null); return; }
     let cancel = false;
     supabase.from("profiles")
-      .select("id, username, invite_code, display_name, avatar_id, badge_id, streak_days, weekly_prayers, challenge_points, azkar_count")
+      .select("id, username, invite_code, display_name, avatar_id, badge_id, show_in_community, streak_days, weekly_prayers, challenge_points, azkar_count")
       .eq("id", uid).maybeSingle()
       .then(({ data }) => {
         if (cancel) return;
         setMe((data as any) || null);
         if (data && !(data as any).display_name) setSetupOpen(true);
       });
-    (supabase.rpc as any)("has_role", { _user_id: uid, _role: "admin" })
-      .then(({ data: role }: any) => { if (!cancel) setIsOwner(!!role); })
-      .catch(() => {});
     return () => { cancel = true; };
   }, [uid]);
 
@@ -145,7 +142,7 @@ function SocialPage() {
        <main className="mx-auto max-w-md p-4">
         {tab === "leaderboard" && <LeaderboardTab userId={session.user.id} />}
         {tab === "friends" && <FriendsView userId={session.user.id} />}
-        {tab === "challenges" && <ChallengesView userId={session.user.id} isOwner={isOwner} />}
+        {tab === "challenges" && <ChallengesView userId={session.user.id} />}
         {tab === "share" && <ShareView userId={session.user.id} />}
       </main>
 
@@ -484,11 +481,16 @@ function LeaderboardView({ userId, memberIds, emptyLabel }: { userId: string; me
       setRows([]); setLoading(false); return;
     }
     let q = supabase.from("profiles")
-      .select("id, username, invite_code, display_name, avatar_id, badge_id, streak_days, weekly_prayers, challenge_points, azkar_count")
+      .select("id, username, invite_code, display_name, avatar_id, badge_id, show_in_community, streak_days, weekly_prayers, challenge_points, azkar_count")
       .order(metric, { ascending: false })
       .limit(50);
     if (memberIds) q = q.in("id", memberIds);
-    q.then(({ data }) => { setRows((data as any) || []); setLoading(false); });
+    q.then(({ data }) => {
+      const all = ((data as any) || []) as Profile[];
+      // اللي قافل الظهور مبيبانش لحد. هو بس اللي بيشوف صفّه.
+      setRows(all.filter((r) => r.show_in_community !== false || r.id === userId));
+      setLoading(false);
+    });
   }, [metric, memberIds ? memberIds.join(",") : "all"]);
 
   const myRank = rows.findIndex((r) => r.id === userId);
@@ -568,7 +570,7 @@ function FriendsView({ userId }: { userId: string }) {
     const ids = Array.from(new Set((fs || []).map((f: any) => f.user_id === userId ? f.friend_id : f.user_id)));
     if (ids.length) {
       const { data: fp } = await supabase.from("profiles")
-        .select("id, username, invite_code, display_name, avatar_id, badge_id, streak_days, weekly_prayers, challenge_points, azkar_count")
+        .select("id, username, invite_code, display_name, avatar_id, badge_id, show_in_community, streak_days, weekly_prayers, challenge_points, azkar_count")
         .in("id", ids)
         .order("streak_days", { ascending: false });
       setFriends((fp as any) || []);
@@ -649,11 +651,11 @@ function FriendsView({ userId }: { userId: string }) {
     if (q.length < 2) { setResults([]); return; }
     setSearching(true);
     const { data } = await supabase.from("profiles")
-      .select("id, username, invite_code, display_name, avatar_id, badge_id, streak_days, weekly_prayers, challenge_points, azkar_count")
+      .select("id, username, invite_code, display_name, avatar_id, badge_id, show_in_community, streak_days, weekly_prayers, challenge_points, azkar_count")
       .ilike("username", `%${q}%`)
       .neq("id", userId)
       .limit(10);
-    setResults((data as any) || []);
+    setResults(((data as any) || []).filter((r: Profile) => r.show_in_community !== false));
     setSearching(false);
   };
 
@@ -824,7 +826,7 @@ function FriendsView({ userId }: { userId: string }) {
 }
 
 /* ============ Challenges ============ */
-function ChallengesView({ userId, isOwner }: { userId: string; isOwner: boolean }) {
+function ChallengesView({ userId }: { userId: string }) {
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [progress, setProgress] = useState<Progress[]>([]);
   const [stats, setStats] = useState<Record<string, number>>({});
@@ -880,7 +882,6 @@ function ChallengesView({ userId, isOwner }: { userId: string; isOwner: boolean 
 
   return (
     <div className="space-y-3">
-      {isOwner && <OwnerChallengeCard onCreated={load} />}
       {challenges.length === 0 && (
         <p className="py-6 text-center text-sm text-muted-foreground">لا توجد تحديات نشطة حالياً</p>
       )}
@@ -919,70 +920,6 @@ function ChallengesView({ userId, isOwner }: { userId: string; isOwner: boolean 
         );
       })}
     </ul>
-    </div>
-  );
-}
-
-/* ============ الأدمن: تحدي واحد، وبس ============ */
-function OwnerChallengeCard({ onCreated }: { onCreated: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [metric, setMetric] = useState("weekly_prayers");
-  const [target, setTarget] = useState(35);
-  const [prize, setPrize] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-
-  const create = async () => {
-    if (!title.trim()) { setErr("اكتب عنوان التحدي"); return; }
-    setBusy(true); setErr(null);
-    const now = new Date();
-    const end = new Date(now.getTime() + 7 * 86400000);
-    const { error } = await (supabase as any).from("challenges").insert({
-      title: title.trim(), description: prize.trim() ? `الجائزة: ${prize.trim()}` : "",
-      target, points: 50, metric, prize: prize.trim() || null,
-      starts_at: now.toISOString(), ends_at: end.toISOString(),
-    });
-    setBusy(false);
-    if (error) { setErr("تعذّر إنشاء التحدي"); return; }
-    setTitle(""); setPrize(""); setOpen(false); onCreated();
-  };
-
-  return (
-    <div className="rounded-2xl border border-gold/40 surface-gold p-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Award className="h-4 w-4 text-gold" />
-          <span className="text-sm font-black text-foreground">تحدي جديد</span>
-        </div>
-        <button onClick={() => setOpen((v) => !v)} className="text-[11px] font-bold text-primary">
-          {open ? "إغلاق" : "إنشاء"}
-        </button>
-      </div>
-
-      {open && (
-        <div className="mt-3 space-y-2">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="عنوان التحدي"
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
-          <div className="grid grid-cols-2 gap-2">
-            <select value={metric} onChange={(e) => setMetric(e.target.value)}
-              className="rounded-xl border border-border bg-background px-2 py-2 text-xs font-bold">
-              <option value="weekly_prayers">صلوات الأسبوع</option>
-              <option value="streak_days">أيام المواظبة</option>
-              <option value="azkar_count">عدد الأذكار</option>
-            </select>
-            <input type="number" min={1} value={target} onChange={(e) => setTarget(+e.target.value)}
-              className="rounded-xl border border-border bg-background px-3 py-2 text-sm" />
-          </div>
-          <input value={prize} onChange={(e) => setPrize(e.target.value)} placeholder="الجائزة (اختياري)"
-            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
-          {err && <p className="text-[11px] font-bold text-destructive">{err}</p>}
-          <button onClick={create} disabled={busy}
-            className="w-full rounded-full bg-primary py-2 text-xs font-bold text-primary-foreground disabled:opacity-60">
-            {busy ? "..." : "أنشئ التحدي · ٧ أيام"}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

@@ -6,12 +6,12 @@ import { downloadLogFile, logDayCount, loadSyncMeta, syncLog } from "@/lib/log-s
 import { AVATARS, Avatar } from "@/lib/social-ui";
 import { badgesOf } from "@/lib/badges";
 import {
-  ArrowRight, Check, CloudCheck, Download, Loader2, LogOut, Mail, Shield, KeyRound, RefreshCw,
+  ArrowRight, Check, CloudCheck, Download, Loader2, LogOut, Mail, KeyRound, RefreshCw,
 } from "lucide-react";
 
 export const Route = createFileRoute("/account")({ component: AccountPage });
 
-type Profile = { id: string; username: string; display_name: string | null; avatar_id: string | null; badge_id?: string | null };
+type Profile = { id: string; username: string; display_name: string | null; avatar_id: string | null; badge_id?: string | null; show_in_community?: boolean | null };
 type Step = "signup" | "signin" | "confirm" | "reset" | "recovery";
 
 /** أخطاء Supabase بالإنجليزي — بنقولها بالعربي المفهوم. */
@@ -46,8 +46,6 @@ function AccountPage() {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<any>(null);
   const [me, setMe] = useState<Profile | null>(null);
-  const [isOwner, setIsOwner] = useState(false);
-  const [canClaim, setCanClaim] = useState(false);
   const [days, setDays] = useState(0);
   const [lastSync, setLastSync] = useState<string | undefined>(undefined);
   const [recovery, setRecovery] = useState(false);
@@ -77,28 +75,17 @@ function AccountPage() {
   const uid = session?.user?.id;
 
   useEffect(() => {
-    if (!uid) { setMe(null); setIsOwner(false); return; }
+    if (!uid) { setMe(null); return; }
     let cancel = false;
     (async () => {
       const { data } = await supabase.from("profiles")
-        .select("id, username, display_name, avatar_id, badge_id").eq("id", uid).maybeSingle();
+        .select("id, username, display_name, avatar_id, badge_id, show_in_community").eq("id", uid).maybeSingle();
       if (!cancel) setMe((data as any) || null);
-      const { data: role } = await (supabase.rpc as any)("has_role", { _user_id: uid, _role: "admin" });
-      if (!cancel) setIsOwner(!!role);
-      const { data: taken } = await (supabase.rpc as any)("owner_taken");
-      if (!cancel) setCanClaim(!taken);
       const r = await syncLog();
       if (!cancel) { setDays(logDayCount(r.log)); setLastSync(loadSyncMeta().lastPush); }
     })();
     return () => { cancel = true; };
   }, [uid]);
-
-  const claim = async () => {
-    const { error } = await (supabase.rpc as any)("claim_owner");
-    if (error) return;
-    setIsOwner(true);
-    setCanClaim(false);
-  };
 
   return (
     <div className="min-h-screen bg-background pb-10" dir="rtl">
@@ -121,11 +108,8 @@ function AccountPage() {
           <SignedIn
             me={me}
             email={session.user?.email ?? ""}
-            isOwner={isOwner}
-            canClaim={canClaim}
             days={days}
             lastSync={lastSync}
-            onClaim={claim}
             onSaved={(patch) => setMe((p) => ({ ...(p as Profile), ...patch }))}
             onSignOut={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }}
           />
@@ -346,17 +330,29 @@ function RecoveryForm({ onDone }: { onDone: () => void }) {
 
 /* ---------------- Signed in ---------------- */
 function SignedIn({
-  me, email, isOwner, canClaim, days, lastSync, onClaim, onSaved, onSignOut,
+  me, email, days, lastSync, onSaved, onSignOut,
 }: {
-  me: Profile | null; email: string; isOwner: boolean; canClaim: boolean;
-  days: number; lastSync?: string; onClaim: () => void;
-  onSaved: (patch: { display_name: string; avatar_id: string }) => void;
+  me: Profile | null; email: string;
+  days: number; lastSync?: string;
+  onSaved: (patch: { display_name?: string; avatar_id?: string; show_in_community?: boolean }) => void;
   onSignOut: () => void;
 }) {
   const [name, setName] = useState(me?.display_name ?? "");
   const [avatar, setAvatar] = useState(me?.avatar_id ?? "emerald");
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [visible, setVisible] = useState(me?.show_in_community !== false);
+
+  useEffect(() => { setVisible(me?.show_in_community !== false); }, [me?.show_in_community]);
+
+  const toggleVisible = async () => {
+    const next = !visible;
+    setVisible(next);
+    const { error } = await (supabase as any).from("profiles")
+      .update({ show_in_community: next }).eq("id", me?.id);
+    if (error) { setVisible(!next); return; }
+    onSaved({ show_in_community: next });
+  };
 
   useEffect(() => {
     setName(me?.display_name ?? "");
@@ -390,11 +386,6 @@ function SignedIn({
             </div>
             <div className="truncate text-[11px] text-muted-foreground" dir="ltr">{email}</div>
           </div>
-          {isOwner && (
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-gold/15 px-2 py-1 text-[10px] font-bold text-gold">
-              <Shield className="h-3 w-3" /> المالك
-            </span>
-          )}
         </div>
 
         {badgesOf(me?.badge_id).length > 0 && (
@@ -413,18 +404,24 @@ function SignedIn({
         </div>
       </div>
 
-      {canClaim && (
-        <div className="rounded-3xl border border-gold/40 surface-gold p-4">
-          <div className="text-sm font-black text-foreground">إنت صاحب التطبيق؟</div>
-          <p className="mt-1 text-[11px] leading-relaxed text-foreground/80">
-            لو ده حسابك، اربطه بصلاحية المالك مرة واحدة، وهتلاقي «الإدارة» في القائمة.
-          </p>
-          <button onClick={onClaim}
-            className="mt-2 w-full rounded-full bg-primary py-2 text-xs font-bold text-primary-foreground">
-            اربط حسابي كمالك
+      <div className="rounded-3xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-sm font-medium text-foreground">الظهور في المجتمع</div>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+              {visible
+                ? "اسمك وصورتك وسلسلتك بيبانوا في لوحة المجتمع."
+                : "اسمك وصورتك وسلسلتك مخفيين عن كل الناس. تقدمك في حديقتك وحسابك زي ما هو."}
+            </p>
+          </div>
+          <button role="switch" aria-checked={visible} aria-label="الظهور في المجتمع" onClick={toggleVisible}
+            className="relative h-6 w-11 shrink-0 rounded-full transition-colors"
+            style={{ background: visible ? "var(--primary)" : "var(--muted)" }}>
+            <span className="absolute top-0.5 h-5 w-5 rounded-full bg-card shadow transition-all"
+              style={{ [visible ? "left" : "right"]: 2 } as React.CSSProperties} />
           </button>
         </div>
-      )}
+      </div>
 
       <div className="rounded-3xl border border-border bg-card p-4">
         <div className="text-sm font-bold text-foreground">الاسم والصورة</div>

@@ -127,10 +127,29 @@ drop policy if exists "own log delete" on public.prayer_logs;
 create policy "own log delete" on public.prayer_logs for delete to authenticated
   using (user_id = auth.uid() or public.is_owner());
 
--- ── 2) الملف الشخصي: الاسم الظاهر والصورة والشارة ───────────────────
+-- ── 2) الملف الشخصي: الاسم الظاهر والصورة والشارة والظهور ───────────
 alter table public.profiles add column if not exists display_name text;
 alter table public.profiles add column if not exists avatar_id text;
 alter table public.profiles add column if not exists badge_id text;
+-- الظهور في المجتمع: مفعّل افتراضياً. اللي بيقفله بيختفي من لوحة المجتمع
+-- ومن البحث عن الأصدقاء، وهو لسه شايف نفسه وحديقته وتقدمه عادي.
+alter table public.profiles add column if not exists show_in_community boolean not null default true;
+
+-- القراءة: الأعضاء الظاهرين بس، وكمان صاحب الصف نفسه وصاحب التطبيق.
+-- القاعدة دي هي اللي بتخفي المخفي فعلاً على مستوى قاعدة البيانات،
+-- مش بس في الشاشة.
+do $$
+declare r record;
+begin
+  for r in select policyname from pg_policies
+           where schemaname = 'public' and tablename = 'profiles' and cmd = 'SELECT'
+  loop
+    execute format('drop policy %I on public.profiles', r.policyname);
+  end loop;
+end $$;
+
+create policy "members see visible profiles" on public.profiles for select to authenticated
+  using (coalesce(show_in_community, true) or id = auth.uid() or public.is_owner());
 
 -- كل واحد بيعدّل ملفه هو. مفيش حد يعدّل ملف حد تاني غير صاحب المعرّف.
 drop policy if exists "own profile update" on public.profiles;
