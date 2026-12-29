@@ -744,7 +744,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
         )}
       </div>
 
-      {mounted && loc && <QiblaCompass lat={loc.lat} lon={loc.lon} lang={lang} />}
+      {mounted && loc && !ramadan && <QiblaCompass lat={loc.lat} lon={loc.lon} lang={lang} />}
 
       {/* Next prayer hero — same card, Ramadan dress when the mode is on */}
       <NextPrayerCard times={times} now={now} lang={lang} loading={loading} ramadan={!!ramadan} />
@@ -772,6 +772,9 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
           ))}
         </div>
       )}
+
+      {/* في رمضان: القبلة بتنزل بعد كارت الصلاة القادمة والأربع كروت */}
+      {mounted && loc && ramadan && <QiblaCompass lat={loc.lat} lon={loc.lon} lang={lang} />}
 
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3">
