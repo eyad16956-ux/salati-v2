@@ -157,7 +157,12 @@ export async function buildStreakCard({ person, streakDays, totalDays }: CardInp
   // كلمة «يوم مواظبة»
   ctx.fillStyle = BEIGE;
   ctx.font = '600 46px "IBM Plex Sans Arabic", "Segoe UI", sans-serif';
-  ctx.fillText("يوم مواظبة", archCx, avCy + avR + 492);
+  ctx.fillText(
+    streakDays === 1 ? "يوم مواظبة"
+      : streakDays === 2 ? "يومين مواظبة"
+      : streakDays >= 3 && streakDays <= 10 ? "أيام مواظبة"
+      : "يوم مواظبة",
+    archCx, avCy + avR + 492);
 
   // خط ذهبي فاصل
   const lineY = avCy + avR + 566;

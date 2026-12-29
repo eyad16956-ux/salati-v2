@@ -58,6 +58,12 @@ export function usePrayerAlerts() {
     window.addEventListener("pointerdown", onGesture, { passive: true });
     window.addEventListener("keydown", onGesture);
     void ensureServiceWorker();
+    // نسخة أندرويد: الأذان بيتجدول على الجهاز نفسه
+    const ensureNative = () => {
+      void import("./native-athan").then((m) => m.ensureNativeAthan()).catch(() => {});
+    };
+    ensureNative();
+    document.addEventListener("resume", ensureNative);
 
     const tick = async () => {
       if (disposed) return;
@@ -135,6 +141,7 @@ export function usePrayerAlerts() {
       window.removeEventListener("focus", onWake);
       document.removeEventListener("visibilitychange", onWake);
       document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("resume", ensureNative);
     };
   }, []);
 }

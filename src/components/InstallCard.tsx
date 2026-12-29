@@ -49,8 +49,8 @@ export function InstallCard({ lang = "ar" }: { lang?: "ar" | "en" }) {
           </p>
           <p className="mt-0.5 text-[11px] leading-relaxed text-[#E7D5A8]/85">
             {lang === "ar"
-              ? "افتحه من الشاشة الرئيسية زي أي تطبيق، والأذان يوصلك وهو مقفول."
-              : "Open it from your home screen like any app, with alerts while it's closed."}
+              ? "افتحه من الشاشة الرئيسية زي أي تطبيق — من غير شريط المتصفح."
+              : "Open it from your home screen like any app — no browser bar."}
           </p>
         </div>
       </div>

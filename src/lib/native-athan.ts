@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { fetchTimes, PRAYER_NAMES, PRAYER_LABELS, parseHM, type CalcMethodId } from "./prayer";
+import { getSavedLocation, getSettings } from "./storage";
 
 export function isNativeApp() {
   return Capacitor.isNativePlatform();
@@ -60,4 +61,39 @@ export async function scheduleNativeAthan(opts: {
     });
   }
   if (list.length) await LocalNotifications.schedule({ notifications: list });
+}
+
+const SCHEDULE_META = "salah:native-athan:v1";
+
+/**
+ * بيتأكد إن الأذان مجدول على الجهاز: أول تشغيل، وبعد كل فتح للتطبيق،
+ * وبعد تغيير التوقيت أو تغيير الإعدادات. الجدولة بتغطي ٧ أيام.
+ */
+export async function ensureNativeAthan() {
+  if (!isNativeApp()) return;
+  try {
+    const settings = getSettings();
+    const loc = getSavedLocation();
+    if (!loc) return;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const day = new Date().toISOString().slice(0, 10);
+    let meta: any = {};
+    try { meta = JSON.parse(localStorage.getItem(SCHEDULE_META) || "{}"); } catch {}
+    const same = meta.tz === tz && meta.day === day &&
+      meta.method === settings.method && meta.athan === settings.athanSound &&
+      meta.reminder === settings.reminderMinutes && meta.lang === settings.lang;
+    if (same) return;
+    await scheduleNativeAthan({
+      lat: loc.lat, lon: loc.lon, method: settings.method,
+      reminderMinutes: settings.reminderMinutes, athan: settings.athanSound, lang: settings.lang,
+    });
+    try {
+      localStorage.setItem(SCHEDULE_META, JSON.stringify({
+        tz, day, method: settings.method, athan: settings.athanSound,
+        reminder: settings.reminderMinutes, lang: settings.lang,
+      }));
+    } catch {}
+  } catch {
+    /* الجدولة هتحاول تاني عند الفتح الجاي */
+  }
 }
