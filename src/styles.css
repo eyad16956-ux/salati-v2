@@ -389,3 +389,20 @@
 .year-dot--none.year-dot--autumn, .year-dot--none.year-dot--winter {
   height: 6px;
 }
+
+/* season marker beside each month in the year garden */
+.year-season {
+  display: inline-block;
+  height: 10px;
+  width: 4px;
+  border-radius: 999px;
+  flex: none;
+}
+.year-season--spring { background: #8FAE6A; }
+.year-season--summer { background: #C9A44D; }
+.year-season--autumn { background: #C0854A; }
+.year-season--winter { background: #8AA3AE; }
+.dark .year-season--spring { background: #6E8F52; }
+.dark .year-season--summer { background: #C6A45A; }
+.dark .year-season--autumn { background: #A9713C; }
+.dark .year-season--winter { background: #6E8792; }

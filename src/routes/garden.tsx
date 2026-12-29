@@ -393,8 +393,8 @@ function GardenPage() {
                   <span className="w-8 shrink-0 text-[9px] font-semibold text-muted-foreground">
                     {new Date(2026, m.month, 1).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", { month: "short" })}
                   </span>
-                  <span className="w-3 shrink-0 text-[9px] leading-none" aria-hidden="true">{SEASON_LABEL[season].emoji}</span>
-                  <div className="flex flex-1 flex-wrap gap-[2px]">
+                  <span className={`year-season year-season--${season}`} aria-hidden="true" title={lang === "ar" ? SEASON_LABEL[season].ar : SEASON_LABEL[season].en} />
+                  <div dir="rtl" className="flex flex-1 flex-wrap justify-start gap-[2px]">
                     {m.days.map((d) => (
                       <span
                         key={d.key}

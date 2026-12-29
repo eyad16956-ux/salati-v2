@@ -54,7 +54,7 @@ function slotY(y: number): number {
 function GroundLeaf({ x, y, rot = 0, s = 1 }: { x: number; y: number; rot?: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
-      <ellipse cx="6" cy="2.5" rx="8" ry="2.6" fill="#0B513B" opacity=".22" />
+      <ellipse cx="-4" cy="2.6" rx="9" ry="2.4" fill="#0B513B" opacity=".2" />
       <path d="M0 0 L-3.5 2.5" stroke="#9C6E1C" strokeWidth=".8" strokeLinecap="round" />
       <path d="M0 0 C 5 -6 12 -6 16 -2 C 12 3 5 4 0 0 Z" fill="#D8A63C" />
       <path d="M1 -0.4 L14 -2.4" stroke="#A9761F" strokeWidth=".6" fill="none" opacity=".8" />
@@ -62,20 +62,17 @@ function GroundLeaf({ x, y, rot = 0, s = 1 }: { x: number; y: number; rot?: numb
   );
 }
 
-/** Watered day: a soft sheen over the lawn with a few dew glints. */
+/** Watered day: a soft wash over the lawn with a few dew glints. No shape, no rim. */
 function WaterSheen({ dark }: { dark: boolean }) {
   return (
     <g>
-      <ellipse cx="180" cy="202" rx="118" ry="24" fill={dark ? "#2E7D5F" : "#EAF3DE"} opacity={dark ? ".07" : ".2"} />
-      {!dark && (
-        <path d="M96 198 C 130 192 230 192 264 198" stroke="#B9CFA1" strokeWidth=".7" fill="none" opacity=".4" />
-      )}
+      <rect x={0} y={170} width={360} height={48} fill="url(#gs-wash)" opacity={dark ? ".5" : ".85"} />
       {[
-        [132, 205], [228, 204],
+        [126, 202], [186, 196], [242, 204],
       ].map(([dx, dy], i) => (
         <g key={i}>
-          <circle cx={dx} cy={dy} r={1.3} fill="#FDF8EC" opacity={dark ? ".5" : ".7"} />
-          <circle cx={dx + 0.5} cy={dy - 0.5} r={0.6} fill="#FFFFFF" opacity=".85" />
+          <circle cx={dx} cy={dy} r={1.15} fill="#FFFFFF" opacity={dark ? ".28" : ".5"} />
+          <circle cx={dx + 0.4} cy={dy - 0.4} r={0.5} fill="#FFFFFF" opacity={dark ? ".4" : ".7"} />
         </g>
       ))}
     </g>
@@ -137,6 +134,14 @@ export function GardenScene({
       aria-label={def.en}
       data-season={season}
     >
+      <defs>
+        <linearGradient id="gs-wash" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={dark ? "#2E7D5F" : "#F4F8E8"} stopOpacity="0" />
+          <stop offset="45%" stopColor={dark ? "#2E7D5F" : "#F4F8E8"} stopOpacity={dark ? ".16" : ".55"} />
+          <stop offset="100%" stopColor={dark ? "#2E7D5F" : "#F4F8E8"} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
       {/* painted plate for this stage and theme */}
       {bg ? (
         <image href={bg} x={0} y={0} width={360} height={240} preserveAspectRatio="xMidYMid slice" />
@@ -147,9 +152,9 @@ export function GardenScene({
       {/* the day: a full day waters the lawn, a missed fard leaves a dry leaf */}
       {dayState === "full" && <WaterSheen dark={dark} />}
       <StreakGrowth streak={streak} stage={s} dark={dark} />
-      {missedLeaves > 0 && <GroundLeaf x={254} y={197} rot={-10} />}
-      {missedLeaves > 1 && <GroundLeaf x={290} y={205} rot={12} s={0.95} />}
-      {missedLeaves > 2 && <GroundLeaf x={232} y={211} rot={-16} s={0.9} />}
+      {missedLeaves > 0 && <GroundLeaf x={262} y={197} rot={-10} />}
+      {missedLeaves > 1 && <GroundLeaf x={312} y={208} rot={12} s={0.95} />}
+      {missedLeaves > 2 && <GroundLeaf x={214} y={212} rot={-16} s={0.9} />}
 
       {GARDEN_SLOTS.map((slot) => {
         const fid = placements[slot.id] ?? null;
