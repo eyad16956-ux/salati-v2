@@ -1228,7 +1228,7 @@ function SettingsView({ settings, setSettings, loc, onDetect }: any) {
         <select
           value={settings.method}
           onChange={(e) => setSettings({ ...settings, method: Number(e.target.value) as CalcMethodId })}
-          className="max-w-[55%] rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold"
+          className="w-[190px] max-w-[62%] rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-bold"
         >
           {CALC_METHODS.map((m) => (
             <option key={m.id} value={m.id}>{lang === "ar" ? m.ar : m.en}</option>

@@ -147,7 +147,7 @@ export const SEASON_PALETTE: Record<Season, SeasonPalette> = {
   spring: { skyTop: "#dcefd8", skyBottom: "#f4f9ee", ground: "#8fbf6f", groundDeep: "#6ea354", accent: "#f3b8cc", leaf: "#67a457", leaf2: "#548a44" },
   summer: { skyTop: "#d8ecd8", skyBottom: "#f6f7e9", ground: "#7cb35e", groundDeep: "#5e9446", accent: "#f2c14e", leaf: "#5e9c4b", leaf2: "#4c8340" },
   autumn: { skyTop: "#e9e4d3", skyBottom: "#f7f2e5", ground: "#b0a05e", groundDeep: "#8f7f45", accent: "#e9953c", leaf: "#a58a45", leaf2: "#8f7439" },
-  winter: { skyTop: "#dde6ea", skyBottom: "#f3f6f7", ground: "#9ab584", groundDeep: "#7c976a", accent: "#cdd9de", leaf: "#7f9d72", leaf2: "#6b8860" },
+  winter: { skyTop: "#efe6d1", skyBottom: "#faf4e6", ground: "#c2b184", groundDeep: "#a7956a", accent: "#c9a44d", leaf: "#8fa87a", leaf2: "#77905f" },
 };
 
 /* ================= State ================= */
