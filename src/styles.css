@@ -75,6 +75,7 @@
   --leaf-vein: rgba(253, 247, 231, 0.55);
   --leaf-soft: #E7EFE3;
   --leaf-badge: #FDF7E7;
+  --track: #EDE3CB;
 }
 
 .dark {
@@ -107,6 +108,7 @@
   --leaf-vein: rgba(18, 24, 26, 0.45);
   --leaf-soft: #26332C;
   --leaf-badge: #F3EFE3;
+  --track: #3A4640;
 }
 
 @layer base {
@@ -119,6 +121,11 @@
   }
 }
 
+/* Botanical wash: kept faint and behind everything (negative z-index).
+   Toned down in dark mode where the greens sit on near-black. */
+.botanical-layer { opacity: 0.5; }
+.dark .botanical-layer { opacity: 0.28; }
+
 /* Gentle sway for garden flowers (pure CSS — safe for SSR/hydration) */
 @keyframes garden-sway {
   0%, 100% { transform: rotate(-1.8deg); }
@@ -128,3 +135,8 @@
   animation: garden-sway 3.8s ease-in-out infinite;
   transform-origin: 0px 13px;
 }
+
+/* Opaque brand-tinted surfaces. They keep the tint but stop the botanical
+   wash showing through the card. */
+.surface-gold { background-color: color-mix(in srgb, var(--gold) 10%, var(--card)); }
+.surface-soft { background-color: color-mix(in srgb, var(--primary-soft) 55%, var(--card)); }

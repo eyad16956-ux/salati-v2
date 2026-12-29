@@ -31,8 +31,8 @@ function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
         <span className="mt-0.5 block text-[11px] text-muted-foreground">
           {lang === "ar" ? s.ar : s.en}
         </span>
-        <span className="mt-2 block h-2 overflow-hidden rounded-full bg-muted">
-          <span className="block h-full rounded-full" style={{ width: `${Math.round(pct * 100)}%`, background: "linear-gradient(90deg, var(--leaf-2), var(--leaf-3))" }} />
+        <span className="mt-2 block h-2 overflow-hidden rounded-full" style={{ background: "var(--track)" }}>
+          <span className="block h-full rounded-full" style={{ width: `${Math.round(pct * 100)}%`, background: "linear-gradient(90deg, var(--leaf-3), var(--leaf-gold))" }} />
         </span>
         <span className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
           <span>{next ? (lang === "ar" ? `التالي: ${next.ar}` : `Next: ${next.en}`) : (lang === "ar" ? "حديقتك مزهرة بالكامل" : "Fully flourishing")}</span>
@@ -880,14 +880,14 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
             <div className="text-sm font-bold text-primary">{xp} XP</div>
           </div>
         </div>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--track)" }}>
           <div className="h-full rounded-full bg-gradient-to-r from-primary to-gold transition-all" style={{ width: `${lvl.pct}%` }} />
         </div>
         <div className="mt-1 text-end text-[10px] text-muted-foreground">{lvl.current}/{lvl.needed} XP</div>
       </div>
 
       {/* Today's goal */}
-      <div className={`rounded-3xl border p-5 transition-all ${dayCompleted ? "border-primary bg-primary-soft/40" : "border-gold/30 bg-gold/10"}`}>
+      <div className={`rounded-3xl border p-5 transition-all ${dayCompleted ? "border-primary surface-soft" : "border-gold/30 surface-gold"}`}>
         <div className="flex items-center gap-3">
           <div className={`flex h-10 w-10 items-center justify-center rounded-2xl ${dayCompleted ? "bg-primary text-primary-foreground" : "bg-gold/20 text-gold"}`}>
             {dayCompleted ? <Sparkles className="h-5 w-5" /> : <Target className="h-5 w-5" />}
@@ -900,20 +900,20 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
           </div>
           <div className="text-end font-mono text-sm font-bold text-foreground">{todayDone}/5</div>
         </div>
-        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-background/60">
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full" style={{ background: "var(--track)" }}>
           <div className="h-full bg-primary transition-all" style={{ width: `${(todayDone / 5) * 100}%` }} />
         </div>
       </div>
 
       {/* Reminder */}
-      <div className="flex items-center gap-3 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-right">
+      <div className="flex items-center gap-3 rounded-2xl border border-gold/30 surface-gold p-4 text-right">
         <Heart className="h-6 w-6 shrink-0" style={{ color: "var(--leaf-2)" }} strokeWidth={1.8} />
         <p className="flex-1 text-sm font-medium text-foreground/90">{reminder}</p>
       </div>
 
       {/* Personalized insight */}
       {insight && (
-        <div className="flex items-start gap-3 rounded-2xl border border-primary/25 bg-primary-soft/50 p-4">
+        <div className="flex items-start gap-3 rounded-2xl border border-primary/25 surface-soft p-4">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Lightbulb className="h-4 w-4" />
           </div>
@@ -940,7 +940,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
           </div>
         </button>
         <button onClick={onOpenMood}
-          className="flex flex-col items-start gap-1 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-start transition-transform hover:scale-[1.02]">
+          className="flex flex-col items-start gap-1 rounded-2xl border border-gold/30 surface-gold p-4 text-start transition-transform hover:scale-[1.02]">
           <div className="flex w-full items-center justify-between">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold/20 text-gold">
               <Smile className="h-4 w-4" />
@@ -971,7 +971,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
             const isNext = next?.name === p;
             return (
               <div key={p}
-                className={`flex items-center justify-between px-5 py-4 ${i > 0 ? "border-t border-border" : ""} ${isNext ? "bg-primary-soft/40" : ""}`}>
+                className={`flex items-center justify-between px-5 py-4 ${i > 0 ? "border-t border-border" : ""} ${isNext ? "surface-soft" : ""}`}>
                 <div className="flex items-center gap-3 font-mono text-sm tabular-nums text-muted-foreground">
                   {fmtTime(times[p], lang)}
                 </div>
@@ -1000,7 +1000,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
         <button onClick={onShare} className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-card px-4 py-3 text-sm font-bold text-foreground transition-transform hover:scale-[1.02]">
           <Share2 className="h-4 w-4 text-primary" /> {t("shareProgress", lang)}
         </button>
-        <button onClick={onSupport} className="flex items-center justify-center gap-2 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm font-bold text-foreground transition-transform hover:scale-[1.02]">
+        <button onClick={onSupport} className="flex items-center justify-center gap-2 rounded-2xl border border-gold/40 surface-gold px-4 py-3 text-sm font-bold text-foreground transition-transform hover:scale-[1.02]">
           <Heart className="h-4 w-4 text-gold" /> {t("support", lang)}
         </button>
       </div>
@@ -1010,7 +1010,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
 
 function StatCard({ icon: Icon, value, label, accent }: any) {
   return (
-    <div className={`rounded-2xl border p-4 text-center ${accent ? "border-gold/30 bg-gold/10" : "border-border bg-card"}`}>
+    <div className={`rounded-2xl border p-4 text-center ${accent ? "border-gold/30 surface-gold" : "border-border bg-card"}`}>
       <Icon className={`mx-auto mb-1 h-5 w-5 ${accent ? "text-gold" : "text-primary"}`} />
       <div className="text-2xl font-black text-foreground">{value}</div>
       <div className="text-[11px] text-muted-foreground">{label}</div>
@@ -1037,7 +1037,7 @@ function TrackerView({ times, log, today, onToggle, lang, todayDone }: any) {
           return (
             <button key={p} onClick={() => onToggle(p)}
               className={`flex w-full items-center justify-between rounded-2xl border p-5 text-right transition-all ${
-                done ? "border-primary bg-primary-soft/50" : "border-border bg-card hover:border-primary/50"
+                done ? "border-primary surface-soft" : "border-border bg-card hover:border-primary/50"
               }`}>
               <div className="flex items-center gap-3 font-mono text-sm text-muted-foreground tabular-nums">
                 {time ? fmtTime(time, lang) : "—"}
@@ -1398,7 +1398,7 @@ function MenuItem({ icon: Icon, label, onClick, badge, highlight }: any) {
     <button
       onClick={onClick}
       className={`flex w-full items-center justify-between rounded-2xl border p-3 text-start transition-all ${
-        highlight ? "border-gold/40 bg-gold/10 hover:bg-gold/15" : "border-border bg-background hover:bg-accent"
+        highlight ? "border-gold/40 surface-gold hover:bg-gold/15" : "border-border bg-background hover:bg-accent"
       }`}
     >
       <span className="flex items-center gap-3">
@@ -1452,7 +1452,7 @@ function MotivationModal({ data, onClose, lang }: { data: { dua: DuaItem; msg: D
         dir={lang === "ar" ? "rtl" : "ltr"}
       >
         <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/10" />
-        <div className="absolute -left-8 -bottom-8 h-24 w-24 rounded-full bg-gold/10" />
+        <div className="absolute -left-8 -bottom-8 h-24 w-24 rounded-full surface-gold" />
         <div className="relative">
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
             <Sparkles className="h-7 w-7" />
@@ -1777,7 +1777,7 @@ function DhikrView({ lang }: { lang: "ar" | "en" }) {
           {sug.list.map((d, i) => (
             <button key={i} onClick={() => setSelectedIdx(i)}
               className={`flex w-full items-center justify-between rounded-2xl border p-3 text-start transition-all ${
-                selectedIdx === i ? "border-primary bg-primary-soft/50" : "border-border bg-background hover:border-primary/40"
+                selectedIdx === i ? "border-primary surface-soft" : "border-border bg-background hover:border-primary/40"
               }`}>
               <span className="text-sm font-bold text-foreground">{lang === "ar" ? d.ar : d.en}</span>
               <span className="text-[10px] font-bold text-muted-foreground">×{d.target}</span>
@@ -1857,7 +1857,7 @@ function QuranView({ lang }: { lang: "ar" | "en" }) {
           </div>
           {goalDone && <Sparkles className="h-5 w-5 text-gold" />}
         </div>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-secondary">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--track)" }}>
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${todayPct}%` }} />
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2">

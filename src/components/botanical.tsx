@@ -104,30 +104,30 @@ export function BrandLogo({
 /** Fixed, non-interactive botanical wash behind the whole app. */
 export function BotanicalBackdrop() {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div aria-hidden="true" className="botanical-layer pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       {/* top corner fronds */}
       <svg className="absolute -left-24 -top-28 h-[24rem] w-[24rem]" viewBox="0 0 200 200" fill="none">
-        <path d="M4 152 C 34 92 92 40 152 18 C 142 82 100 142 40 168 Z" fill="var(--leaf-3)" fillOpacity=".13" />
-        <path d="M10 192 C 40 142 100 102 172 92 C 152 142 100 182 40 197 Z" fill="var(--leaf-2)" fillOpacity=".1" />
+        <path d="M4 152 C 34 92 92 40 152 18 C 142 82 100 142 40 168 Z" fill="var(--leaf-3)" fillOpacity=".15" />
+        <path d="M10 192 C 40 142 100 102 172 92 C 152 142 100 182 40 197 Z" fill="var(--leaf-2)" fillOpacity=".12" />
       </svg>
 
       {/* right side sprig */}
       <svg className="absolute -right-20 top-[24%] h-64 w-64" viewBox="0 0 160 160" fill="none">
-        <path d="M156 8 C 110 26 74 66 62 118 C 106 100 142 60 156 8 Z" fill="var(--leaf-2)" fillOpacity=".12" />
-        <path d="M156 84 C 126 86 104 70 96 42 C 126 44 148 60 156 84 Z" fill="var(--leaf-3)" fillOpacity=".1" />
-        <path d="M104 150 C 82 138 74 116 80 92 C 100 106 108 128 104 150 Z" fill="var(--leaf-1)" fillOpacity=".08" />
+        <path d="M156 8 C 110 26 74 66 62 118 C 106 100 142 60 156 8 Z" fill="var(--leaf-2)" fillOpacity=".14" />
+        <path d="M156 84 C 126 86 104 70 96 42 C 126 44 148 60 156 84 Z" fill="var(--leaf-3)" fillOpacity=".12" />
+        <path d="M104 150 C 82 138 74 116 80 92 C 100 106 108 128 104 150 Z" fill="var(--leaf-1)" fillOpacity=".1" />
       </svg>
 
       {/* bottom corner fronds */}
       <svg className="absolute -bottom-28 -left-20 h-[22rem] w-[22rem]" viewBox="0 0 200 200" fill="none">
-        <path d="M6 8 C 44 46 70 96 78 152 C 36 128 10 82 6 8 Z" fill="var(--leaf-2)" fillOpacity=".12" />
-        <path d="M74 4 C 100 44 112 96 106 150 C 76 120 66 68 74 4 Z" fill="var(--leaf-3)" fillOpacity=".09" />
+        <path d="M6 8 C 44 46 70 96 78 152 C 36 128 10 82 6 8 Z" fill="var(--leaf-2)" fillOpacity=".14" />
+        <path d="M74 4 C 100 44 112 96 106 150 C 76 120 66 68 74 4 Z" fill="var(--leaf-3)" fillOpacity=".11" />
       </svg>
 
       {/* bottom right small spray */}
       <svg className="absolute -bottom-14 -right-16 h-60 w-60" viewBox="0 0 160 160" fill="none">
-        <path d="M154 154 C 154 108 120 68 66 54 C 72 104 104 142 154 154 Z" fill="var(--leaf-3)" fillOpacity=".1" />
-        <path d="M154 154 C 142 118 112 88 64 74 C 74 116 108 148 154 154 Z" fill="var(--leaf-2)" fillOpacity=".08" />
+        <path d="M154 154 C 154 108 120 68 66 54 C 72 104 104 142 154 154 Z" fill="var(--leaf-3)" fillOpacity=".12" />
+        <path d="M154 154 C 142 118 112 88 64 74 C 74 116 108 148 154 154 Z" fill="var(--leaf-2)" fillOpacity=".1" />
       </svg>
     </div>
   );
