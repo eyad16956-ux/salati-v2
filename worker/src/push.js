@@ -1,4 +1,5 @@
 import { json } from "./http.js";
+import { testNotification } from "./notify.js";
 import { getVapid, sendPush } from "./vapid-store.js";
 import {
   deleteSub,
@@ -118,18 +119,13 @@ export async function handleTest(request, env, cors) {
   const record = await readSub(env, id);
   if (!record) return json({ error: "not_subscribed" }, cors, 404);
 
-  const ar = record.language !== "en";
   const vapid = await getVapid(env);
   try {
-    const status = await sendPush(vapid, { endpoint: record.endpoint, keys: record.keys }, {
-      title: ar ? "إشعار تجريبي 🤍" : "Test notification 🤍",
-      body: ar ? "الإشعارات تعمل بنجاح" : "Notifications are working",
-      tag: "salati-test",
-      icon: "/icon-192.png",
-      url: "/",
-      dir: "rtl",
-      lang: ar ? "ar" : "en",
-    });
+    const status = await sendPush(
+      vapid,
+      { endpoint: record.endpoint, keys: record.keys },
+      testNotification(env, record.language),
+    );
     if (status === 404 || status === 410) {
       await deleteSub(env, id);
       return json({ ok: false, error: "gone" }, cors, 410);

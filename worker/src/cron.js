@@ -1,27 +1,11 @@
 import { getVapid, sendPush } from "./vapid-store.js";
-import { PRAYERS, LABELS, getMonthTimings, localParts, toHM, toMinutes } from "./prayer.js";
+import { prayerNotification } from "./notify.js";
+import { PRAYERS, getMonthTimings, localParts, toHM, toMinutes } from "./prayer.js";
 import { deleteSub, listSubs, writeSub } from "./subs.js";
 
 // A cron tick can land a few seconds late, so a prayer counts as "now" for a
 // short grace window. The per-prayer sent marker keeps that from double sending.
 const GRACE_MINUTES = 3;
-
-function notificationFor(prayer, offset, language) {
-  const ar = language !== "en";
-  const labels = ar ? LABELS.ar : LABELS.en;
-  const label = labels[prayer];
-  return {
-    title: ar ? `حان وقت ${label}` : `Time for ${label}`,
-    body: ar ? "حيّ على الصلاة" : "Hayya 'ala salah",
-    tag: `salati-${prayer}`,
-    icon: "/icon-192.png",
-    url: "/",
-    playAthan: offset === 0,
-    requireInteraction: true,
-    dir: "rtl",
-    lang: ar ? "ar" : "en",
-  };
-}
 
 async function processSub(env, vapid, id, record, now) {
   const timezone = record.timezone || env.DEFAULT_TZ || "Africa/Cairo";
@@ -59,7 +43,11 @@ async function processSub(env, vapid, id, record, now) {
       const status = await sendPush(
         vapid,
         { endpoint: record.endpoint, keys: record.keys },
-        notificationFor(prayer, Number(cfg.offset) || 0, record.language),
+        prayerNotification(env, {
+          prayer,
+          offset: Number(cfg.offset) || 0,
+          language: record.language,
+        }),
       );
       if (status === 404 || status === 410) {
         await deleteSub(env, id);

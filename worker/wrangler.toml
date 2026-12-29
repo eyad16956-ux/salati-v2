@@ -34,6 +34,10 @@ DEFAULT_LAT = "30.0444"
 DEFAULT_LON = "31.2357"
 DEFAULT_TZ = "Africa/Cairo"
 DEFAULT_METHOD = "5"
+# Where the app is served. Push payloads carry absolute icon/badge/open URLs
+# built from this base, because the app lives under a sub-path on Pages and a
+# root-relative path would resolve against the origin root and 404.
+APP_BASE_URL = "https://eyad16956-ux.github.io/salati-v2/"
 # VAPID contact. Must be a mailto: or https: URL; the push services use it
 # only to contact the sender about a bad sender identity.
 VAPID_SUBJECT = "https://eyad16956-ux.github.io/salati-v2/"

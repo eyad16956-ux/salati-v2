@@ -1,13 +1,24 @@
-// Salati Service Worker - handles push notifications when app is closed
-// The site is served from a sub-path on GitHub Pages, so every asset URL is
-// resolved against the registration scope instead of the origin root.
-const VERSION = "v2";
+// Salati Service Worker - handles push notifications when app is closed.
+//
+// The site is served from a sub-path on GitHub Pages (/salati-v2/), so every
+// asset URL is resolved against the registration scope. A leading "/" is
+// stripped first: new URL("/icon-192.png", scope) resolves against the origin
+// root, which drops the sub-path and 404s.
+const VERSION = "v3";
 
-function scoped(path) {
+const FALLBACK_ICON = "icon-192.png";
+// Android masks `badge` to a monochrome silhouette, so this one is white on
+// transparency; the full-colour app icon would render as a solid white square.
+const FALLBACK_BADGE = "badge-96.png";
+
+function scoped(path, fallback) {
+  const scope = self.registration.scope;
+  const value = String(path || "").replace(/^\/+/, "");
   try {
-    return new URL(path || ".", self.registration.scope).href;
+    // Absolute URLs (the worker sends those) pass through unchanged.
+    return new URL(value || fallback, scope).href;
   } catch (e) {
-    return self.registration.scope;
+    return new URL(fallback, scope).href;
   }
 }
 
@@ -29,15 +40,15 @@ self.addEventListener("push", (event) => {
   const title = data.title || "صلاتك";
   const options = {
     body: data.body || "حان وقت الصلاة",
-    icon: data.icon ? scoped(data.icon) : scoped("icon-192.png"),
-    badge: scoped("icon-192.png"),
+    icon: scoped(data.icon, FALLBACK_ICON),
+    badge: scoped(data.badge, FALLBACK_BADGE),
     tag: data.tag || "salati-prayer",
     renotify: true,
     requireInteraction: !!data.requireInteraction,
     vibrate: [200, 100, 200, 100, 400],
     dir: "rtl",
     lang: "ar",
-    data: { url: scoped(data.url || "."), playAthan: !!data.playAthan },
+    data: { url: scoped(data.url, "."), playAthan: !!data.playAthan },
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });

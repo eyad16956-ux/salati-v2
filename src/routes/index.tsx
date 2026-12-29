@@ -2020,16 +2020,21 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       if (reg) {
-        await reg.showNotification(labels.testTitle, {
+        await reg.showNotification(lang === "ar" ? "صلاتك" : "Salati", {
           body: labels.testBody,
           icon: assetUrl("icon-192.png"),
-          badge: assetUrl("icon-192.png"),
+          // Monochrome silhouette: Android masks the badge, so the full-colour
+          // icon showed up as a plain white square.
+          badge: assetUrl("badge-96.png"),
           tag: "salati-test",
           dir: lang === "ar" ? "rtl" : "ltr",
           lang,
         });
       } else {
-        new Notification(labels.testTitle, { body: labels.testBody, icon: assetUrl("icon-192.png") });
+        new Notification(lang === "ar" ? "صلاتك" : "Salati", {
+          body: labels.testBody,
+          icon: assetUrl("icon-192.png"),
+        });
       }
       setMsg(labels.testSent);
     } catch {
