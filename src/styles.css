@@ -363,3 +363,29 @@
 @media (prefers-reduced-motion: reduce) {
   .lux-tile, .lux-btn-emerald, .lux-btn-ivory { transition: none; }
 }
+
+/* Year garden: one dot per day, months read as seasons */
+.year-dot {
+  display: inline-block;
+  height: 6px;
+  width: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+}
+.year-dot--full { background: var(--primary); }
+.year-dot--partial { background: var(--gold); }
+.year-dot--none { background: color-mix(in srgb, var(--border) 55%, transparent); }
+.year-dot--future { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 60%, transparent); }
+/* the empty days take a tint of their season so the year reads in bands */
+.year-dot--none.year-dot--spring { background: #DCE8CB; }
+.year-dot--none.year-dot--summer { background: #E8E2C4; }
+.year-dot--none.year-dot--autumn { background: #E4D6B4; }
+.year-dot--none.year-dot--winter { background: #DDE0D6; }
+.dark .year-dot--none.year-dot--spring { background: #1B3529; }
+.dark .year-dot--none.year-dot--summer { background: #22352B; }
+.dark .year-dot--none.year-dot--autumn { background: #2A3128; }
+.dark .year-dot--none.year-dot--winter { background: #1D302B; }
+.year-dot--none.year-dot--spring, .year-dot--none.year-dot--summer,
+.year-dot--none.year-dot--autumn, .year-dot--none.year-dot--winter {
+  height: 6px;
+}

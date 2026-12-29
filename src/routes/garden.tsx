@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ChevronLeft, ChevronRight, Flower2, History as HistoryIcon, Leaf, Sparkles, Loader2,
+  CalendarDays, ChevronLeft, ChevronRight, Flower2, History as HistoryIcon, Leaf, Sparkles, Loader2,
 } from "lucide-react";
 import { getLog, getSettings, type PrayerLog } from "@/lib/storage";
+import { todayKey } from "@/lib/prayer";
 import {
   loadLocalGarden, saveLocalGarden, saveCloudGarden, syncGarden,
   growthPoints, stageProgress, placeFlower, currentSeason, autoDecorate, clearDecorations,
+  dayState, streakDays, recentDays, yearGarden,
   STAGES, FLOWERS, SEASON_LABEL, GARDEN_SLOTS,
   type GardenState, type GardenEvent, type Season,
 } from "@/lib/garden";
@@ -51,6 +53,11 @@ const T = {
   decoratedMsg: { ar: "وزّعنا أزهارك على الحديقة ✨", en: "Your flowers are spread across the garden ✨" },
   clearedMsg: { ar: "تم مسح الزينة — الأزهار المفتوحة ما زالت محفوظة", en: "Decorations cleared — unlocked flowers are kept" },
   history: { ar: "تاريخ الحديقة", en: "Garden history" },
+  yearGarden: { ar: "حديقة السنة", en: "Year garden" },
+  yearHint: { ar: "كل يوم نقطة — الشهور مواسم.", en: "Every day is a dot — the months are the seasons." },
+  legendFull: { ar: "يوم كامل", en: "Full day" },
+  legendPartial: { ar: "ناقص", en: "Missed" },
+  legendNone: { ar: "لا صلاة", en: "Nothing" },
   emptyHistory: { ar: "لا أحداث بعد — صلِّ لتزرع البذرة الأولى.", en: "No events yet — pray to plant your first seed." },
   loading: { ar: "جاري تحضير حديقتك...", en: "Preparing your garden..." },
 };
@@ -163,6 +170,14 @@ function GardenPage() {
 
   const history = useMemo(() => (state ? [...state.events].reverse().slice(0, 30) : []), [state]);
 
+  const today = useMemo(() => dayState(log[todayKey(new Date())]), [log]);
+  const streak = useMemo(() => streakDays(log), [log]);
+  const missedLeaves = useMemo(
+    () => Math.min(3, recentDays(log, 7).filter((d) => d.state === "partial").length),
+    [log],
+  );
+  const year = useMemo(() => yearGarden(log, new Date().getFullYear()), [log]);
+
   const bloom = useMemo(() => newestBloom(state?.flowers ?? []), [state?.flowers]);
   const heroArt = prog.stage <= 3 ? STAGE_ART[prog.stage] : bloom.src;
 
@@ -266,6 +281,9 @@ function GardenPage() {
               placementMode={!!selected}
               selectedFlower={selected}
               dark={dark}
+              dayState={today}
+              streak={streak}
+              missedLeaves={missedLeaves}
             />
 
           </div>
@@ -354,6 +372,47 @@ function GardenPage() {
                 : (lang === "ar" ? "لا شيء مزروع بعد — اختر زهرة وابدأ الزرع" : "Nothing planted yet — pick a flower to start")}
             </p>
           )}
+        </section>
+
+        {/* ---------- year garden ---------- */}
+        <section className="lux-card p-4">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[var(--primary-soft)] text-primary">
+              <CalendarDays className="h-3.5 w-3.5" />
+            </span>
+            <h2 className="text-sm font-bold text-foreground">{t("yearGarden")}</h2>
+            <LuxRule className="min-w-0 flex-1" />
+          </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">{t("yearHint")}</p>
+
+          <div className="mt-3 space-y-[5px]">
+            {year.map((m) => {
+              const season = currentSeason(new Date(new Date().getFullYear(), m.month, 15));
+              return (
+                <div key={m.month} className="flex items-center gap-1.5">
+                  <span className="w-8 shrink-0 text-[9px] font-semibold text-muted-foreground">
+                    {new Date(2026, m.month, 1).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", { month: "short" })}
+                  </span>
+                  <span className="w-3 shrink-0 text-[9px] leading-none" aria-hidden="true">{SEASON_LABEL[season].emoji}</span>
+                  <div className="flex flex-1 flex-wrap gap-[2px]">
+                    {m.days.map((d) => (
+                      <span
+                        key={d.key}
+                        title={`${d.key} · ${d.state}`}
+                        className={`year-dot year-dot--${d.state} year-dot--${season}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-3 flex items-center justify-center gap-3 text-[9px] font-semibold text-muted-foreground">
+            <span className="flex items-center gap-1"><span className="year-dot year-dot--full" />{t("legendFull")}</span>
+            <span className="flex items-center gap-1"><span className="year-dot year-dot--partial" />{t("legendPartial")}</span>
+            <span className="flex items-center gap-1"><span className="year-dot year-dot--none" />{t("legendNone")}</span>
+          </div>
         </section>
 
         {/* ---------- history ---------- */}

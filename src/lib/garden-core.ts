@@ -1,6 +1,6 @@
 // Pure garden logic — no browser APIs, no network. Imported by garden.ts (persistence/sync) and tests.
 import type { PrayerLog } from "./storage";
-import { PRAYER_NAMES } from "./prayer";
+import { PRAYER_NAMES, todayKey } from "./prayer";
 
 /* ================= Types ================= */
 
@@ -69,6 +69,77 @@ export function stageProgress(points: number): { stage: number; pct: number; nex
     ? Math.min(1, Math.max(0, (points - cur.threshold) / (next.threshold - cur.threshold)))
     : 1;
   return { stage, pct, next };
+}
+
+/* ================= The garden reflects the day ================= */
+// Pure readings of the existing prayer log. Nothing here invents data: a day
+// the log does not hold is "none", a day with some fard is "partial".
+
+export type DayState = "full" | "partial" | "none";
+
+/** full = all five fard recorded, partial = some but not all, none = nothing recorded. */
+export function dayState(day: Partial<Record<string, boolean>> | undefined): DayState {
+  if (!day) return "none";
+  let done = 0;
+  for (const p of PRAYER_NAMES) if (day[p]) done++;
+  if (done === 0) return "none";
+  return done === PRAYER_NAMES.length ? "full" : "partial";
+}
+
+/**
+ * Consecutive full days ending today. A day still in progress does not break the
+ * streak — counting starts yesterday until today is complete.
+ */
+export function streakDays(log: PrayerLog, now = new Date()): number {
+  const start = new Date(now);
+  if (dayState(log[todayKey(start)]) !== "full") start.setDate(start.getDate() - 1);
+  let streak = 0;
+  for (let i = 0; i < 400; i++) {
+    const d = new Date(start);
+    d.setDate(d.getDate() - i);
+    if (dayState(log[todayKey(d)]) === "full") streak++;
+    else break;
+  }
+  return streak;
+}
+
+/** The last `count` days, oldest first, ending today. */
+export function recentDays(log: PrayerLog, count = 7, now = new Date()): { key: string; state: DayState }[] {
+  const out: { key: string; state: DayState }[] = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const key = todayKey(d);
+    out.push({ key, state: dayState(log[key]) });
+  }
+  return out;
+}
+
+export interface YearDay {
+  day: number;
+  key: string;
+  state: DayState | "future";
+}
+
+export interface YearMonth {
+  month: number; // 0-11
+  days: YearDay[];
+}
+
+/** Every day of a Gregorian year, read from the log. Days after today are "future". */
+export function yearGarden(log: PrayerLog, year: number, now = new Date()): YearMonth[] {
+  const today = todayKey(now);
+  const out: YearMonth[] = [];
+  for (let m = 0; m < 12; m++) {
+    const count = new Date(year, m + 1, 0).getDate();
+    const days: YearDay[] = [];
+    for (let d = 1; d <= count; d++) {
+      const key = todayKey(new Date(year, m, d));
+      days.push({ day: d, key, state: key > today ? "future" : dayState(log[key]) });
+    }
+    out.push({ month: m, days });
+  }
+  return out;
 }
 
 /* ================= Flowers ================= */

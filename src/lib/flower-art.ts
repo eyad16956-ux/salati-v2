@@ -80,3 +80,39 @@ export function newestBloom(unlocked: string[]): { id: string; src: string } {
     : FLOWERS[0];
   return { id: top.id, src: FLOWER_ART[top.id]?.hero ?? wildflowerHero };
 }
+
+/* ---- painted scene backgrounds, one per growth stage and theme ---- */
+import scene1 from "@/assets/scenes/stage-1.jpg";
+import scene2 from "@/assets/scenes/stage-2.jpg";
+import scene3 from "@/assets/scenes/stage-3.jpg";
+import scene4 from "@/assets/scenes/stage-4.jpg";
+import scene5 from "@/assets/scenes/stage-5.jpg";
+import scene6 from "@/assets/scenes/stage-6.jpg";
+
+import scene1Dark from "@/assets/scenes/stage-1-dark.jpg";
+import scene2Dark from "@/assets/scenes/stage-2-dark.jpg";
+import scene3Dark from "@/assets/scenes/stage-3-dark.jpg";
+import scene4Dark from "@/assets/scenes/stage-4-dark.jpg";
+import scene5Dark from "@/assets/scenes/stage-5-dark.jpg";
+import scene6Dark from "@/assets/scenes/stage-6-dark.jpg";
+
+export const SCENE_ART: Record<string, string> = {
+  "1-light": scene1,
+  "2-light": scene2,
+  "3-light": scene3,
+  "4-light": scene4,
+  "5-light": scene5,
+  "6-light": scene6,
+  "1-dark": scene1Dark,
+  "2-dark": scene2Dark,
+  "3-dark": scene3Dark,
+  "4-dark": scene4Dark,
+  "5-dark": scene5Dark,
+  "6-dark": scene6Dark,
+};
+
+/** The painted plate for a stage. A missing theme falls back to the light plate. */
+export function sceneArt(stage: number, dark: boolean): string | undefined {
+  const s = Math.min(6, Math.max(1, stage));
+  return SCENE_ART[`${s}-${dark ? "dark" : "light"}`] ?? SCENE_ART[`${s}-light`];
+}
