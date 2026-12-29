@@ -12,6 +12,8 @@ import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
 import { assetUrl } from "@/lib/api";
+import { ATHAN_STATE_EVENT, playAthan, stopAthan, unlockAthan } from "@/lib/athan";
+import { notificationPermission, notifyNow, requestNotificationPermission } from "@/lib/notify";
 import { EGYPT_CITIES } from "@/lib/cities";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
@@ -233,57 +235,6 @@ function t(key: keyof typeof T, lang: "ar" | "en") { return T[key][lang]; }
 const WEEKDAYS_AR = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
 const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-const ATHAN_AUDIO_SRC = assetUrl("athan.mp3");
-const ATHAN_STATE_EVENT = "salah:athan-state";
-let activeAthanAudio: HTMLAudioElement | null = null;
-let activeAthanToken = 0;
-
-function emitAthanState(isPlaying: boolean) {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(ATHAN_STATE_EVENT, { detail: { isPlaying } }));
-}
-
-function stopAthanPlayback() {
-  activeAthanToken += 1;
-  if (activeAthanAudio) {
-    activeAthanAudio.pause();
-    activeAthanAudio.currentTime = 0;
-    activeAthanAudio.onended = null;
-    activeAthanAudio.onerror = null;
-    activeAthanAudio = null;
-  }
-  emitAthanState(false);
-}
-
-async function playAthanPlayback() {
-  if (typeof window === "undefined") return false;
-  stopAthanPlayback();
-  const token = activeAthanToken + 1;
-  activeAthanToken = token;
-  const audio = new Audio(ATHAN_AUDIO_SRC);
-  activeAthanAudio = audio;
-  audio.onended = () => {
-    if (activeAthanToken === token) {
-      activeAthanAudio = null;
-      emitAthanState(false);
-    }
-  };
-  audio.onerror = () => {
-    if (activeAthanToken === token) {
-      activeAthanAudio = null;
-      emitAthanState(false);
-    }
-  };
-  try {
-    await audio.play();
-    if (activeAthanToken === token) emitAthanState(true);
-    return true;
-  } catch {
-    if (activeAthanToken === token) stopAthanPlayback();
-    return false;
-  }
-}
-
 function useAthanPlaybackState() {
   const [isPlaying, setIsPlaying] = useState(false);
   useEffect(() => {
@@ -296,27 +247,6 @@ function useAthanPlaybackState() {
     return () => window.removeEventListener(ATHAN_STATE_EVENT, handler);
   }, []);
   return isPlaying;
-}
-
-function markPrayerAlertSent(kind: "athan" | "reminder", date: string, prayer: PrayerName) {
-  try {
-    const key = `salah:${kind}-sent:${date}:${prayer}`;
-    if (localStorage.getItem(key)) return false;
-    localStorage.setItem(key, "1");
-    return true;
-  } catch {
-    return true;
-  }
-}
-
-function notifyPrayer(prayer: PrayerName, lang: "ar" | "en", title: string, body: string) {
-  if (typeof window === "undefined") return;
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  new Notification(title || PRAYER_LABELS[prayer][lang], {
-    body,
-    icon: assetUrl("icon-192.png"),
-    tag: `salati-${prayer}-${title}`,
-  });
 }
 
 function SalahApp() {
@@ -429,9 +359,8 @@ function SalahApp() {
             setSettings({ ...settings, notifications: true, athanSound: true });
           }
         }
-        // Unlock audio playback on iOS/Safari
-        const a = new Audio(ATHAN_AUDIO_SRC);
-        a.volume = 0; a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+        // فتح الصوت على نفس عنصر الأذان اللي هيشتغل بعدين
+        await unlockAthan();
       } catch {}
       window.removeEventListener("pointerdown", handler);
       window.removeEventListener("keydown", handler);
@@ -468,101 +397,6 @@ function SalahApp() {
     })();
     return () => { cancelled = true; };
   }, [loc, settings.method, settings.reminderMinutes, settings.athanSound, settings.lang]);
-
-  // Athan playback: precise in-app synchronization for due prayers/reminders.
-  useEffect(() => {
-    if (!times) return;
-    let timeoutId: number | undefined;
-
-    const triggerReminder = (prayer: PrayerName, date: string) => {
-      if (!markPrayerAlertSent("reminder", date, prayer)) return;
-      if (settings.notifications) {
-        notifyPrayer(
-          prayer,
-          settings.lang,
-          PRAYER_LABELS[prayer][settings.lang],
-          settings.lang === "ar"
-            ? `باقي ${settings.reminderMinutes} دقيقة على الصلاة`
-            : `${settings.reminderMinutes} min until prayer`,
-        );
-      }
-    };
-
-    const triggerAthan = (prayer: PrayerName, date: string) => {
-      if (!markPrayerAlertSent("athan", date, prayer)) return;
-      if (settings.athanSound) void playAthanPlayback();
-      if (settings.notifications) {
-        notifyPrayer(
-          prayer,
-          settings.lang,
-          PRAYER_LABELS[prayer][settings.lang],
-          settings.lang === "ar" ? "حان الآن وقت الصلاة" : "It's time to pray",
-        );
-      }
-    };
-
-    const prayerDate = (date: Date, prayer: PrayerName) => {
-      const [h, m] = times[prayer].split(":").map(Number);
-      return new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m, 0, 0);
-    };
-
-    const checkDueAlerts = () => {
-      const n = new Date();
-      const today = todayKey(n);
-      for (const p of PRAYER_NAMES) {
-        const at = prayerDate(n, p);
-        if (settings.reminderMinutes > 0) {
-          const remindAt = new Date(at.getTime() - settings.reminderMinutes * 60_000);
-          const reminderDiff = n.getTime() - remindAt.getTime();
-          if (reminderDiff >= 0 && reminderDiff < 90_000) triggerReminder(p, today);
-        }
-        const prayerDiff = n.getTime() - at.getTime();
-        if (prayerDiff >= 0 && prayerDiff < 5 * 60_000) triggerAthan(p, today);
-      }
-    };
-
-    const scheduleNextAlert = () => {
-      window.clearTimeout(timeoutId);
-      const n = new Date();
-      const candidates: Date[] = [];
-      for (const p of PRAYER_NAMES) {
-        const at = prayerDate(n, p);
-        if (at.getTime() > n.getTime()) candidates.push(at);
-        if (settings.reminderMinutes > 0) {
-          const remindAt = new Date(at.getTime() - settings.reminderMinutes * 60_000);
-          if (remindAt.getTime() > n.getTime()) candidates.push(remindAt);
-        }
-      }
-      const tomorrow = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
-      for (const p of PRAYER_NAMES) {
-        const at = prayerDate(tomorrow, p);
-        candidates.push(at);
-        if (settings.reminderMinutes > 0) {
-          candidates.push(new Date(at.getTime() - settings.reminderMinutes * 60_000));
-        }
-      }
-      const nextAt = candidates.sort((a, b) => a.getTime() - b.getTime())[0];
-      if (!nextAt) return;
-      const delay = Math.max(500, Math.min(nextAt.getTime() - n.getTime(), 2_147_483_647));
-      timeoutId = window.setTimeout(() => {
-        checkDueAlerts();
-        scheduleNextAlert();
-      }, delay);
-    };
-
-    checkDueAlerts();
-    scheduleNextAlert();
-    const intervalId = window.setInterval(checkDueAlerts, 15_000);
-    const onFocus = () => checkDueAlerts();
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onFocus);
-    return () => {
-      window.clearTimeout(timeoutId);
-      window.clearInterval(intervalId);
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onFocus);
-    };
-  }, [times, settings.athanSound, settings.notifications, settings.lang, settings.reminderMinutes]);
 
   // rotate reminders
   useEffect(() => {
@@ -705,7 +539,7 @@ function SalahApp() {
       <MoodPicker open={moodPickerOpen} onClose={() => setMoodPickerOpen(false)} onPick={handlePickMood} lang={lang} current={mood} />
       {athanPlaying && (
         <button
-          onClick={stopAthanPlayback}
+          onClick={stopAthan}
           className="fixed bottom-24 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-destructive px-4 py-3 text-xs font-bold text-destructive-foreground shadow-lg animate-in fade-in"
         >
           <Pause className="h-4 w-4" />
@@ -1193,12 +1027,12 @@ function TestAthanButton({ lang }: { lang: "ar" | "en" }) {
 
   const handleClick = async () => {
     if (isPlaying) {
-      stopAthanPlayback();
+      stopAthan();
       return;
     }
     if (loading) return;
     setLoading(true);
-    try { await playAthanPlayback(); }
+    try { await playAthan(); }
     finally { setLoading(false); }
   };
 
@@ -1256,12 +1090,14 @@ function SettingsView({ settings, setSettings, loc, onDetect }: any) {
 
       <Row icon={Bell} label={t("notifications", lang)}>
         <Toggle on={settings.notifications} onChange={async (v) => {
-          if (v && "Notification" in window) {
-            const perm = await Notification.requestPermission();
+          if (v) {
+            const perm = await requestNotificationPermission();
             setSettings({ ...settings, notifications: perm === "granted" });
           } else setSettings({ ...settings, notifications: v });
         }} />
       </Row>
+
+      <NotificationStatusRow lang={lang} onGranted={() => setSettings({ ...settings, notifications: true })} />
 
       <BackgroundPushRow settings={settings} loc={loc} />
 
@@ -1993,6 +1829,78 @@ function QuranView({ lang }: { lang: "ar" | "en" }) {
 }
 
 /* ---------------- Background push row ---------------- */
+/* ---------------- حالة الإشعارات + تجربة ---------------- */
+function NotificationStatusRow({ lang, onGranted }: { lang: "ar" | "en"; onGranted: () => void }) {
+  const [perm, setPerm] = useState<NotificationPermission | "unsupported">(() => notificationPermission());
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => { setPerm(notificationPermission()); }, []);
+
+  const test = async () => {
+    if (busy) return;
+    setBusy(true); setMsg(null);
+    let p = notificationPermission();
+    if (p === "default") {
+      p = await requestNotificationPermission();
+      setPerm(p);
+      if (p === "granted") onGranted();
+    }
+    if (p === "granted") {
+      const ok = await notifyNow({
+        title: lang === "ar" ? "إشعار تجريبي 🤍" : "Test notification",
+        body: lang === "ar" ? "الإشعارات شغالة على جهازك." : "Notifications work on your phone.",
+        tag: "salati-test",
+      });
+      setMsg(ok
+        ? (lang === "ar" ? "تم إرسال الإشعار التجريبي." : "Test notification sent.")
+        : (lang === "ar" ? "المتصفح رفض عرض الإشعار." : "The browser refused to show it."));
+    } else if (p === "denied") {
+      setMsg(lang === "ar" ? "الإشعارات مرفوضة من إعدادات الموبايل." : "Notifications are blocked in your phone settings.");
+    } else if (p === "unsupported") {
+      setMsg(lang === "ar" ? "المتصفح ده مش بيدعم الإشعارات." : "This browser does not support notifications.");
+    }
+    setBusy(false);
+  };
+
+  const stateText =
+    perm === "granted"
+      ? (lang === "ar" ? "مسموحة على الجهاز" : "Allowed on this device")
+      : perm === "denied"
+        ? (lang === "ar" ? "مرفوضة" : "Blocked")
+        : perm === "unsupported"
+          ? (lang === "ar" ? "غير مدعومة" : "Not supported")
+          : (lang === "ar" ? "لسه مش مفعّلة" : "Not enabled yet");
+
+  return (
+    <div className="rounded-2xl border border-border bg-card/60 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 text-[12px] font-bold text-foreground">
+            <Bell className="h-3.5 w-3.5 text-primary" />
+            {lang === "ar" ? "حالة الإشعارات" : "Notification status"}
+          </div>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{stateText}</p>
+        </div>
+        <button onClick={test} disabled={busy}
+          className="shrink-0 rounded-full border border-primary/40 px-3 py-1.5 text-[11px] font-bold text-primary disabled:opacity-60">
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : (lang === "ar" ? "جرّب الإشعار" : "Test")}
+        </button>
+      </div>
+
+      {perm === "denied" && (
+        <p className="mt-2 rounded-xl bg-destructive/10 p-2 text-[11px] leading-relaxed text-destructive">
+          {lang === "ar"
+            ? "الإشعارات مقفولة من إعدادات الموبايل. افتح إعدادات الجهاز ← صلاتك (أو المتصفح) ← الإشعارات، وشغّلها من هناك. المتصفح مش هيسألك تاني لوحده."
+            : "Notifications are blocked in your phone settings. Open Settings → Salati (or your browser) → Notifications and turn them on there. The browser will not ask again by itself."}
+        </p>
+      )}
+
+      {msg && <p className="mt-2 text-[11px] font-bold text-primary">{msg}</p>}
+    </div>
+  );
+}
+
 function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: number; lon: number } | null }) {
   const lang = settings.lang;
   const [enabled, setEnabled] = useState(false);

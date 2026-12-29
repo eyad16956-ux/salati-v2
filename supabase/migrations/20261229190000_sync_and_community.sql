@@ -208,6 +208,140 @@ drop policy if exists "mark my nudges seen" on public.friend_nudges;
 create policy "mark my nudges seen" on public.friend_nudges for update to authenticated
   using (to_user = auth.uid()) with check (to_user = auth.uid());
 
+-- ── 3ب) الأرقام اليومية والأسبوعية + الختمة الجماعية ─────────────────
+-- صلاة اليوم وآخر يوم صلّى فيه: بيخلّوا الأصحاب يعرفوا مين سلسلته على وشك تكسر.
+alter table public.profiles add column if not exists prayers_today smallint not null default 0;
+alter table public.profiles add column if not exists last_prayer_date date;
+
+-- أرقام الأسبوع لكل واحد: صف واحد لكل مستخدم لكل أسبوع.
+-- الأسبوع بيبدأ السبت ٠٠:٠٠ بالتوقيت المحلي (الحساب في التطبيق).
+create table if not exists public.weekly_scores (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  week_start date not null,
+  prayers int not null default 0,
+  azkar int not null default 0,
+  points int not null default 0,
+  streak_best int not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, week_start)
+);
+create index if not exists weekly_scores_week_idx on public.weekly_scores (week_start, prayers desc);
+grant select, insert, update on public.weekly_scores to authenticated;
+grant all on public.weekly_scores to service_role;
+alter table public.weekly_scores enable row level security;
+
+drop policy if exists "read weekly scores of me and my friends" on public.weekly_scores;
+create policy "read weekly scores of me and my friends" on public.weekly_scores for select to authenticated
+  using (
+    user_id = auth.uid()
+    or public.is_owner()
+    or exists (
+      select 1 from public.friendships f
+      where (f.user_id = auth.uid() and f.friend_id = weekly_scores.user_id)
+         or (f.friend_id = auth.uid() and f.user_id = weekly_scores.user_id)
+    )
+  );
+
+drop policy if exists "write my weekly score" on public.weekly_scores;
+create policy "write my weekly score" on public.weekly_scores for insert to authenticated
+  with check (user_id = auth.uid());
+drop policy if exists "update my weekly score" on public.weekly_scores;
+create policy "update my weekly score" on public.weekly_scores for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ── 3ج) ختمة القرآن الجماعية ────────────────────────────────────────
+create table if not exists public.khatmas (
+  id uuid primary key default gen_random_uuid(),
+  title text not null default 'ختمة أصحابي',
+  total_juz smallint not null default 30 check (total_juz between 1 and 30),
+  join_code text not null unique,
+  created_by uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  completed_at timestamptz
+);
+
+create table if not exists public.khatma_members (
+  khatma_id uuid not null references public.khatmas(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (khatma_id, user_id)
+);
+
+create table if not exists public.khatma_claims (
+  khatma_id uuid not null references public.khatmas(id) on delete cascade,
+  juz smallint not null check (juz between 1 and 30),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  status text not null default 'claimed' check (status in ('claimed', 'done')),
+  claimed_at timestamptz not null default now(),
+  done_at timestamptz,
+  primary key (khatma_id, juz)
+);
+create index if not exists khatma_claims_user_idx on public.khatma_claims (user_id);
+
+grant select, insert, update, delete on public.khatmas to authenticated;
+grant select, insert, delete on public.khatma_members to authenticated;
+grant select, insert, update, delete on public.khatma_claims to authenticated;
+grant all on public.khatmas, public.khatma_members, public.khatma_claims to service_role;
+alter table public.khatmas enable row level security;
+alter table public.khatma_members enable row level security;
+alter table public.khatma_claims enable row level security;
+
+-- العضوية من غير لفّة على نفسها: الدالة بتقرأ الجداول بصلاحية صاحبها.
+create or replace function public.is_khatma_member(k uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from public.khatma_members m where m.khatma_id = k and m.user_id = auth.uid())
+      or exists (select 1 from public.khatmas kk where kk.id = k and kk.created_by = auth.uid());
+$$;
+
+drop policy if exists "members read their khatma" on public.khatmas;
+create policy "members read their khatma" on public.khatmas for select to authenticated
+  using (public.is_khatma_member(id) or public.is_owner());
+drop policy if exists "create own khatma" on public.khatmas;
+create policy "create own khatma" on public.khatmas for insert to authenticated
+  with check (created_by = auth.uid());
+drop policy if exists "members finish their khatma" on public.khatmas;
+create policy "members finish their khatma" on public.khatmas for update to authenticated
+  using (public.is_khatma_member(id)) with check (public.is_khatma_member(id));
+
+drop policy if exists "members read the member list" on public.khatma_members;
+create policy "members read the member list" on public.khatma_members for select to authenticated
+  using (public.is_khatma_member(khatma_id) or user_id = auth.uid());
+drop policy if exists "join as me" on public.khatma_members;
+create policy "join as me" on public.khatma_members for insert to authenticated
+  with check (user_id = auth.uid());
+
+drop policy if exists "members read claims" on public.khatma_claims;
+create policy "members read claims" on public.khatma_claims for select to authenticated
+  using (public.is_khatma_member(khatma_id));
+drop policy if exists "claim as me" on public.khatma_claims;
+create policy "claim as me" on public.khatma_claims for insert to authenticated
+  with check (user_id = auth.uid() and public.is_khatma_member(khatma_id));
+drop policy if exists "finish my claim" on public.khatma_claims;
+create policy "finish my claim" on public.khatma_claims for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "release my claim" on public.khatma_claims;
+create policy "release my claim" on public.khatma_claims for delete to authenticated
+  using (user_id = auth.uid());
+
+-- الانضمام بالكود: من غير ما حد يقدر يقرأ ختمات مش من أعضائها.
+create or replace function public.join_khatma(code text) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare k uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'not signed in';
+  end if;
+  select id into k from public.khatmas where upper(join_code) = upper(trim(code)) limit 1;
+  if k is null then
+    raise exception 'khatma not found';
+  end if;
+  insert into public.khatma_members (khatma_id, user_id) values (k, auth.uid())
+  on conflict do nothing;
+  return k;
+end;
+$$;
+grant execute on function public.join_khatma(text) to authenticated;
+
 -- ── 4) التحديات: المقياس والجائزة، والكتابة لصاحب المعرّف بس ─────────
 alter table public.challenges add column if not exists metric text not null default 'weekly_prayers';
 alter table public.challenges add column if not exists prize text;

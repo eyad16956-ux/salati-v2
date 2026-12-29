@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { getSettings, getLog } from "@/lib/storage";
+import { getSettings, getLog, streak } from "@/lib/storage";
+import { shareMyStreakCard } from "@/lib/share-card";
 import { downloadLogFile, logDayCount, loadSyncMeta, syncLog } from "@/lib/log-sync";
 import { AVATARS, Avatar } from "@/lib/social-ui";
 import { badgesOf } from "@/lib/badges";
@@ -342,8 +343,24 @@ function SignedIn({
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [visible, setVisible] = useState(me?.show_in_community !== false);
+  const [cardMsg, setCardMsg] = useState<string | null>(null);
+  const [cardBusy, setCardBusy] = useState(false);
 
   useEffect(() => { setVisible(me?.show_in_community !== false); }, [me?.show_in_community]);
+
+  const shareCard = async () => {
+    if (cardBusy) return;
+    setCardBusy(true);
+    setCardMsg(null);
+    const log = getLog();
+    const result = await shareMyStreakCard(streak(log), logDayCount(log));
+    setCardBusy(false);
+    setCardMsg(
+      result === "shared" ? "تمت المشاركة." :
+      result === "downloaded" ? "الصورة اتنزلت على جهازك." :
+      "متعذّر المشاركة، جرّب تاني.",
+    );
+  };
 
   const toggleVisible = async () => {
     const next = !visible;
@@ -421,6 +438,22 @@ function SignedIn({
               style={{ [visible ? "left" : "right"]: 2 } as React.CSSProperties} />
           </button>
         </div>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-sm font-medium text-foreground">كارت سلسلتك</div>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+              صورة جاهزة فيها سلسلتك واسمك — تشاركها في ستوري أو تبعتها لصاحبك.
+            </p>
+          </div>
+          <button onClick={shareCard} disabled={cardBusy}
+            className="shrink-0 rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground disabled:opacity-60">
+            {cardBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "مشاركة"}
+          </button>
+        </div>
+        {cardMsg && <p className="mt-2 text-[11px] font-bold text-muted-foreground">{cardMsg}</p>}
       </div>
 
       <div className="rounded-3xl border border-border bg-card p-4">

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  CalendarDays, ChevronLeft, ChevronRight, Flower2, History as HistoryIcon, Leaf, Sparkles, Loader2,
+  CalendarDays, ChevronLeft, ChevronRight, Flower2, History as HistoryIcon, Leaf, Sparkles, Loader2, Share2,
 } from "lucide-react";
 import { getLog, getSettings, type PrayerLog } from "@/lib/storage";
 import { todayKey } from "@/lib/prayer";
@@ -13,6 +13,7 @@ import {
   type GardenState, type GardenEvent, type Season,
 } from "@/lib/garden";
 import { GardenScene } from "@/components/GardenScene";
+import { shareMyStreakCard } from "@/lib/share-card";
 import { LeafBranch } from "@/components/botanical";
 import { MihrabArch, LuxRule, LockOrnament, GrowthStrip } from "@/components/garden-lux";
 import { FLOWER_ART, STAGE_ART, newestBloom } from "@/lib/flower-art";
@@ -172,6 +173,19 @@ function GardenPage() {
 
   const today = useMemo(() => dayState(log[todayKey(new Date())]), [log]);
   const streak = useMemo(() => streakDays(log), [log]);
+  const [cardBusy, setCardBusy] = useState(false);
+  const [cardMsg, setCardMsg] = useState<string | null>(null);
+  const shareCard = async () => {
+    if (cardBusy) return;
+    setCardBusy(true); setCardMsg(null);
+    const result = await shareMyStreakCard(streak, Object.keys(log || {}).length);
+    setCardBusy(false);
+    setCardMsg(
+      result === "shared" ? "تمت المشاركة." :
+      result === "downloaded" ? "الصورة اتنزلت على جهازك." :
+      "متعذّر المشاركة، جرّب تاني.",
+    );
+  };
   const missedLeaves = useMemo(
     () => Math.min(3, recentDays(log, 7).filter((d) => d.state === "partial").length),
     [log],
@@ -244,9 +258,16 @@ function GardenPage() {
                 </p>
 
                 {/* points live in their own card */}
-                <div className="mt-3 inline-flex items-baseline gap-2 rounded-2xl border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[var(--primary-soft)] px-3 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">
-                  <span className="text-[10px] font-semibold text-muted-foreground">{t("points")}</span>
-                  <span className="text-lg font-black leading-none text-primary">{points}</span>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-baseline gap-2 rounded-2xl border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[var(--primary-soft)] px-3 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">
+                    <span className="text-[10px] font-semibold text-muted-foreground">{t("points")}</span>
+                    <span className="text-lg font-black leading-none text-primary">{points}</span>
+                  </div>
+                  <button onClick={shareCard} disabled={cardBusy}
+                    className="inline-flex items-center gap-1 rounded-2xl border border-[color-mix(in_srgb,var(--gold)_55%,transparent)] bg-[color-mix(in_srgb,var(--gold)_14%,var(--card))] px-2.5 py-1.5 text-[10px] font-bold text-[color-mix(in_srgb,var(--gold)_70%,var(--foreground))] disabled:opacity-60">
+                    {cardBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Share2 className="h-3 w-3" />}
+                    {lang === "ar" ? "كارت السلسلة" : "Streak card"}
+                  </button>
                 </div>
               </div>
             </div>
@@ -258,6 +279,7 @@ function GardenPage() {
                   style={{ width: `${Math.round(prog.pct * 100)}%` }}
                 />
               </div>
+              {cardMsg && <p className="mt-1 text-[10px] font-bold text-primary">{cardMsg}</p>}
               <p className="mt-1.5 text-[10px] font-semibold text-muted-foreground">
                 {prog.next
                   ? (lang === "ar" ? `${Math.max(0, prog.next.threshold - points)} نقطة حتى ${prog.next.ar}` : `${Math.max(0, prog.next.threshold - points)} points to ${prog.next.en}`)

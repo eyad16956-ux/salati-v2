@@ -2,6 +2,7 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 
 import appCss from "../styles.css?url";
 import { BASE } from "@/lib/api";
+import { usePrayerAlerts } from "@/lib/prayer-alerts";
 
 function NotFoundComponent() {
   return (
@@ -77,5 +78,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  // الأذان والتذكيرات شغّالين على كل الشاشات، مش على الرئيسية بس
+  usePrayerAlerts();
   return <Outlet />;
 }

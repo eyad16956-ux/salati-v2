@@ -3,6 +3,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getLog, streak, type PrayerLog } from "./storage";
 import { getDhikrTotal } from "./companion";
+import { lastPrayerDate, prayersToday, pushWeeklyScore } from "./community";
 import { PRAYER_NAMES, todayKey } from "./prayer";
 
 /** صلوات آخر ٧ أيام، بما فيها اليوم. */
@@ -53,9 +54,13 @@ export async function pushMyStats(): Promise<boolean> {
     const { data } = await supabase.auth.getSession();
     const uid = data.session?.user.id;
     if (!uid) return false;
-    const s = myStats();
-    const badge_id = earnedBadges().join(",") || null;
-    const { error } = await (supabase as any).from("profiles").update({ ...s, badge_id }).eq("id", uid);
+    const log = getLog();
+    const s = myStats(log);
+    const badge_id = earnedBadges(log).join(",") || null;
+    // الرقمين دول بيخلّوا الأصحاب يعرفوا مين سلسلته على وشك تكسر.
+    const dayState = { prayers_today: prayersToday(log), last_prayer_date: lastPrayerDate(log) };
+    const { error } = await (supabase as any).from("profiles").update({ ...s, ...dayState, badge_id }).eq("id", uid);
+    if (!error) void pushWeeklyScore();
     return !error;
   } catch {
     return false;

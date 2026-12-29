@@ -5,6 +5,10 @@ import { badgeOf, badgesOf } from "@/lib/badges";
 import { AVATARS, Avatar, shownName, type Person } from "@/lib/social-ui";
 import { getSettings } from "@/lib/storage";
 import {
+  weekStartKey, previousWeekStartKey, isFirstDayOfWeek, fetchWeekly,
+  isAtRiskToday, type WeeklyRow,
+} from "@/lib/community";
+import {
   Users, Trophy, Target, Share2, Copy, Check, Loader2, ArrowLeft,
   Flame, Sparkles, BookOpen, UserPlus, Award, Globe2, Lock, Plus, LogOut, Trash2,
 } from "lucide-react";
@@ -24,6 +28,16 @@ type Profile = {
   display_name?: string | null; avatar_id?: string | null; badge_id?: string | null;
   show_in_community?: boolean | null;
   streak_days: number; weekly_prayers: number; challenge_points: number; azkar_count: number;
+  prayers_today?: number | null; last_prayer_date?: string | null;
+};
+
+type Khatma = {
+  id: string; title: string; total_juz: number; join_code: string;
+  created_by: string; created_at: string; completed_at: string | null;
+};
+type KhatmaClaim = {
+  khatma_id: string; juz: number; user_id: string;
+  status: "claimed" | "done"; done_at?: string | null;
 };
 
 type Challenge = {
@@ -32,7 +46,7 @@ type Challenge = {
 };
 type Progress = { challenge_id: string; progress: number; completed_at: string | null };
 
-type SubTab = "leaderboard" | "friends" | "challenges" | "share";
+type SubTab = "leaderboard" | "friends" | "khatma" | "challenges" | "share";
 type Metric = "streak_days" | "weekly_prayers" | "challenge_points" | "azkar_count";
 
 const METRIC_LABEL: Record<Metric, string> = {
@@ -126,6 +140,7 @@ function SocialPage() {
           {([
             ["leaderboard", "المتصدرون", Trophy],
             ["friends", "الأصدقاء", Users],
+            ["khatma", "الختمة", BookOpen],
             ["challenges", "التحديات", Target],
             ["share", "شارك", Share2],
           ] as const).map(([id, label, Icon]) => (
@@ -142,6 +157,7 @@ function SocialPage() {
        <main className="mx-auto max-w-md p-4">
         {tab === "leaderboard" && <LeaderboardTab userId={session.user.id} />}
         {tab === "friends" && <FriendsView userId={session.user.id} />}
+        {tab === "khatma" && <KhatmaView userId={session.user.id} />}
         {tab === "challenges" && <ChallengesView userId={session.user.id} />}
         {tab === "share" && <ShareView userId={session.user.id} />}
       </main>
@@ -570,7 +586,7 @@ function FriendsView({ userId }: { userId: string }) {
     const ids = Array.from(new Set((fs || []).map((f: any) => f.user_id === userId ? f.friend_id : f.user_id)));
     if (ids.length) {
       const { data: fp } = await supabase.from("profiles")
-        .select("id, username, invite_code, display_name, avatar_id, badge_id, show_in_community, streak_days, weekly_prayers, challenge_points, azkar_count")
+        .select("id, username, invite_code, display_name, avatar_id, badge_id, show_in_community, streak_days, weekly_prayers, challenge_points, azkar_count, prayers_today, last_prayer_date")
         .in("id", ids)
         .order("streak_days", { ascending: false });
       setFriends((fp as any) || []);
@@ -674,6 +690,9 @@ function FriendsView({ userId }: { userId: string }) {
 
   if (loading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
 
+  // سلسلته شغّالة ومصلّاش النهاردة واليوم قرب يخلص
+  const atRisk = friends.filter((f) => isAtRiskToday(f));
+
   return (
     <div className="space-y-4">
       {incoming.length > 0 && (
@@ -691,6 +710,39 @@ function FriendsView({ userId }: { userId: string }) {
               </div>
             </div>
             <button onClick={clearIncoming} className="shrink-0 text-[10px] font-bold text-muted-foreground">تم</button>
+          </div>
+        </div>
+      )}
+
+      {atRisk.length > 0 && (
+        <div className="rounded-2xl border border-gold/45 bg-gold/10 p-3">
+          <div className="flex items-start gap-2">
+            <Flame className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+            <div className="flex-1">
+              <div className="text-xs font-black text-foreground">على وشك يكسر سلسلته</div>
+              <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
+                اليوم قرب يخلص ومصلّاش لسه — كلمة منك بتفرق.
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {atRisk.map((f) => (
+                  <li key={f.id} className="flex items-center justify-between gap-2 rounded-xl bg-card px-2.5 py-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Avatar person={f} size={26} />
+                      <span className="truncate text-xs font-bold text-foreground">{shownName(f)}</span>
+                      <span className="shrink-0 text-[10px] text-muted-foreground">
+                        <Flame className="inline h-3 w-3 text-gold" /> {f.streak_days}
+                      </span>
+                    </div>
+                    <button onClick={() => nudge(f.id)}
+                      className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+                        nudged[f.id] ? "bg-primary/15 text-primary" : "bg-gold/20 text-gold"
+                      }`}>
+                      <Sparkles className="h-3 w-3" />{nudged[f.id] ? "أُرسل" : "شجّعه"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       )}
@@ -743,17 +795,7 @@ function FriendsView({ userId }: { userId: string }) {
       </div>
 
       {/* ترتيبك مع أصدقائك — المجتمع الخاص، الظهور فيه مش اختياري */}
-      <div className="rounded-2xl border border-border bg-card p-4">
-        <h3 className="mb-2 flex items-center gap-1 text-sm font-black text-foreground">
-          <Trophy className="h-4 w-4 text-gold" /> ترتيبك مع أصدقائك
-        </h3>
-        <LeaderboardView
-          userId={userId}
-          memberIds={friends.length ? [userId, ...friends.map((f) => f.id)] : []}
-          emptyLabel="ضيف صديق الأول عشان تتنافسوا"
-          respectVisibility={false}
-        />
-      </div>
+      <FriendsBoard userId={userId} friends={friends} me={me} />
 
       {/* Search & add by username */}
       <div className="rounded-2xl border border-border bg-card p-4">
@@ -834,6 +876,455 @@ function FriendsView({ userId }: { userId: string }) {
           </ul>
         )}
       </div>
+    </div>
+  );
+}
+
+/* ============ ترتيب الأصدقاء: أسبوعي + كل الأوقات ============ */
+const WEEK_METRIC: Record<Metric, { label: string; key: keyof WeeklyRow }> = {
+  streak_days: { label: "المواظبة (أيام)", key: "streak_best" },
+  weekly_prayers: { label: "صلوات الأسبوع", key: "prayers" },
+  challenge_points: { label: "نقاط التحديات", key: "points" },
+  azkar_count: { label: "الأذكار", key: "azkar" },
+};
+
+function FriendsBoard({ userId, friends, me }: { userId: string; friends: Profile[]; me: Profile | null }) {
+  const [mode, setMode] = useState<"week" | "all">("week");
+  const [metric, setMetric] = useState<Metric>("weekly_prayers");
+  const [rows, setRows] = useState<WeeklyRow[]>([]);
+  const [prev, setPrev] = useState<{ name: string; value: number } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const ids = [userId, ...friends.map((f) => f.id)];
+  const key = ids.join(",");
+
+  useEffect(() => {
+    if (mode !== "week") return;
+    let alive = true;
+    setLoading(true);
+    const people = new Map<string, Profile>();
+    if (me) people.set(userId, me);
+    friends.forEach((f) => people.set(f.id, f));
+    (async () => {
+      const thisWeek = await fetchWeekly(weekStartKey(), ids);
+      if (!alive) return;
+      setRows(thisWeek);
+      if (isFirstDayOfWeek()) {
+        const before = await fetchWeekly(previousWeekStartKey(), ids);
+        if (!alive) return;
+        const top = [...before].sort((a, b) => b.prayers - a.prayers)[0];
+        const who = top ? people.get(top.user_id) : null;
+        setPrev(top && who ? { name: shownName(who), value: top.prayers } : null);
+      } else setPrev(null);
+      setLoading(false);
+    })();
+    return () => { alive = false; };
+  }, [mode, key]);
+
+  const people = new Map<string, Profile>();
+  if (me) people.set(userId, me);
+  friends.forEach((f) => people.set(f.id, f));
+
+  const weekField = WEEK_METRIC[metric].key;
+  const ranked = ids
+    .map((id) => {
+      const row = rows.find((r) => r.user_id === id);
+      return { id, person: people.get(id), value: Number((row as any)?.[weekField] ?? 0) };
+    })
+    .filter((r) => !!r.person)
+    .sort((a, b) => b.value - a.value);
+  const myRank = ranked.findIndex((r) => r.id === userId);
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="flex items-center gap-1 text-sm font-black text-foreground">
+          <Trophy className="h-4 w-4 text-gold" /> ترتيبك مع أصدقائك
+        </h3>
+      </div>
+
+      <div className="mb-2 flex gap-1 rounded-full bg-muted p-1 text-[11px] font-bold">
+        <button onClick={() => setMode("week")}
+          className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-1.5 ${mode === "week" ? "bg-card shadow" : "text-muted-foreground"}`}>
+          <Flame className="h-3 w-3" /> هذا الأسبوع
+        </button>
+        <button onClick={() => setMode("all")}
+          className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-1.5 ${mode === "all" ? "bg-card shadow" : "text-muted-foreground"}`}>
+          <Award className="h-3 w-3" /> كل الأوقات
+        </button>
+      </div>
+
+      {mode === "all" ? (
+        <LeaderboardView
+          userId={userId}
+          memberIds={friends.length ? ids : []}
+          emptyLabel="ضيف صديق الأول عشان تتنافسوا"
+          respectVisibility={false}
+        />
+      ) : (
+        <div className="space-y-2">
+          {prev && (
+            <div className="rounded-xl border border-gold/40 bg-gold/10 p-2 text-center text-[11px] font-bold text-foreground">
+              فايز الأسبوع اللي فات: {prev.name} — {prev.value} صلاة
+            </div>
+          )}
+
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+            {(Object.keys(METRIC_LABEL) as Metric[]).map((m) => (
+              <button key={m} onClick={() => setMetric(m)}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
+                  metric === m ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground"
+                }`}>{WEEK_METRIC[m].label}</button>
+            ))}
+          </div>
+
+          {loading ? (
+            <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-primary" /></div>
+          ) : friends.length === 0 ? (
+            <p className="py-6 text-center text-xs text-muted-foreground">ضيف صديق الأول عشان تتنافسوا</p>
+          ) : (
+            <ul className="space-y-2">
+              {ranked.map((r, i) => (
+                <li key={r.id} className={`flex items-center justify-between rounded-2xl border p-3 ${
+                  r.id === userId ? "border-primary bg-primary/5" : "border-border bg-card"
+                }`}>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-black ${
+                      i === 0 ? "bg-gold/20 text-gold" : i < 3 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
+                    }`}>{i + 1}</span>
+                    {r.person && <Avatar person={r.person} size={34} />}
+                    <span className="truncate text-sm font-bold text-foreground">{r.person ? shownName(r.person) : "—"}</span>
+                    {r.id === userId && <span className="shrink-0 rounded-full bg-primary/20 px-2 py-0.5 text-[9px] font-bold text-primary">أنت</span>}
+                  </div>
+                  <span className="flex items-center gap-1 text-sm font-black text-primary">
+                    {r.value}
+                    {metric === "streak_days" && <Flame className="h-3.5 w-3.5 text-gold" />}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {myRank >= 0 && ranked.length > 1 && (
+            <div className="rounded-xl border border-primary/30 bg-primary/5 p-2 text-center text-xs text-primary">
+              مركزك الأسبوع ده: <b>{myRank + 1}</b> من {ranked.length}
+            </div>
+          )}
+
+          <p className="pt-0.5 text-center text-[10px] leading-relaxed text-muted-foreground">
+            الأسبوع بيبدأ السبت ١٢ بالليل. ترتيبك الكلي محفوظ في «كل الأوقات» — مفيش تاريخ بيضيع.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============ ختمة القرآن الجماعية ============ */
+const JOIN_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function makeJoinCode(): string {
+  let out = "";
+  for (let i = 0; i < 6; i++) out += JOIN_CHARS[Math.floor(Math.random() * JOIN_CHARS.length)];
+  return out;
+}
+
+function KhatmaView({ userId }: { userId: string }) {
+  const [mine, setMine] = useState<Khatma[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [title, setTitle] = useState("");
+  const [juzCount, setJuzCount] = useState(30);
+  const [joinInput, setJoinInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [active, setActive] = useState<Khatma | null>(null);
+  const [claims, setClaims] = useState<KhatmaClaim[]>([]);
+  const [members, setMembers] = useState<Profile[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const { data: ms } = await (supabase as any).from("khatma_members").select("khatma_id").eq("user_id", userId);
+    const ids = ((ms as any[]) || []).map((m) => m.khatma_id);
+    if (!ids.length) { setMine([]); setLoading(false); return; }
+    const { data: ks } = await (supabase as any).from("khatmas").select("*").in("id", ids).order("created_at", { ascending: false });
+    setMine(((ks as any[]) || []) as Khatma[]);
+    setLoading(false);
+  }, [userId]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const openKhatma = useCallback(async (k: Khatma) => {
+    setActive(k);
+    setClaims([]);
+    setMembers([]);
+    const [{ data: cs }, { data: ms }] = await Promise.all([
+      (supabase as any).from("khatma_claims").select("khatma_id, juz, user_id, status, done_at").eq("khatma_id", k.id),
+      (supabase as any).from("khatma_members").select("user_id").eq("khatma_id", k.id),
+    ]);
+    const list = ((cs as any[]) || []) as KhatmaClaim[];
+    setClaims(list);
+    const memberIds = ((ms as any[]) || []).map((m) => m.user_id);
+    if (memberIds.length) {
+      const { data: ps } = await supabase.from("profiles")
+        .select("id, username, invite_code, display_name, avatar_id, badge_id, show_in_community, streak_days, weekly_prayers, challenge_points, azkar_count")
+        .in("id", memberIds);
+      setMembers(((ps as any[]) || []) as Profile[]);
+    }
+    // الختمة بتخلص لما كل الأجزاء تخلص
+    const done = list.filter((c) => c.status === "done").length;
+    if (done >= k.total_juz && !k.completed_at) {
+      const stamp = new Date().toISOString();
+      await (supabase as any).from("khatmas").update({ completed_at: stamp }).eq("id", k.id);
+      setActive({ ...k, completed_at: stamp });
+    }
+  }, []);
+
+  const create = async () => {
+    if (busy) return;
+    setBusy(true); setMsg(null);
+    const row = {
+      title: title.trim() || "ختمة أصحابي",
+      total_juz: Math.min(30, Math.max(1, juzCount || 30)),
+      join_code: makeJoinCode(),
+      created_by: userId,
+    };
+    const { data, error } = await (supabase as any).from("khatmas").insert(row).select("*").single();
+    if (error || !data) { setBusy(false); setMsg("تعذّر إنشاء الختمة، جرّب تاني."); return; }
+    await (supabase as any).from("khatma_members").insert({ khatma_id: data.id, user_id: userId });
+    setBusy(false); setCreating(false); setTitle(""); setJuzCount(30);
+    await load();
+    void openKhatma(data as Khatma);
+  };
+
+  const join = async () => {
+    const code = joinInput.trim().toUpperCase();
+    if (code.length < 4 || busy) return;
+    setBusy(true); setMsg(null);
+    const { data, error } = await (supabase as any).rpc("join_khatma", { code });
+    setBusy(false);
+    if (error || !data) { setMsg("الكود مش صح أو الختمة مش موجودة."); return; }
+    setJoinInput("");
+    await load();
+    const { data: k } = await (supabase as any).from("khatmas").select("*").eq("id", data).maybeSingle();
+    if (k) void openKhatma(k as Khatma);
+  };
+
+  const claim = async (juz: number) => {
+    if (!active) return;
+    const mineClaim = claims.find((c) => c.juz === juz);
+    if (mineClaim && mineClaim.user_id === userId) {
+      // ضغط تاني على جزئي: تمّمه أو سيبه
+      if (mineClaim.status === "claimed") {
+        await (supabase as any).from("khatma_claims")
+          .update({ status: "done", done_at: new Date().toISOString() })
+          .eq("khatma_id", active.id).eq("juz", juz);
+      } else {
+        await (supabase as any).from("khatma_claims")
+          .update({ status: "claimed", done_at: null })
+          .eq("khatma_id", active.id).eq("juz", juz);
+      }
+      await openKhatma(active);
+      return;
+    }
+    if (mineClaim) return; // جزء حد تاني
+    const { error } = await (supabase as any).from("khatma_claims")
+      .insert({ khatma_id: active.id, juz, user_id: userId, status: "claimed" });
+    if (error) { setMsg("الجزء ده اتاخد قبلك."); }
+    await openKhatma(active);
+  };
+
+  const release = async (juz: number) => {
+    if (!active) return;
+    await (supabase as any).from("khatma_claims").delete()
+      .eq("khatma_id", active.id).eq("juz", juz).eq("user_id", userId);
+    await openKhatma(active);
+  };
+
+  const copyCode = async (code: string) => {
+    try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+  };
+
+  if (loading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+
+  /* ---------- شاشة الختمة المفتوحة ---------- */
+  if (active) {
+    const total = active.total_juz;
+    const done = claims.filter((c) => c.status === "done").length;
+    const taken = claims.length;
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const byId = new Map<string, Profile>(members.map((m) => [m.id, m]));
+    const complete = done >= total;
+
+    return (
+      <div className="space-y-3">
+        <button onClick={() => { setActive(null); setMsg(null); load(); }}
+          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-3.5 w-3.5" /> عودة للختمات
+        </button>
+
+        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h3 className="truncate text-sm font-black text-foreground">{active.title}</h3>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                {done} من {total} جزء خلصوا · {taken} محجوز
+              </p>
+            </div>
+            <button onClick={() => copyCode(active.join_code)}
+              className="flex shrink-0 items-center gap-1 rounded-lg bg-card px-2 py-1 text-[10px] font-bold text-primary">
+              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+              <span className="font-mono tracking-widest">{active.join_code}</span>
+            </button>
+          </div>
+
+          <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--primary)_16%,transparent)]">
+            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+          </div>
+
+          {members.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              {members.map((m) => (
+                <span key={m.id} className="flex items-center gap-1 rounded-full bg-card px-2 py-1 text-[10px] font-bold text-foreground">
+                  <Avatar person={m} size={16} /> {shownName(m)}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {complete && (
+          <div className="rounded-2xl border border-gold/50 bg-gold/12 p-3 text-center">
+            <div className="flex items-center justify-center gap-1.5 text-sm font-black text-foreground">
+              <Sparkles className="h-4 w-4 text-gold" /> تمت الختمة
+            </div>
+            <p className="mt-1 text-[11px] text-muted-foreground">تقبّل الله منكم جميعاً.</p>
+          </div>
+        )}
+
+        {msg && <p className="rounded-xl bg-destructive/10 p-2 text-center text-[11px] font-bold text-destructive">{msg}</p>}
+
+        <div className="rounded-2xl border border-border bg-card p-3">
+          <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">
+            اضغط جزء فاضي تحجزه، واضغط تاني عليه لما تخلصه. الأجزاء اللي حد تاني حجزها بتبان باسمه.
+          </p>
+          <div className="grid grid-cols-6 gap-1.5">
+            {Array.from({ length: total }, (_, i) => i + 1).map((j) => {
+              const c = claims.find((x) => x.juz === j);
+              const isMine = c?.user_id === userId;
+              const owner = c ? byId.get(c.user_id) : null;
+              const label = c && !isMine && owner ? shownName(owner).trim()[0] : "";
+              return (
+                <button key={j} onClick={() => claim(j)}
+                  onContextMenu={(e) => { if (isMine) { e.preventDefault(); release(j); } }}
+                  title={c ? `${shownName(owner ?? { username: "" })}` : "متاح"}
+                  className={`flex h-11 flex-col items-center justify-center rounded-xl border text-[11px] font-black transition ${
+                    isMine
+                      ? c?.status === "done"
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-gold bg-gold/20 text-foreground"
+                      : c
+                        ? "border-border bg-muted text-muted-foreground"
+                        : "border-border bg-card text-foreground hover:border-primary/50"
+                  }`}>
+                  <span className="leading-none">{j}</span>
+                  {isMine && c?.status === "done" && <Check className="mt-0.5 h-2.5 w-2.5" />}
+                  {!isMine && label && <span className="mt-0.5 text-[8px] font-bold leading-none opacity-70">{label}</span>}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-center text-[10px] text-muted-foreground">ضغطة طويلة على جزءك بترجّعه متاح.</p>
+        </div>
+      </div>
+    );
+  }
+
+  /* ---------- قايمة الختمات ---------- */
+  return (
+    <div className="space-y-3">
+      <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+        <div className="flex items-center gap-2">
+          <BookOpen className="h-4 w-4 text-primary" />
+          <h3 className="text-sm font-black text-foreground">ختمة قرآن جماعية</h3>
+        </div>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+          انت وأصحابك تقتسموا الأجزاء، وشريط واحد يبين الختمة وصلت فين. الختمة بتظهر لأعضائها بس.
+        </p>
+        {!creating ? (
+          <button onClick={() => setCreating(true)}
+            className="mt-3 flex w-full items-center justify-center gap-1 rounded-xl bg-primary py-2 text-xs font-bold text-primary-foreground">
+            <Plus className="h-3.5 w-3.5" /> ابدأ ختمة
+          </button>
+        ) : (
+          <div className="mt-3 space-y-2">
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={40}
+              placeholder="اسم الختمة — ختمة أصحابي"
+              className="w-full rounded-lg border border-border bg-background px-2.5 py-2 text-xs outline-none focus:border-primary" />
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-muted-foreground">عدد الأجزاء</span>
+              <input type="number" min={1} max={30} value={juzCount}
+                onChange={(e) => setJuzCount(Number(e.target.value))}
+                className="w-20 rounded-lg border border-border bg-background px-2 py-1.5 text-xs outline-none focus:border-primary" />
+              <div className="flex gap-1">
+                {[5, 10, 30].map((n) => (
+                  <button key={n} onClick={() => setJuzCount(n)}
+                    className={`rounded-full border px-2 py-1 text-[10px] font-bold ${juzCount === n ? "border-primary bg-primary text-primary-foreground" : "border-border text-foreground"}`}>{n}</button>
+                ))}
+              </div>
+            </div>
+            <div className="flex gap-1.5">
+              <button onClick={create} disabled={busy}
+                className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary py-2 text-xs font-bold text-primary-foreground disabled:opacity-60">
+                {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "ابدأ"}
+              </button>
+              <button onClick={() => { setCreating(false); setMsg(null); }}
+                className="rounded-lg border border-border px-3 py-2 text-xs font-bold text-muted-foreground">إلغاء</button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-4">
+        <h3 className="mb-2 flex items-center gap-1 text-sm font-black text-foreground">
+          <UserPlus className="h-4 w-4 text-primary" /> انضم بكود
+        </h3>
+        <div className="flex gap-1.5">
+          <input value={joinInput} onChange={(e) => setJoinInput(e.target.value.toUpperCase())}
+            placeholder="كود الختمة" maxLength={8}
+            className="flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-mono tracking-widest outline-none focus:border-primary" />
+          <button onClick={join} disabled={busy || joinInput.trim().length < 4}
+            className="rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50">
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "انضم"}
+          </button>
+        </div>
+        {msg && <p className="mt-2 rounded-lg bg-destructive/10 p-2 text-center text-[11px] font-bold text-destructive">{msg}</p>}
+      </div>
+
+      {mine.length === 0 ? (
+        <p className="rounded-xl bg-muted/30 p-4 text-center text-xs text-muted-foreground">
+          مفيش ختمة لسه. ابدأ واحدة وابعت الكود لأصحابك.
+        </p>
+      ) : (
+        <ul className="space-y-2">
+          {mine.map((k) => (
+            <li key={k.id}>
+              <button onClick={() => openKhatma(k)}
+                className="flex w-full items-center justify-between gap-2 rounded-2xl border border-border bg-card p-3 text-start">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate text-sm font-bold text-foreground">{k.title}</span>
+                    {k.completed_at && <span className="shrink-0 rounded-full bg-gold/20 px-1.5 py-0.5 text-[9px] font-bold text-gold">تمت</span>}
+                  </div>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {k.total_juz} جزء · كود <span className="font-mono font-black tracking-widest text-primary">{k.join_code}</span>
+                  </p>
+                </div>
+                <ArrowLeft className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
