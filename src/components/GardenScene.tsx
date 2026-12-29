@@ -1,7 +1,7 @@
 // SSR-safe SVG garden scene. Pure presentation — season/stage come in as props
 // (computed client-side by the parent); no browser APIs at module or render scope.
 import {
-  FLOWERS, GARDEN_SLOTS, SEASON_PALETTE, STAGES,
+  FLOWERS, GARDEN_SLOTS, SEASON_PALETTE, SEASON_PALETTE_DARK, STAGES,
   type FlowerDef, type Season, type SeasonPalette,
 } from "@/lib/garden-core";
 
@@ -13,6 +13,8 @@ export interface GardenSceneProps {
   placementMode?: boolean;
   selectedFlower?: string | null;
   className?: string;
+  /** Draw the scene for the dark theme instead of the light one. */
+  dark?: boolean;
 }
 
 /** Front slots render larger than back slots (depth). */
@@ -54,25 +56,32 @@ function TreeGlyph({ x, y, s = 1, leaf, leaf2 }: { x: number; y: number; s?: num
   );
 }
 
-function StageLayer({ stage, p }: { stage: number; p: SeasonPalette }) {
+function StageLayer({ stage, p, dark = false }: { stage: number; p: SeasonPalette; dark?: boolean }) {
   const leaf = p.leaf, leaf2 = p.leaf2;
+  const trunk = dark ? "#5F4A34" : "#8a6642";
+  const stemCol = dark ? "#3F5F3E" : "#5f8f4a";
+  const cloud = dark ? "#2E3B33" : "#ffffff";
+  const pondFill = dark ? "#2A4149" : "#bcd9e8";
+  const pondEdge = dark ? "#35525C" : "#9cc2d6";
+  const bird = dark ? "#8B9A92" : "#5a6b5f";
+  const arch = dark ? "#8A7245" : "#c9a86b";
   return (
     <g>
       {stage >= 6 && (
         <g>
           {/* garden arch */}
-          <path d="M150 204 L150 186 Q 180 172 210 186 L210 204" stroke="#c9a86b" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <path d="M150 204 L150 186 Q 180 172 210 186 L210 204" stroke={arch} strokeWidth={3} fill="none" strokeLinecap="round" />
           {/* birds */}
-          <path d="M58 48 q 5 -5 10 0 q 5 -5 10 0" stroke="#5a6b5f" strokeWidth={1.6} fill="none" strokeLinecap="round" />
-          <path d="M92 38 q 4 -4 8 0 q 4 -4 8 0" stroke="#5a6b5f" strokeWidth={1.4} fill="none" strokeLinecap="round" />
+          <path d="M58 48 q 5 -5 10 0 q 5 -5 10 0" stroke={bird} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+          <path d="M92 38 q 4 -4 8 0 q 4 -4 8 0" stroke={bird} strokeWidth={1.4} fill="none" strokeLinecap="round" />
           {/* pond */}
-          <ellipse cx={52} cy={198} rx={22} ry={9} fill="#bcd9e8" stroke="#9cc2d6" strokeWidth={1.5} />
-          <ellipse cx={58} cy={200} rx={6} ry={2.6} fill="#67a457" />
-          <ellipse cx={44} cy={196} rx={4.5} ry={2} fill="#67a457" />
+          <ellipse cx={52} cy={198} rx={22} ry={9} fill={pondFill} stroke={pondEdge} strokeWidth={1.5} />
+          <ellipse cx={58} cy={200} rx={6} ry={2.6} fill={leaf} />
+          <ellipse cx={44} cy={196} rx={4.5} ry={2} fill={leaf} />
           {/* lanterns */}
-          <path d="M98 176 L98 164" stroke="#8a6642" strokeWidth={2} strokeLinecap="round" />
+          <path d="M98 176 L98 164" stroke={trunk} strokeWidth={2} strokeLinecap="round" />
           <circle cx={98} cy={161} r={3.6} fill="#f7d154" opacity={0.9} />
-          <path d="M262 176 L262 164" stroke="#8a6642" strokeWidth={2} strokeLinecap="round" />
+          <path d="M262 176 L262 164" stroke={trunk} strokeWidth={2} strokeLinecap="round" />
           <circle cx={262} cy={161} r={3.6} fill="#f7d154" opacity={0.9} />
         </g>
       )}
@@ -102,14 +111,14 @@ function StageLayer({ stage, p }: { stage: number; p: SeasonPalette }) {
       {stage === 1 && (
         <g>
           <ellipse cx={180} cy={217} rx={20} ry={6} fill={p.groundDeep} opacity={0.7} />
-          <ellipse cx={180} cy={213} rx={9} ry={4.5} fill="#7a5b3e" />
-          <circle cx={180} cy={209} r={2.6} fill="#ead9a6" />
+          <ellipse cx={180} cy={213} rx={9} ry={4.5} fill={dark ? "#4A3A28" : "#7a5b3e"} />
+          <circle cx={180} cy={209} r={2.6} fill={dark ? "#8A7A4E" : "#ead9a6"} />
         </g>
       )}
       {stage === 2 && (
         <g>
           <ellipse cx={180} cy={217} rx={20} ry={6} fill={p.groundDeep} opacity={0.7} />
-          <path d="M180 213 C 180 206 180 202 180 197" stroke="#5f8f4a" strokeWidth={2.4} fill="none" strokeLinecap="round" />
+          <path d="M180 213 C 180 206 180 202 180 197" stroke={stemCol} strokeWidth={2.4} fill="none" strokeLinecap="round" />
           <ellipse cx={173.5} cy={202} rx={6.5} ry={2.8} fill={leaf} transform="rotate(-28 173.5 202)" />
           <ellipse cx={186.5} cy={202} rx={6.5} ry={2.8} fill={leaf2} transform="rotate(28 186.5 202)" />
         </g>
@@ -117,7 +126,7 @@ function StageLayer({ stage, p }: { stage: number; p: SeasonPalette }) {
       {stage === 3 && (
         <g>
           <ellipse cx={180} cy={217} rx={20} ry={6} fill={p.groundDeep} opacity={0.7} />
-          <path d="M180 213 C 180 204 180 198 180 192" stroke="#5f8f4a" strokeWidth={2.6} fill="none" strokeLinecap="round" />
+          <path d="M180 213 C 180 204 180 198 180 192" stroke={stemCol} strokeWidth={2.6} fill="none" strokeLinecap="round" />
           <ellipse cx={172} cy={206} rx={7} ry={3} fill={leaf} transform="rotate(-30 172 206)" />
           <ellipse cx={188} cy={206} rx={7} ry={3} fill={leaf2} transform="rotate(30 188 206)" />
           <ellipse cx={172.5} cy={198} rx={6} ry={2.6} fill={leaf2} transform="rotate(-26 172.5 198)" />
@@ -129,9 +138,9 @@ function StageLayer({ stage, p }: { stage: number; p: SeasonPalette }) {
       )}
       {stage >= 3 && (
         <g>
-          <ellipse cx={70} cy={46} rx={22} ry={8} fill="#ffffff" opacity={0.75} />
-          <ellipse cx={88} cy={42} rx={16} ry={7} fill="#ffffff" opacity={0.75} />
-          <ellipse cx={252} cy={62} rx={18} ry={7} fill="#ffffff" opacity={0.65} />
+          <ellipse cx={70} cy={46} rx={22} ry={8} fill={cloud} opacity={dark ? 0.45 : 0.75} />
+          <ellipse cx={88} cy={42} rx={16} ry={7} fill={cloud} opacity={dark ? 0.45 : 0.75} />
+          <ellipse cx={252} cy={62} rx={18} ry={7} fill={cloud} opacity={dark ? 0.38 : 0.65} />
         </g>
       )}
     </g>
@@ -140,9 +149,9 @@ function StageLayer({ stage, p }: { stage: number; p: SeasonPalette }) {
 
 export function GardenScene({
   stage, season, placements = {}, onSlotTap, placementMode = false,
-  selectedFlower = null, className,
+  selectedFlower = null, className, dark = false,
 }: GardenSceneProps) {
-  const p = SEASON_PALETTE[season];
+  const p = (dark ? SEASON_PALETTE_DARK : SEASON_PALETTE)[season];
   const s = Math.min(STAGES.length, Math.max(1, stage));
   const def = STAGES[s - 1];
   const interactive = !!onSlotTap;
@@ -156,11 +165,11 @@ export function GardenScene({
         </linearGradient>
       </defs>
       <rect width="360" height="240" fill="url(#garden-sky)" />
-      <circle cx={316} cy={40} r={19} fill="#f7d154" opacity={0.25} />
-      <circle cx={316} cy={40} r={13} fill="#f7d154" opacity={0.9} />
+      <circle cx={316} cy={40} r={19} fill={dark ? "#E8CE86" : "#f7d154"} opacity={dark ? 0.1 : 0.25} />
+      <circle cx={316} cy={40} r={13} fill={dark ? "#E8CE86" : "#f7d154"} opacity={dark ? 0.42 : 0.9} />
       <rect y={172} width="360" height="68" fill={p.ground} />
       <rect y={198} width="360" height="42" fill={p.groundDeep} />
-      <StageLayer stage={s} p={p} />
+      <StageLayer stage={s} p={p} dark={dark} />
       {GARDEN_SLOTS.map((slot) => {
         const fid = placements[slot.id] ?? null;
         const fdef = fid ? FLOWERS.find((f) => f.id === fid) : undefined;

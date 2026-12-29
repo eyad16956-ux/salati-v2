@@ -2121,7 +2121,7 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
 
   return (
     <div className="relative overflow-hidden rounded-[30px] border border-border bg-card p-5 shadow-[var(--shadow-card)]">
-      <MosqueSkyline className="pointer-events-none absolute -bottom-1 left-0 h-24 w-full" opacity={0.14} />
+      <MosqueSkyline className="pointer-events-none absolute -bottom-1 left-0 h-24 w-full" opacity={0.34} />
       <LeafBranch variant="medium" className="pointer-events-none absolute -left-4 -top-4 h-40 w-28" opacity={0.55} />
       <LeafBranch variant="pair" className="pointer-events-none absolute -right-3 bottom-24 h-24 w-20" flip opacity={0.45} />
       <div className="relative mb-3 flex items-center justify-between">

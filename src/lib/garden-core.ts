@@ -150,6 +150,14 @@ export const SEASON_PALETTE: Record<Season, SeasonPalette> = {
   winter: { skyTop: "#efe6d1", skyBottom: "#faf4e6", ground: "#c2b184", groundDeep: "#a7956a", accent: "#c9a44d", leaf: "#8fa87a", leaf2: "#77905f" },
 };
 
+/** Same seasons, drawn for the dark theme: dark sky, deep ground, muted gold. */
+export const SEASON_PALETTE_DARK: Record<Season, SeasonPalette> = {
+  spring: { skyTop: "#1C2B23", skyBottom: "#24382C", ground: "#2E4A36", groundDeep: "#24392B", accent: "#B99A55", leaf: "#4E7350", leaf2: "#3E5C42" },
+  summer: { skyTop: "#1B2A24", skyBottom: "#223429", ground: "#2C4A33", groundDeep: "#233B29", accent: "#C9A44D", leaf: "#4C7350", leaf2: "#3C5C40" },
+  autumn: { skyTop: "#2A2620", skyBottom: "#332C22", ground: "#4A3F28", groundDeep: "#3A3220", accent: "#B0813F", leaf: "#7A6636", leaf2: "#63532C" },
+  winter: { skyTop: "#1E2427", skyBottom: "#252B2B", ground: "#3A3730", groundDeep: "#2E2C27", accent: "#A8894C", leaf: "#56684F", leaf2: "#46553F" },
+};
+
 /* ================= State ================= */
 
 export function defaultGardenState(now = new Date()): GardenState {

@@ -68,6 +68,7 @@ function GardenPage() {
   const [log, setLog] = useState<PrayerLog>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [dark, setDark] = useState(false);
 
   const t = useCallback((k: keyof typeof T) => T[k][lang], [lang]);
 
@@ -78,6 +79,7 @@ function GardenPage() {
       l = st.lang;
       // The garden route is opened directly (not through the home shell), so it
       // applies the stored theme itself - same as the assistant route does.
+      setDark(!!st.dark);
       document.documentElement.classList.toggle("dark", !!st.dark);
       document.documentElement.lang = st.lang;
       document.documentElement.dir = st.lang === "ar" ? "rtl" : "ltr";
@@ -187,6 +189,7 @@ function GardenPage() {
               onSlotTap={selected ? onSlotTap : undefined}
               placementMode={!!selected}
               selectedFlower={selected}
+              dark={dark}
             />
             <LeafBranch variant="medium" className="pointer-events-none absolute -left-2 bottom-0 h-44 w-32" opacity={0.75} />
             <LeafBranch variant="medium" className="pointer-events-none absolute -right-2 top-8 h-36 w-28" flip opacity={0.65} />

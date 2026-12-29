@@ -244,23 +244,22 @@ export function SproutArt({ className = "h-12 w-12" }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
       {/* soil shadow */}
-      <ellipse cx="32" cy="55" rx="13" ry="3.4" fill="var(--leaf-3)" opacity=".35" />
+      <ellipse cx="32" cy="56" rx="14" ry="3.2" fill="var(--leaf-3)" opacity=".3" />
       {/* stem */}
-      <path d="M32 54 C 31 44 31 34 33 24" stroke="var(--leaf-1)" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M32 55 C 30 46 30 34 33 22" stroke="var(--leaf-1)" strokeWidth="2.8" strokeLinecap="round" />
       {/* left leaf */}
-      <path d="M32 44 C 24 43 18 38 16 30 C 25 30 31 35 32 44 Z" fill="var(--leaf-2)" />
+      <path d="M31 47 C 21 46 12 39 9 28 C 21 27 29 34 31 47 Z" fill="var(--leaf-2)" />
+      <path d="M30 45 C 24 40 17 34 12 29" stroke="var(--leaf-1)" strokeWidth="1.2" strokeLinecap="round" opacity=".45" />
       {/* right leaf */}
-      <path d="M33 36 C 34 27 40 21 48 19 C 47 28 41 34 33 36 Z" fill="var(--leaf-1)" />
+      <path d="M33 39 C 34 27 42 18 53 15 C 52 27 44 35 33 39 Z" fill="var(--leaf-1)" />
+      <path d="M34 38 C 40 32 46 25 51 18" stroke="var(--leaf-soft)" strokeWidth="1.2" strokeLinecap="round" opacity=".5" />
       {/* top bud leaf */}
-      <path d="M33 26 C 30 19 33 12 39 8 C 41 15 39 22 33 26 Z" fill="var(--leaf-2)" />
-      <path d="M33 24 C 33 18 35 13 38 10" stroke="var(--leaf-vein)" strokeWidth="1" strokeLinecap="round" opacity=".6" />
+      <path d="M33 26 C 29 17 33 8 42 4 C 44 14 41 22 33 26 Z" fill="var(--leaf-2)" />
     </svg>
   );
 }
 
-/* ---------------- mosque skyline (qibla card backdrop) ---------------- */
-
-export function MosqueSkyline({ className = "", opacity = 0.16 }: { className?: string; opacity?: number }) {
+export function MosqueSkyline({ className = "", opacity = 0.34 }: { className?: string; opacity?: number }) {
   return (
     <svg viewBox="0 0 220 90" preserveAspectRatio="none" className={className} fill="none" aria-hidden="true" style={{ opacity }}>
       <path
