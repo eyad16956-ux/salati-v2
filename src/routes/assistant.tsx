@@ -112,7 +112,7 @@ function TrialChat() {
   return (
     <div className="relative isolate flex min-h-screen flex-col bg-background text-foreground" dir="rtl">
       <BotanicalBackdrop />
-      <header className="sticky top-0 z-20 flex items-center justify-between overflow-hidden border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
+      <header className="sticky top-0 z-20 flex items-center justify-between overflow-hidden border-b border-border bg-card/80 px-4 py-3 backdrop-blur dark:bg-background/85">
         <LeafSpray className="pointer-events-none absolute -top-10 -left-10 h-32 w-32" opacity={0.3} />
         <LeafBlade className="pointer-events-none absolute -bottom-6 right-16 h-16 w-16" fill="var(--leaf-gold)" opacity={0.22} />
         <div className="relative flex items-center gap-2">
@@ -129,7 +129,7 @@ function TrialChat() {
         </Link>
       </header>
 
-      <div className="border-b border-gold/40 bg-card px-4 py-2 text-center text-[11px] text-foreground">
+      <div className="border-b border-gold/40 bg-card px-4 py-2 dark:border-gold/25 dark:bg-transparent text-center text-[11px] text-foreground">
         سجّل الدخول لتحفظ محادثاتك وتحصل على تجربة كاملة بدون حدود ·{" "}
         <button onClick={() => navigate({ to: "/auth" })} className="font-bold text-primary underline">تسجيل الدخول</button>
       </div>
@@ -350,7 +350,7 @@ function ChatShell({ userId }: { userId: string }) {
       {/* Main */}
       <div className="flex min-h-screen flex-1 flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-20 flex items-center justify-between overflow-hidden border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
+        <header className="sticky top-0 z-20 flex items-center justify-between overflow-hidden border-b border-border bg-card/80 px-4 py-3 backdrop-blur dark:bg-background/85">
           <LeafSpray className="pointer-events-none absolute -top-10 -left-10 h-32 w-32" opacity={0.3} />
           <LeafBlade className="pointer-events-none absolute -bottom-6 right-16 h-16 w-16" fill="var(--leaf-gold)" opacity={0.22} />
           <div className="relative flex items-center gap-2">
