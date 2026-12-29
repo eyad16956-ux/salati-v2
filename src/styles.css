@@ -549,6 +549,7 @@
   --ram-ink-soft: #6A5C72;
   --ram-on-lav: #392456;
   --ram-on-deep: #FBF5EA;
+  --ram-cell: #F7F1E3;      /* خلفية خلية جوّه كارت */
 
   /* app tokens, retuned — the cream background stays exactly as it was */
   --background: #F7EFE5;
@@ -633,6 +634,7 @@
   --ram-lav: #2E2142;
   --ram-on-lav: #E9DFF3;
   --ram-on-deep: #FBF5EA;
+  --ram-cell: #2A1E3C;
 }
 
 /* the swap between modes is a fade, not a flash */

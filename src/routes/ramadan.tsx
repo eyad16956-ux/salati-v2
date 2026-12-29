@@ -412,7 +412,7 @@ function KhatmaCard({ ar, quran, setQuran, daysLeft, flash }: {
               className="flex h-10 items-center justify-center rounded-xl text-[12px] font-black transition-colors"
               style={isDone
                 ? { background: "var(--ram-deep)", color: "var(--ram-on-deep)", border: "1px solid var(--ram-gold)" }
-                : { background: "var(--background)", color: "var(--ram-ink)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
+                : { background: "var(--ram-cell)", color: "var(--ram-ink)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
             >
               {isDone ? <CheckCircle2 className="h-3.5 w-3.5" /> : j}
             </button>
@@ -462,7 +462,7 @@ function ChallengesCard({ ar, log, setLog, today }: {
                 className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start transition-colors"
                 style={on
                   ? { background: "color-mix(in srgb, var(--ram-gold) 16%, var(--card))", border: "1px solid color-mix(in srgb, var(--ram-gold) 45%, transparent)" }
-                  : { background: "var(--background)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
+                  : { background: "var(--ram-cell)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
               >
                 {on
                   ? <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: "var(--ram-gold-ink)" }} />
@@ -490,7 +490,7 @@ function ChallengesCard({ ar, log, setLog, today }: {
               className="rounded-full px-3 py-1.5 text-[11px] font-bold"
               style={on
                 ? { background: "var(--ram-deep)", color: "var(--ram-on-deep)" }
-                : { background: "var(--background)", color: "var(--ram-ink)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
+                : { background: "var(--ram-cell)", color: "var(--ram-ink)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
             >
               {on ? "✓ " : ""}{ar ? x.ar : x.en}
             </button>
@@ -500,11 +500,11 @@ function ChallengesCard({ ar, log, setLog, today }: {
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="rounded-2xl px-3 py-2 text-center" style={{ background: "var(--ram-lav)" }}>
-          <div className="text-[16px] font-black" style={{ color: "var(--ram-deep)" }}>{achievements}</div>
+          <div className="text-[16px] font-black" style={{ color: "var(--ram-on-lav)" }}>{achievements}</div>
           <div className="text-[10px]" style={{ color: "var(--muted-foreground)" }}>{ar ? "يوم كامل" : "full days"}</div>
         </div>
         <div className="rounded-2xl px-3 py-2 text-center" style={{ background: "var(--ram-lav)" }}>
-          <div className="text-[16px] font-black" style={{ color: "var(--ram-deep)" }}>{ticks}</div>
+          <div className="text-[16px] font-black" style={{ color: "var(--ram-on-lav)" }}>{ticks}</div>
           <div className="text-[10px]" style={{ color: "var(--muted-foreground)" }}>{ar ? "إنجاز متسجل" : "achievements"}</div>
         </div>
       </div>
