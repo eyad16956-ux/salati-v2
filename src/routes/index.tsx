@@ -5,7 +5,7 @@ import {
   Calendar, TrendingUp, Flame, Loader2, RefreshCw, Volume2, VolumeX, X, Languages,
   Menu, Shield, Lock, Users, Send, Activity, LogOut, Home as HomeIcon,
   Star, Trophy, Share2, Heart, Sparkles, Target, Smile, BookOpen, Quote, Lightbulb,
-  RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft
+  RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
@@ -14,27 +14,34 @@ import { EGYPT_CITIES } from "@/lib/cities";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
 import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
+import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafSpray } from "@/components/botanical";
 
 function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
   const { stage, pct, next } = stageProgress(growthPoints(log));
   const s = STAGES[Math.max(0, stage - 1)] ?? STAGES[0];
   return (
-    <Link to="/garden" className="mb-4 flex items-center gap-3 rounded-3xl border border-border bg-card p-4 shadow-sm transition-all hover:bg-accent">
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-        <Sprout className="h-6 w-6" />
+    <Link to="/garden" className="mb-4 flex items-center gap-3 rounded-[26px] border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-all hover:bg-accent">
+      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full" style={{ background: "var(--leaf-soft)" }}>
+        <Sprout className="h-7 w-7" style={{ color: "var(--leaf-2)" }} strokeWidth={2} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-black text-foreground">
-          {lang === "ar" ? "حديقة الالتزام" : "Consistency Garden"} · {lang === "ar" ? s.ar : s.en}
+          {lang === "ar" ? "حديقة الالتزام" : "Consistency Garden"}
         </span>
-        <span className="mt-1.5 block h-2 overflow-hidden rounded-full bg-muted">
-          <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round(pct * 100)}%` }} />
+        <span className="mt-0.5 block text-[11px] text-muted-foreground">
+          {lang === "ar" ? s.ar : s.en}
+        </span>
+        <span className="mt-2 block h-2 overflow-hidden rounded-full bg-muted">
+          <span className="block h-full rounded-full" style={{ width: `${Math.round(pct * 100)}%`, background: "linear-gradient(90deg, var(--leaf-2), var(--leaf-3))" }} />
         </span>
         <span className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
           <span>{next ? (lang === "ar" ? `التالي: ${next.ar}` : `Next: ${next.en}`) : (lang === "ar" ? "حديقتك مزهرة بالكامل" : "Fully flourishing")}</span>
-          <span className="font-bold text-primary">{Math.round(pct * 100)}%</span>
+          <span className="font-bold" style={{ color: "var(--leaf-2)" }}>{Math.round(pct * 100)}%</span>
         </span>
       </span>
+      {lang === "ar"
+        ? <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" />
+        : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
     </Link>
   );
 }
@@ -615,7 +622,8 @@ function SalahApp() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="relative isolate min-h-screen bg-background pb-24">
+      <BotanicalBackdrop />
       <TopBar
         settings={settings} setSettings={setSettings} loc={loc}
         onRefresh={refresh} loading={loading}
@@ -697,29 +705,21 @@ function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: 
   useEffect(() => setMounted(true), []);
   return (
     <header className="sticky top-0 z-20 overflow-hidden" style={{ background: "linear-gradient(135deg, #0E3B2E 0%, #14513C 55%, #0E3B2E 100%)" }}>
-      <svg aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-0 h-full w-40 opacity-[.22]" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMid slice" fill="none">
-        <path d="M200 10 C 150 26 120 58 108 108 C 150 88 182 58 200 10 Z" fill="#C9A44D" opacity=".55" />
-        <path d="M176 96 C 146 96 124 78 116 48 C 146 52 168 70 176 96 Z" fill="#FDF7E7" opacity=".35" />
-        <path d="M120 118 C 96 106 86 84 92 60 C 112 74 122 96 120 118 Z" fill="#C9A44D" opacity=".30" />
-      </svg>
-      <div className="relative mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onOpenMenu}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#FDF7E7]/85 transition-colors hover:bg-white/10"
-            aria-label="Open menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl" style={{ background: "rgba(253,247,231,.12)", border: "1px solid rgba(201,164,77,.45)" }}>
-            <Moon className="h-5 w-5" style={{ color: "#C9A44D" }} strokeWidth={2.4} />
-          </div>
-          <div className="leading-tight">
-            <div className="text-lg font-black" style={{ color: "#FDF7E7" }}>{t("appName", settings.lang)}</div>
-            <div className="text-[10px]" style={{ color: "rgba(253,247,231,.62)" }}>{t("tagline", settings.lang)}</div>
-          </div>
-        </div>
-        <div className="flex items-center gap-1">
+      <LeafSpray className="pointer-events-none absolute -bottom-10 -left-8 h-32 w-32" opacity={0.15} />
+      <LeafBlade className="pointer-events-none absolute -top-5 right-16 h-20 w-20" fill="var(--leaf-gold)" opacity={0.16} />
+      <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-2.5">
+        <button
+          onClick={onOpenMenu}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#FDF7E7]/85 transition-colors hover:bg-white/10"
+          aria-label="Open menu"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <BrandLogo
+          name={t("appName", settings.lang)}
+          subtitle={settings.lang === "ar" ? "Salati" : t("tagline", settings.lang)}
+        />
+        <div className="flex shrink-0 items-center gap-1">
           {loc && (
             <button onClick={onRefresh} disabled={loading}
               className="flex h-9 w-9 items-center justify-center rounded-full text-[#FDF7E7]/80 transition-colors hover:bg-white/10 disabled:opacity-50"
@@ -792,23 +792,38 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
   const moodObj = mood ? MOODS.find(m => m.id === mood) : null;
   return (
     <div className="space-y-4">
-      {/* Greeting */}
-      <div className="px-1 pt-2 text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
-        <div className="text-xs text-muted-foreground">{t("greeting", lang)}</div>
-        <div className="text-xl font-bold text-foreground min-h-[1.75rem]">
-          {mounted ? now.toLocaleDateString(lang === "ar" ? "ar-SA" : "en-US", { weekday: "long", day: "numeric", month: "long" }) : ""}
+      {/* Greeting banner */}
+      <div
+        className="relative overflow-hidden rounded-[28px] px-5 pb-8 pt-5 shadow-[0_20px_46px_-30px_rgba(14,59,46,.85)]"
+        style={{ background: "linear-gradient(145deg, #175842 0%, #0E3B2E 58%, #0A2A21 100%)" }}
+      >
+        <LeafBlade className="pointer-events-none absolute -right-6 -top-8 h-32 w-32" fill="#2E7D5F" opacity={0.4} />
+        <LeafSpray className="pointer-events-none absolute -bottom-12 -left-10 h-40 w-40" opacity={0.35} />
+        <svg aria-hidden="true" viewBox="0 0 220 60" preserveAspectRatio="none" fill="none"
+             className="pointer-events-none absolute bottom-0 right-0 h-14 w-52">
+          <path d="M0 54 C 60 26 140 20 220 34" stroke="#C9A44D" strokeWidth="1.6" opacity=".5" />
+          <path d="M0 62 C 60 38 140 32 220 46" stroke="#C9A44D" strokeWidth="1" opacity=".26" />
+        </svg>
+        <div className="relative text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
+          <div className="text-xs" style={{ color: "rgba(253,247,231,.72)" }}>{t("greeting", lang)}</div>
+          <div className="mt-1 text-xl font-bold min-h-[1.75rem]" style={{ color: "#FDF7E7" }}>
+            {mounted ? now.toLocaleDateString(lang === "ar" ? "ar-SA" : "en-US", { weekday: "long", day: "numeric", month: "long" }) : ""}
+          </div>
+          {mounted && (() => {
+            const h = hijriInfo(now);
+            if (!h.day) return null;
+            return (
+              <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-bold" dir={lang === "ar" ? "rtl" : "ltr"} style={{ color: "#E6C87C" }}>
+                <Calendar className="h-3 w-3" strokeWidth={2} />
+                <span>
+                  {lang === "ar"
+                    ? `${h.weekdayAr} ${h.day} ${h.monthAr} ${h.year} هـ`
+                    : `${h.weekdayEn}, ${h.day} ${h.monthEn} ${h.year} AH`}
+                </span>
+              </div>
+            );
+          })()}
         </div>
-        {mounted && (() => {
-          const h = hijriInfo(now);
-          if (!h.day) return null;
-          return (
-            <div className="mt-0.5 text-[11px] font-bold text-gold" dir={lang === "ar" ? "rtl" : "ltr"}>
-              {lang === "ar"
-                ? `${h.weekdayAr} ${h.day} ${h.monthAr} ${h.year} هـ`
-                : `${h.weekdayEn}, ${h.day} ${h.monthEn} ${h.year} AH`}
-            </div>
-          );
-        })()}
       </div>
 
       {mounted && <RamadanBanner lang={lang} times={times} />}
@@ -818,8 +833,12 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
       {/* Next prayer hero */}
       <div className="relative overflow-hidden rounded-3xl p-7 text-center text-primary-foreground shadow-[var(--shadow-glow)]"
            style={{ background: "var(--gradient-primary)" }}>
-        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
-        <div className="absolute -left-8 -bottom-8 h-32 w-32 rounded-full bg-white/5" />
+        <LeafBlade className="pointer-events-none absolute -right-8 -top-8 h-28 w-28" fill="#FDF7E7" opacity={0.13} />
+        <LeafSpray className="pointer-events-none absolute -bottom-10 -left-8 h-32 w-32" opacity={0.18} />
+        <svg aria-hidden="true" viewBox="0 0 220 60" preserveAspectRatio="none" fill="none"
+             className="pointer-events-none absolute bottom-0 left-0 h-12 w-44 opacity-60">
+          <path d="M0 40 C 60 22 140 30 220 52" stroke="#C9A44D" strokeWidth="1.4" opacity=".5" />
+        </svg>
         <div className="relative">
           <div className="text-xs uppercase tracking-widest opacity-80">{t("nextPrayer", lang)}</div>
           {loading ? (
@@ -888,7 +907,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
 
       {/* Reminder */}
       <div className="flex items-center gap-3 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-right">
-        <div className="text-2xl">🤍</div>
+        <Heart className="h-6 w-6 shrink-0" style={{ color: "var(--leaf-2)" }} strokeWidth={1.8} />
         <p className="flex-1 text-sm font-medium text-foreground/90">{reminder}</p>
       </div>
 
@@ -1305,7 +1324,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; lang: "ar" | "en" }) {
   const navigate = useNavigate();
   const items: { id: Tab | "assistant"; icon: any; label: string; onClick?: () => void }[] = [
-    { id: "home", icon: Moon, label: t("home", lang) },
+    { id: "home", icon: HomeIcon, label: t("home", lang) },
     { id: "dhikr", icon: Hand, label: t("dhikrTitle", lang) },
     { id: "assistant", icon: Sparkles, label: lang === "ar" ? ASSISTANT_NAME : "Bayan", onClick: () => navigate({ to: "/assistant" }) },
     { id: "calendar", icon: Calendar, label: t("calendar", lang) },
@@ -1318,12 +1337,16 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
           const active = tab === it.id;
           return (
             <button key={it.id} onClick={() => it.onClick ? it.onClick() : setTab(it.id as Tab)}
-              className="flex flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[20px] px-1 transition-all"
-              style={active
-                ? { background: "var(--primary)", color: "var(--primary-foreground)" }
-                : { color: "var(--muted-foreground)" }}>
-              <it.icon className="h-5 w-5" />
-              <span className="w-full truncate text-center text-[10px] font-bold leading-none">{it.label}</span>
+              className="flex flex-1 flex-col items-center justify-center gap-1 overflow-hidden px-1 transition-all">
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-full transition-all"
+                style={active
+                  ? { background: "var(--primary)", color: "var(--primary-foreground)", boxShadow: "0 8px 16px -8px rgba(14,59,46,.75)" }
+                  : { color: "var(--muted-foreground)" }}>
+                <it.icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.2 : 1.7} />
+              </span>
+              <span className="w-full truncate text-center text-[10px] font-bold leading-none"
+                style={{ color: active ? "var(--primary)" : "var(--muted-foreground)" }}>{it.label}</span>
             </button>
           );
         })}
@@ -2100,7 +2123,16 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
         {/* outer glow */}
         <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-gold/30 via-transparent to-primary/30 blur-2xl" />
         {/* dial */}
-        <div className="relative flex h-40 w-40 items-center justify-center rounded-full border-2 border-gold/40 bg-background/70 shadow-inner">
+        <div className="relative flex h-40 w-40 items-center justify-center rounded-full border-2 border-gold/50 bg-background/70 shadow-inner">
+          <svg aria-hidden="true" viewBox="0 0 160 160" fill="none" className="pointer-events-none absolute inset-0 h-full w-full">
+            <circle cx="80" cy="80" r="77" stroke="var(--leaf-gold)" strokeWidth="2.5" opacity=".5" />
+            <circle cx="80" cy="80" r="69" stroke="var(--leaf-gold)" strokeWidth="1" opacity=".35" strokeDasharray="2 7" />
+            {Array.from({ length: 60 }, (_, i) => (
+              <line key={i} x1="80" y1="5" x2="80" y2={i % 5 === 0 ? "14" : "10"}
+                stroke="var(--leaf-gold)" strokeWidth={i % 5 === 0 ? 1.8 : 1}
+                opacity={i % 5 === 0 ? ".55" : ".3"} transform={`rotate(${i * 6} 80 80)`} />
+            ))}
+          </svg>
           {/* cardinals */}
           <span className="absolute top-2 text-[10px] font-bold text-muted-foreground">N</span>
           <span className="absolute bottom-2 text-[10px] font-bold text-muted-foreground">S</span>

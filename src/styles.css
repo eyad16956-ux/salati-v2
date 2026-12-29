@@ -66,6 +66,15 @@
   --shadow-soft: 0 10px 40px -10px oklch(0.48 0.09 150 / 0.18);
   --shadow-card: 0 4px 24px -8px oklch(0.3 0.05 150 / 0.12);
   --shadow-glow: 0 20px 60px -20px oklch(0.48 0.09 150 / 0.35);
+
+  /* botanical graphics layer */
+  --leaf-1: #14513C;
+  --leaf-2: #2E7D5F;
+  --leaf-3: #7C9A5B;
+  --leaf-gold: #C9A44D;
+  --leaf-vein: rgba(253, 247, 231, 0.55);
+  --leaf-soft: #E7EFE3;
+  --leaf-badge: #FDF7E7;
 }
 
 .dark {
@@ -90,6 +99,14 @@
   --border: #2C3639;
   --input: #2C3639;
   --ring: #2E7D5F;
+
+  --leaf-1: #2E7D5F;
+  --leaf-2: #3F8F6C;
+  --leaf-3: #6E8F5A;
+  --leaf-gold: #D8B45F;
+  --leaf-vein: rgba(18, 24, 26, 0.45);
+  --leaf-soft: #26332C;
+  --leaf-badge: #F3EFE3;
 }
 
 @layer base {

@@ -6,6 +6,7 @@ import bayanIcon from "@/assets/bayan-icon.jpg";
 import {
   Send, Loader2, Plus, Trash2, Menu, ArrowRight, LogOut, MessageCircle,
 } from "lucide-react";
+import { BotanicalBackdrop, LeafBlade, LeafSpray } from "@/components/botanical";
 
 export const Route = createFileRoute("/assistant")({ component: AssistantPage });
 
@@ -100,9 +101,12 @@ function TrialChat() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground" dir="rtl">
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
-        <div className="flex items-center gap-2">
+    <div className="relative isolate flex min-h-screen flex-col bg-background text-foreground" dir="rtl">
+      <BotanicalBackdrop />
+      <header className="sticky top-0 z-20 flex items-center justify-between overflow-hidden border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
+        <LeafSpray className="pointer-events-none absolute -top-10 -left-10 h-32 w-32" opacity={0.3} />
+        <LeafBlade className="pointer-events-none absolute -bottom-6 right-16 h-16 w-16" fill="var(--leaf-gold)" opacity={0.22} />
+        <div className="relative flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-primary/10">
             <img src={bayanIcon} alt="بيان" className="h-9 w-9 rounded-full object-cover" />
           </div>
@@ -152,8 +156,9 @@ function TrialChat() {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 border-t border-border bg-card/90 p-3 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-end gap-2">
+      <div className="fixed bottom-0 left-0 right-0 overflow-hidden border-t border-border bg-card/90 p-3 backdrop-blur">
+        <LeafSpray className="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32" opacity={0.22} />
+        <div className="relative mx-auto flex max-w-2xl items-end gap-2">
           <textarea
             ref={inputRef}
             value={input}
@@ -288,7 +293,8 @@ function ChatShell({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground" dir="rtl">
+    <div className="relative isolate flex min-h-screen bg-background text-foreground" dir="rtl">
+      <BotanicalBackdrop />
       {/* Sidebar */}
       <aside className={`fixed inset-y-0 right-0 z-40 w-72 transform border-l border-border bg-card p-4 transition-transform md:static md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "translate-x-full md:translate-x-0"}`}>
         <div className="mb-4 flex items-center justify-between">
@@ -335,8 +341,10 @@ function ChatShell({ userId }: { userId: string }) {
       {/* Main */}
       <div className="flex min-h-screen flex-1 flex-col">
         {/* Header */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
-          <div className="flex items-center gap-2">
+        <header className="sticky top-0 z-20 flex items-center justify-between overflow-hidden border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
+          <LeafSpray className="pointer-events-none absolute -top-10 -left-10 h-32 w-32" opacity={0.3} />
+          <LeafBlade className="pointer-events-none absolute -bottom-6 right-16 h-16 w-16" fill="var(--leaf-gold)" opacity={0.22} />
+          <div className="relative flex items-center gap-2">
             <button onClick={() => setSidebarOpen(true)} className="md:hidden">
               <Menu className="h-5 w-5" />
             </button>
@@ -380,8 +388,9 @@ function ChatShell({ userId }: { userId: string }) {
         </div>
 
         {/* Composer */}
-        <div className="fixed bottom-0 left-0 right-0 md:right-72 border-t border-border bg-card/90 p-3 backdrop-blur">
-          <div className="mx-auto flex max-w-2xl items-end gap-2">
+        <div className="fixed bottom-0 left-0 right-0 overflow-hidden border-t border-border bg-card/90 p-3 backdrop-blur md:right-72">
+          <LeafSpray className="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32" opacity={0.22} />
+          <div className="relative mx-auto flex max-w-2xl items-end gap-2">
             <textarea
               ref={inputRef}
               value={input}
