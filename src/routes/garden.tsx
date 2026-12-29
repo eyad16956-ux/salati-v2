@@ -195,8 +195,8 @@ function GardenPage() {
           </Link>
 
           <div className="flex items-center justify-center gap-2.5">
-            <MihrabArch className="h-12 w-10 shrink-0" gold="#C6A45A" wash="#F8F2E5">
-              <img src={salatiLogo} alt="" className="h-full w-full object-cover" />
+            <MihrabArch className="h-[52px] w-[44px] shrink-0" gold="#C6A45A" wash="#F8F2E5">
+              <img src={salatiLogo} alt="" className="h-full w-full scale-[.82] object-contain" />
             </MihrabArch>
             <h1 className="text-[16px] font-bold leading-tight text-[#F8F2E5]">{t("title")}</h1>
           </div>
@@ -218,8 +218,8 @@ function GardenPage() {
               className="pointer-events-none absolute -end-4 -top-3 h-24 w-20 opacity-[.22]"
             />
             <div className="relative flex items-center gap-3.5">
-              <MihrabArch className="h-[132px] w-[104px] shrink-0">
-                <img src={heroArt} alt="" className="h-full w-full object-contain p-2" />
+              <MihrabArch className="h-[148px] w-[116px] shrink-0">
+                <img src={heroArt} alt="" className="h-full w-full scale-[1.14] object-contain" />
               </MihrabArch>
 
               <div className="min-w-0 flex-1">
@@ -267,8 +267,7 @@ function GardenPage() {
               selectedFlower={selected}
               dark={dark}
             />
-            <LeafBranch variant="medium" className="pointer-events-none absolute -left-2 bottom-0 h-44 w-32" opacity={0.75} />
-            <LeafBranch variant="medium" className="pointer-events-none absolute -right-2 top-8 h-36 w-28" flip opacity={0.65} />
+
           </div>
         </section>
 

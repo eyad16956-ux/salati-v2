@@ -1,9 +1,10 @@
 // SSR-safe SVG garden scene. Pure presentation — season/stage come in as props
 // (computed client-side by the parent); no browser APIs at module or render scope.
 import {
-  FLOWERS, GARDEN_SLOTS, SEASON_PALETTE, SEASON_PALETTE_DARK, STAGES,
-  type FlowerDef, type Season, type SeasonPalette,
+  GARDEN_SLOTS, SEASON_PALETTE, SEASON_PALETTE_DARK, STAGES,
+  type Season, type SeasonPalette,
 } from "@/lib/garden-core";
+import { FLOWER_ART, STAGE_ART } from "@/lib/flower-art";
 
 export interface GardenSceneProps {
   stage: number;
@@ -19,128 +20,129 @@ export interface GardenSceneProps {
 
 /** Front slots render larger than back slots (depth). */
 const SLOT_SCALE: Record<string, number> = {
-  "back-center": 0.65, "back-left": 0.7, "back-right": 0.7,
-  "far-left": 0.8, "far-right": 0.8,
-  "mid-left": 0.85, "mid-right": 0.85,
-  "front-left": 1, "front-right": 1, "front-center": 1,
+  "back-center": 0.72, "back-left": 0.78, "back-right": 0.78,
+  "far-left": 0.86, "far-right": 0.86,
+  "mid-left": 0.92, "mid-right": 0.92,
+  "front-left": 1, "front-right": 1, "front-center": 1.06,
 };
 
-function FlowerGlyph({ def, x, y, s = 1 }: { def: FlowerDef; x: number; y: number; s?: number }) {
+const GOLD_LIGHT = "#C6A45A";
+const GOLD_DARK = "#D6B76B";
+
+/** A watercolour sprig: one stem, paired almond leaves. Decoration only. */
+function Sprig({
+  x, y, s = 1, flip = false, leaf, leaf2, gold,
+}: { x: number; y: number; s?: number; flip?: boolean; leaf: string; leaf2: string; gold: string }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <g className="garden-sway">
-        <path d="M0 13 C 0 8 0 4 0 0" stroke="#5f8f4a" strokeWidth={1.6} fill="none" strokeLinecap="round" />
-        <ellipse cx={-3.5} cy={9} rx={3.2} ry={1.5} fill="#5f8f4a" transform="rotate(-25 -3.5 9)" />
-        {Array.from({ length: def.petals }, (_, i) => (i * 360) / def.petals).map((a) => (
-          <ellipse
-            key={a} cx={0} cy={-6.5} rx={3.6} ry={6.2}
-            fill={def.petal} stroke={def.petalDeep} strokeWidth={0.5}
-            transform={`rotate(${a})`}
-          />
-        ))}
-        <circle r={3} fill={def.center} stroke={def.petalDeep} strokeWidth={0.4} />
-      </g>
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} opacity=".9">
+      <path d="M0 0 C -2 -10 -6 -20 -14 -30" stroke={gold} strokeWidth=".9" fill="none" strokeLinecap="round" opacity=".7" />
+      {[
+        [-3, -8, -1, 9],
+        [-5.5, -15, 1, 8],
+        [-8.5, -22, -1, 7],
+        [-11.5, -28, 1, 5.5],
+      ].map(([cx, cy, side, len], i) => (
+        <ellipse
+          key={i}
+          cx={cx + side * len * 0.55}
+          cy={cy}
+          rx={len}
+          ry={len * 0.42}
+          fill={i % 2 ? leaf : leaf2}
+          transform={`rotate(${side * -28} ${cx} ${cy})`}
+          opacity=".85"
+        />
+      ))}
     </g>
   );
 }
 
-function TreeGlyph({ x, y, s = 1, leaf, leaf2 }: { x: number; y: number; s?: number; leaf: string; leaf2: string }) {
+/** Gold trellis arch — the garden's structure once it matures. */
+function Trellis({ gold, opacity = 0.5 }: { gold: string; opacity?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path d="M-2.5 0 C -2 -10 -1.5 -18 -1 -24 L1 -24 C 1.5 -18 2 -10 2.5 0 Z" fill="#8a6642" />
-      <circle cy={-32} r={12} fill={leaf} />
-      <circle cx={-9} cy={-26} r={8.5} fill={leaf2} />
-      <circle cx={9} cy={-26} r={8.5} fill={leaf2} />
-      <circle cy={-38} r={8} fill={leaf} opacity={0.95} />
+    <g stroke={gold} fill="none" strokeLinecap="round" opacity={opacity}>
+      <path d="M134 198 L134 146 C 134 120 155 104 180 104 C 205 104 226 120 226 146 L226 198" strokeWidth="1.1" />
+      <path d="M140 198 L140 147 C 140 124 158 110 180 110 C 202 110 220 124 220 147 L220 198" strokeWidth=".5" />
+      {[124, 138, 152, 166, 180].map((yy) => (
+        <path key={yy} d={`M134 ${yy} L140 ${yy}`} strokeWidth=".5" />
+      ))}
+      {[124, 138, 152, 166, 180].map((yy) => (
+        <path key={`r${yy}`} d={`M220 ${yy} L226 ${yy}`} strokeWidth=".5" />
+      ))}
+      <circle cx="180" cy="100" r="2" strokeWidth=".9" />
     </g>
   );
 }
 
-function StageLayer({ stage, p, dark = false }: { stage: number; p: SeasonPalette; dark?: boolean }) {
+/** Soft watercolour leaf cluster, used to suggest growth without cartoon shapes. */
+function Cluster({ x, y, s = 1, leaf, leaf2 }: { x: number; y: number; s?: number; leaf: string; leaf2: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx="0" cy="1" rx="16" ry="8" fill={leaf} opacity=".4" />
+      <ellipse cx="-10" cy="-3" rx="11" ry="6" fill={leaf2} opacity=".45" />
+      <ellipse cx="10" cy="-2" rx="12" ry="5.5" fill={leaf} opacity=".38" />
+      <ellipse cx="0" cy="-7" rx="10" ry="5" fill={leaf2} opacity=".34" />
+      <ellipse cx="-4" cy="-12" rx="7" ry="3.6" fill={leaf} opacity=".28" />
+      <path d="M0 4 C -1 -4 -2 -10 -4 -16" stroke={leaf2} strokeWidth=".5" fill="none" opacity=".35" />
+    </g>
+  );
+}
+
+function StageLayer({ stage, p, gold, dark = false }: { stage: number; p: SeasonPalette; gold: string; dark?: boolean }) {
   const leaf = p.leaf, leaf2 = p.leaf2;
-  const trunk = dark ? "#5F4A34" : "#8a6642";
-  const stemCol = dark ? "#3F5F3E" : "#5f8f4a";
-  const cloud = dark ? "#2E3B33" : "#ffffff";
-  const pondFill = dark ? "#2A4149" : "#bcd9e8";
-  const pondEdge = dark ? "#35525C" : "#9cc2d6";
-  const bird = dark ? "#8B9A92" : "#5a6b5f";
-  const arch = dark ? "#8A7245" : "#c9a86b";
   return (
     <g>
-      {stage >= 6 && (
-        <g>
-          {/* garden arch */}
-          <path d="M150 204 L150 186 Q 180 172 210 186 L210 204" stroke={arch} strokeWidth={3} fill="none" strokeLinecap="round" />
-          {/* birds */}
-          <path d="M58 48 q 5 -5 10 0 q 5 -5 10 0" stroke={bird} strokeWidth={1.6} fill="none" strokeLinecap="round" />
-          <path d="M92 38 q 4 -4 8 0 q 4 -4 8 0" stroke={bird} strokeWidth={1.4} fill="none" strokeLinecap="round" />
-          {/* pond */}
-          <ellipse cx={52} cy={198} rx={22} ry={9} fill={pondFill} stroke={pondEdge} strokeWidth={1.5} />
-          <ellipse cx={58} cy={200} rx={6} ry={2.6} fill={leaf} />
-          <ellipse cx={44} cy={196} rx={4.5} ry={2} fill={leaf} />
-          {/* lanterns */}
-          <path d="M98 176 L98 164" stroke={trunk} strokeWidth={2} strokeLinecap="round" />
-          <circle cx={98} cy={161} r={3.6} fill="#f7d154" opacity={0.9} />
-          <path d="M262 176 L262 164" stroke={trunk} strokeWidth={2} strokeLinecap="round" />
-          <circle cx={262} cy={161} r={3.6} fill="#f7d154" opacity={0.9} />
-        </g>
-      )}
+      {/* stage 4+: the garden has structure — a gold trellis and soft leaf mass */}
+      {stage >= 4 && <Trellis gold={gold} opacity={stage >= 6 ? 0.55 : 0.4} />}
       {stage >= 4 && (
         <g>
-          {/* butterflies */}
-          <ellipse cx={132} cy={126} rx={3} ry={5} fill={p.accent} transform="rotate(25 132 126)" />
-          <ellipse cx={137} cy={126} rx={3} ry={5} fill={p.accent} transform="rotate(-25 137 126)" />
-          <ellipse cx={238} cy={94} rx={2.6} ry={4.4} fill={p.accent} opacity={0.9} transform="rotate(25 238 94)" />
-          <ellipse cx={242} cy={94} rx={2.6} ry={4.4} fill={p.accent} opacity={0.9} transform="rotate(-25 242 94)" />
-          <TreeGlyph x={112} y={214} s={0.72} leaf={leaf} leaf2={leaf2} />
-          <TreeGlyph x={248} y={214} s={0.72} leaf={leaf} leaf2={leaf2} />
-          <ellipse cx={62} cy={212} rx={13} ry={7.5} fill={leaf2} />
-          <ellipse cx={298} cy={212} rx={13} ry={7.5} fill={leaf2} />
+          <Cluster x={112} y={200} s={0.9} leaf={leaf} leaf2={leaf2} />
+          <Cluster x={248} y={200} s={0.9} leaf={leaf} leaf2={leaf2} />
+          {/* foliage growing through the arch so it reads as a rose arch, not a doorway */}
+          <Cluster x={152} y={199} s={0.62} leaf={leaf} leaf2={leaf2} />
+          <Cluster x={208} y={199} s={0.62} leaf={leaf} leaf2={leaf2} />
+          <Sprig x={132} y={198} s={0.7} leaf={leaf} leaf2={leaf2} gold={gold} />
+          <Sprig x={228} y={198} s={0.7} flip leaf={leaf} leaf2={leaf2} gold={gold} />
+          <Sprig x={130} y={196} s={0.55} leaf={leaf} leaf2={leaf2} gold={gold} />
         </g>
       )}
       {stage >= 5 && (
         <g>
-          <TreeGlyph x={180} y={212} s={1.02} leaf={leaf} leaf2={leaf2} />
-          {/* stepping-stone path */}
-          <ellipse cx={168} cy={232} rx={7} ry={3.4} fill={p.groundDeep} opacity={0.75} />
-          <ellipse cx={182} cy={222} rx={7} ry={3.4} fill={p.groundDeep} opacity={0.75} />
-          <ellipse cx={176} cy={212} rx={6.5} ry={3.2} fill={p.groundDeep} opacity={0.75} />
-          <ellipse cx={186} cy={203} rx={6} ry={3} fill={p.groundDeep} opacity={0.75} />
+          <Cluster x={88} y={212} s={1.05} leaf={leaf} leaf2={leaf2} />
+          <Cluster x={272} y={212} s={1.05} leaf={leaf} leaf2={leaf2} />
+          <Sprig x={40} y={214} s={0.9} leaf={leaf} leaf2={leaf2} gold={gold} />
+          <Sprig x={320} y={214} s={0.9} flip leaf={leaf} leaf2={leaf2} gold={gold} />
         </g>
       )}
-      {stage === 1 && (
+      {stage >= 6 && (
         <g>
-          <ellipse cx={180} cy={217} rx={20} ry={6} fill={p.groundDeep} opacity={0.7} />
-          <ellipse cx={180} cy={213} rx={9} ry={4.5} fill={dark ? "#4A3A28" : "#7a5b3e"} />
-          <circle cx={180} cy={209} r={2.6} fill={dark ? "#8A7A4E" : "#ead9a6"} />
+          {/* still pond drawn as a gold hairline oval, not a blue puddle */}
+          <ellipse cx={58} cy={206} rx={24} ry={8} fill={p.groundDeep} opacity=".55" />
+          <ellipse cx={58} cy={206} rx={24} ry={8} stroke={gold} strokeWidth=".7" fill="none" opacity=".55" />
+          <Sprig x={44} y={206} s={0.6} leaf={leaf} leaf2={leaf2} gold={gold} />
+          <Sprig x={74} y={206} s={0.55} flip leaf={leaf} leaf2={leaf2} gold={gold} />
+          {/* lanterns: small gold discs on hairline stems */}
+          <path d="M96 208 L96 190" stroke={gold} strokeWidth=".7" opacity=".5" />
+          <circle cx={96} cy={187} r={2.6} fill={gold} opacity={dark ? 0.75 : 0.85} />
+          <path d="M264 208 L264 190" stroke={gold} strokeWidth=".7" opacity=".5" />
+          <circle cx={264} cy={187} r={2.6} fill={gold} opacity={dark ? 0.75 : 0.85} />
         </g>
       )}
-      {stage === 2 && (
+
+      {/* stages 1-3: the approved growth plates, standing on a soft soil mound */}
+      {stage <= 3 && (
         <g>
-          <ellipse cx={180} cy={217} rx={20} ry={6} fill={p.groundDeep} opacity={0.7} />
-          <path d="M180 213 C 180 206 180 202 180 197" stroke={stemCol} strokeWidth={2.4} fill="none" strokeLinecap="round" />
-          <ellipse cx={173.5} cy={202} rx={6.5} ry={2.8} fill={leaf} transform="rotate(-28 173.5 202)" />
-          <ellipse cx={186.5} cy={202} rx={6.5} ry={2.8} fill={leaf2} transform="rotate(28 186.5 202)" />
+          <ellipse cx={180} cy={208} rx={26} ry={7} fill={p.groundDeep} opacity=".85" />
+          <ellipse cx={180} cy={208} rx={26} ry={7} stroke={gold} strokeWidth=".5" fill="none" opacity=".35" />
         </g>
       )}
+      {stage === 1 && <image href={STAGE_ART[1]} x={180 - 26} y={208 - 52} width={52} height={52} preserveAspectRatio="xMidYMax meet" />}
+      {stage === 2 && <image href={STAGE_ART[2]} x={180 - 32} y={208 - 66} width={64} height={66} preserveAspectRatio="xMidYMax meet" />}
+      {stage === 3 && <image href={STAGE_ART[3]} x={180 - 34} y={208 - 72} width={68} height={72} preserveAspectRatio="xMidYMax meet" />}
       {stage === 3 && (
         <g>
-          <ellipse cx={180} cy={217} rx={20} ry={6} fill={p.groundDeep} opacity={0.7} />
-          <path d="M180 213 C 180 204 180 198 180 192" stroke={stemCol} strokeWidth={2.6} fill="none" strokeLinecap="round" />
-          <ellipse cx={172} cy={206} rx={7} ry={3} fill={leaf} transform="rotate(-30 172 206)" />
-          <ellipse cx={188} cy={206} rx={7} ry={3} fill={leaf2} transform="rotate(30 188 206)" />
-          <ellipse cx={172.5} cy={198} rx={6} ry={2.6} fill={leaf2} transform="rotate(-26 172.5 198)" />
-          <ellipse cx={187.5} cy={198} rx={6} ry={2.6} fill={leaf} transform="rotate(26 187.5 198)" />
-          <circle cx={180} cy={190} r={2.8} fill={p.accent} />
-          <circle cx={160} cy={212} r={1.8} fill={p.accent} />
-          <circle cx={200} cy={212} r={1.8} fill={p.accent} />
-        </g>
-      )}
-      {stage >= 3 && (
-        <g>
-          <ellipse cx={70} cy={46} rx={22} ry={8} fill={cloud} opacity={dark ? 0.45 : 0.75} />
-          <ellipse cx={88} cy={42} rx={16} ry={7} fill={cloud} opacity={dark ? 0.45 : 0.75} />
-          <ellipse cx={252} cy={62} rx={18} ry={7} fill={cloud} opacity={dark ? 0.38 : 0.65} />
+          <Sprig x={128} y={210} s={0.55} leaf={leaf} leaf2={leaf2} gold={gold} />
+          <Sprig x={232} y={210} s={0.55} flip leaf={leaf} leaf2={leaf2} gold={gold} />
         </g>
       )}
     </g>
@@ -152,6 +154,7 @@ export function GardenScene({
   selectedFlower = null, className, dark = false,
 }: GardenSceneProps) {
   const p = (dark ? SEASON_PALETTE_DARK : SEASON_PALETTE)[season];
+  const gold = dark ? GOLD_DARK : GOLD_LIGHT;
   const s = Math.min(STAGES.length, Math.max(1, stage));
   const def = STAGES[s - 1];
   const interactive = !!onSlotTap;
@@ -159,21 +162,46 @@ export function GardenScene({
   return (
     <svg viewBox="0 0 360 240" className={className ?? "h-auto w-full"} role="img" aria-label={def.en}>
       <defs>
-        <linearGradient id="garden-sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="gs-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={p.skyTop} />
           <stop offset="100%" stopColor={p.skyBottom} />
         </linearGradient>
+        <linearGradient id="gs-ground" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={p.ground} />
+          <stop offset="100%" stopColor={p.groundDeep} />
+        </linearGradient>
+        <radialGradient id="gs-glow" cx="50%" cy="16%" r="62%">
+          <stop offset="0%" stopColor={dark ? "#12352A" : "#FFFDF6"} stopOpacity=".85" />
+          <stop offset="100%" stopColor={dark ? "#12352A" : "#FFFDF6"} stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <rect width="360" height="240" fill="url(#garden-sky)" />
-      <circle cx={316} cy={40} r={19} fill={dark ? "#E8CE86" : "#f7d154"} opacity={dark ? 0.1 : 0.25} />
-      <circle cx={316} cy={40} r={13} fill={dark ? "#E8CE86" : "#f7d154"} opacity={dark ? 0.42 : 0.9} />
-      <rect y={172} width="360" height="68" fill={p.ground} />
-      <rect y={198} width="360" height="42" fill={p.groundDeep} />
-      <StageLayer stage={s} p={p} dark={dark} />
+
+      {/* ivory sky with a soft wash of light */}
+      <rect width="360" height="240" fill="url(#gs-sky)" />
+      <rect width="360" height="240" fill="url(#gs-glow)" />
+
+      {/* gold sun: hairline rings, no flat disc */}
+      <circle cx={300} cy={44} r={13} fill={p.accent} opacity=".16" />
+      <circle cx={300} cy={44} r={13} stroke={gold} strokeWidth=".8" fill="none" opacity=".55" />
+      <circle cx={300} cy={44} r={24} stroke={gold} strokeWidth=".4" fill="none" opacity=".25" />
+
+      {/* ground: soft beige with a gold hairline horizon */}
+      <path d="M0 180 Q 90 172 180 176 T 360 174 L360 240 L0 240 Z" fill="url(#gs-ground)" />
+      <path d="M0 180 Q 90 172 180 176 T 360 174" stroke={gold} strokeWidth=".8" fill="none" opacity=".5" />
+      <path d="M0 214 Q 120 204 240 210 T 360 208 L360 240 L0 240 Z" fill={p.groundDeep} opacity=".45" />
+      {[24, 46, 68, 300, 322, 344].map((gx) => (
+        <path key={gx} d={`M${gx} 184 C ${gx - 2} 178 ${gx - 3} 174 ${gx - 1} 170`} stroke={p.leaf2} strokeWidth=".6" fill="none" opacity=".4" />
+      ))}
+
+      <StageLayer stage={s} p={p} gold={gold} dark={dark} />
+
       {GARDEN_SLOTS.map((slot) => {
         const fid = placements[slot.id] ?? null;
-        const fdef = fid ? FLOWERS.find((f) => f.id === fid) : undefined;
+        const art = fid ? FLOWER_ART[fid] : undefined;
         const here = fid === selectedFlower;
+        const scale = SLOT_SCALE[slot.id] ?? 1;
+        const h = 62 * scale;
+        const w = 46 * scale;
         return (
           <g
             key={slot.id}
@@ -181,10 +209,19 @@ export function GardenScene({
             style={interactive ? { cursor: "pointer" } : undefined}
           >
             {targeting && !fid && (
-              <circle cx={slot.x} cy={slot.y} r={11} fill="none" stroke={p.accent} strokeWidth={1.6} strokeDasharray="3 3" />
+              <circle cx={slot.x} cy={slot.y - 6} r={12} fill="none" stroke={gold} strokeWidth="1.4" strokeDasharray="3 3" opacity=".85" />
             )}
-            {targeting && here && <circle cx={slot.x} cy={slot.y} r={13} fill={p.accent} opacity={0.25} />}
-            {fdef && <FlowerGlyph def={fdef} x={slot.x} y={slot.y} s={SLOT_SCALE[slot.id] ?? 1} />}
+            {targeting && here && <circle cx={slot.x} cy={slot.y - 8} r={16} fill={gold} opacity={0.18} />}
+            {art && (
+              <image
+                href={art.tile}
+                x={slot.x - w / 2}
+                y={slot.y - h + 6}
+                width={w}
+                height={h}
+                preserveAspectRatio="xMidYMax meet"
+              />
+            )}
             {/* Always-on tap target so empty spots are clickable in placement mode too */}
             {interactive && <circle cx={slot.x} cy={slot.y} r={17} fill="transparent" />}
           </g>

@@ -144,18 +144,18 @@ export interface SeasonPalette {
 }
 
 export const SEASON_PALETTE: Record<Season, SeasonPalette> = {
-  spring: { skyTop: "#dcefd8", skyBottom: "#f4f9ee", ground: "#8fbf6f", groundDeep: "#6ea354", accent: "#e8d7a8", leaf: "#67a457", leaf2: "#548a44" },
-  summer: { skyTop: "#d8ecd8", skyBottom: "#f6f7e9", ground: "#7cb35e", groundDeep: "#5e9446", accent: "#f2c14e", leaf: "#5e9c4b", leaf2: "#4c8340" },
-  autumn: { skyTop: "#e9e4d3", skyBottom: "#f7f2e5", ground: "#b0a05e", groundDeep: "#8f7f45", accent: "#e9953c", leaf: "#a58a45", leaf2: "#8f7439" },
-  winter: { skyTop: "#efe6d1", skyBottom: "#faf4e6", ground: "#c2b184", groundDeep: "#a7956a", accent: "#c9a44d", leaf: "#8fa87a", leaf2: "#77905f" },
+  spring: { skyTop: "#FBF6E9", skyBottom: "#FDFAF1", ground: "#EFE6CE", groundDeep: "#E3D7B9", accent: "#C6A45A", leaf: "#7E9B60", leaf2: "#6A8850" },
+  summer: { skyTop: "#FCF7EA", skyBottom: "#FEFBF3", ground: "#EFE8D1", groundDeep: "#E4DABE", accent: "#D0AE62", leaf: "#86A468", leaf2: "#74935A" },
+  autumn: { skyTop: "#FAF3E3", skyBottom: "#FDF8EC", ground: "#EADFC4", groundDeep: "#DDCFAE", accent: "#C79A4E", leaf: "#9A8B57", leaf2: "#857749" },
+  winter: { skyTop: "#F8F4E9", skyBottom: "#FCF8EF", ground: "#EFE7D4", groundDeep: "#E4DAC4", accent: "#C6A45A", leaf: "#8FA87A", leaf2: "#7B9566" },
 };
 
-/** Same seasons, drawn for the dark theme: dark sky, deep ground, muted gold. */
+/** Same seasons, drawn for the dark theme: deep emerald ground, champagne gold light. */
 export const SEASON_PALETTE_DARK: Record<Season, SeasonPalette> = {
-  spring: { skyTop: "#1C2B23", skyBottom: "#24382C", ground: "#2E4A36", groundDeep: "#24392B", accent: "#B99A55", leaf: "#4E7350", leaf2: "#3E5C42" },
-  summer: { skyTop: "#1B2A24", skyBottom: "#223429", ground: "#2C4A33", groundDeep: "#233B29", accent: "#C9A44D", leaf: "#4C7350", leaf2: "#3C5C40" },
-  autumn: { skyTop: "#2A2620", skyBottom: "#332C22", ground: "#4A3F28", groundDeep: "#3A3220", accent: "#B0813F", leaf: "#7A6636", leaf2: "#63532C" },
-  winter: { skyTop: "#1E2427", skyBottom: "#252B2B", ground: "#3A3730", groundDeep: "#2E2C27", accent: "#A8894C", leaf: "#56684F", leaf2: "#46553F" },
+  spring: { skyTop: "#0A211B", skyBottom: "#0F2B23", ground: "#17352B", groundDeep: "#123028", accent: "#C6A45A", leaf: "#4E7350", leaf2: "#3E5C42" },
+  summer: { skyTop: "#0A231C", skyBottom: "#102D24", ground: "#183A2E", groundDeep: "#13322A", accent: "#D6B76B", leaf: "#527A54", leaf2: "#426046" },
+  autumn: { skyTop: "#12241C", skyBottom: "#16291F", ground: "#23362A", groundDeep: "#1B2C22", accent: "#C09A54", leaf: "#6B6A3E", leaf2: "#565633" },
+  winter: { skyTop: "#0B221C", skyBottom: "#102920", ground: "#1B342B", groundDeep: "#152C25", accent: "#C6A45A", leaf: "#4F6F58", leaf2: "#3F5A47" },
 };
 
 /* ================= State ================= */
