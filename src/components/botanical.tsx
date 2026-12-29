@@ -60,15 +60,125 @@ export function LeafSpray({
   );
 }
 
+/* ---------------- leaf branch (mockup style) ---------------- */
+
+type P2 = [number, number];
+
+function bezPt(p: P2[], t: number): P2 {
+  const u = 1 - t;
+  const [a, b, c, d] = p;
+  return [
+    u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
+    u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
+  ];
+}
+
+function bezAng(p: P2[], t: number): number {
+  const u = 1 - t;
+  const [a, b, c, d] = p;
+  const dx = 3 * u * u * (b[0] - a[0]) + 6 * u * t * (c[0] - b[0]) + 3 * t * t * (d[0] - c[0]);
+  const dy = 3 * u * u * (b[1] - a[1]) + 6 * u * t * (c[1] - b[1]) + 3 * t * t * (d[1] - c[1]);
+  return (Math.atan2(dy, dx) * 180) / Math.PI;
+}
+
+/** Almond leaf from the origin pointing along +x, pointed tip, visible midrib. */
+function leafShape(L: number, W: number): string {
+  return `M0 0 C ${(0.2 * L).toFixed(1)} ${(-W).toFixed(1)} ${(0.68 * L).toFixed(1)} ${(-0.95 * W).toFixed(1)} ${L.toFixed(1)} ${(-0.04 * W).toFixed(1)} C ${(0.7 * L).toFixed(1)} ${(0.88 * W).toFixed(1)} ${(0.24 * L).toFixed(1)} ${(0.82 * W).toFixed(1)} 0 0 Z`;
+}
+
+const BRANCH_SPECS = {
+  long: {
+    w: 130,
+    h: 270,
+    stem: [[18, 266], [14, 184], [34, 84], [112, 4]] as P2[],
+    leaves: [[0.1, 1, 54], [0.21, -1, 62], [0.32, 1, 62], [0.43, -1, 60], [0.54, 1, 56], [0.65, -1, 50], [0.75, 1, 44], [0.85, -1, 36], [0.94, 1, 26], [1, 0, 30]] as [number, number, number][],
+  },
+  medium: {
+    w: 110,
+    h: 190,
+    stem: [[16, 186], [14, 140], [34, 62], [92, 6]] as P2[],
+    leaves: [[0.18, 1, 44], [0.32, -1, 50], [0.46, 1, 50], [0.6, -1, 46], [0.73, 1, 40], [0.85, -1, 32], [1, 0, 26]] as [number, number, number][],
+  },
+  pair: {
+    w: 80,
+    h: 96,
+    stem: [[12, 92], [16, 66], [30, 34], [58, 8]] as P2[],
+    leaves: [[0.24, 1, 32], [0.42, -1, 40], [0.6, 1, 38], [0.78, -1, 30], [1, 0, 22]] as [number, number, number][],
+  },
+};
+
+/**
+ * A curved stem with paired almond leaves — the hand-drawn branch from the
+ * mockup. Decorative only: colour comes from the --branch-* tokens so the same
+ * shape stays quiet in dark mode.
+ */
+export function LeafBranch({
+  variant = "long",
+  className = "",
+  opacity = 1,
+  flip = false,
+}: {
+  variant?: keyof typeof BRANCH_SPECS;
+  className?: string;
+  opacity?: number;
+  flip?: boolean;
+}) {
+  const spec = BRANCH_SPECS[variant];
+  const [p0, p1, p2, p3] = spec.stem;
+  const stem = `M${p0[0]} ${p0[1]} C ${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`;
+  const fills = ["var(--branch-1)", "var(--branch-2)", "var(--branch-3)"];
+  return (
+    <svg
+      viewBox={`0 0 ${spec.w} ${spec.h}`}
+      className={className}
+      fill="none"
+      aria-hidden="true"
+      style={{ opacity, transform: flip ? "scaleX(-1)" : undefined }}
+    >
+      <path d={stem} stroke="var(--branch-2)" strokeWidth={variant === "long" ? 2.4 : 2} strokeLinecap="round" />
+      {spec.leaves.map(([t, side, L], i) => {
+        const [x, y] = bezPt(spec.stem, t);
+        const ang = bezAng(spec.stem, t) + side * 44;
+        const W = L * 0.4;
+        return (
+          <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`}>
+            <path d={leafShape(L, W)} fill={fills[i % 3]} fillOpacity={side > 0 ? 1 : 0.92} />
+            <path
+              d={`M${(L * 0.06).toFixed(1)} 0 Q ${(L * 0.45).toFixed(1)} ${(-W * 0.12).toFixed(1)} ${(L * 0.93).toFixed(1)} ${(-W * 0.05).toFixed(1)}`}
+              stroke="var(--branch-vein)"
+              strokeWidth={Math.max(0.8, L * 0.03)}
+              strokeLinecap="round"
+              opacity=".55"
+            />
+            <path
+              d={`M${(L * 0.34).toFixed(1)} ${(-W * 0.06).toFixed(1)} Q ${(L * 0.46).toFixed(1)} ${(-W * 0.3).toFixed(1)} ${(L * 0.58).toFixed(1)} ${(-W * 0.4).toFixed(1)}`}
+              stroke="var(--branch-vein)"
+              strokeWidth="0.7"
+              strokeLinecap="round"
+              opacity=".35"
+            />
+            <path
+              d={`M${(L * 0.42).toFixed(1)} ${(W * 0.06).toFixed(1)} Q ${(L * 0.54).toFixed(1)} ${(W * 0.28).toFixed(1)} ${(L * 0.66).toFixed(1)} ${(W * 0.38).toFixed(1)}`}
+              stroke="var(--branch-vein)"
+              strokeWidth="0.7"
+              strokeLinecap="round"
+              opacity=".35"
+            />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /* ---------------- brand mark ---------------- */
 
 export function LeafMark({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} fill="none" aria-hidden="true">
-      <path d="M20 34 C 10 30 8 18 15 11 C 22 5 31 8 29 17 C 27 25 22 32 20 34 Z" fill="var(--leaf-2)" />
-      <path d="M20 34 C 19.5 24 22 16 27.5 10.5" stroke="var(--leaf-vein)" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M20.5 25 C 17 23 14.5 20 14 16.5" stroke="var(--leaf-vein)" strokeWidth="1.2" strokeLinecap="round" opacity=".7" />
-      <path d="M21 20.5 C 24 19.5 26 17.5 27 15" stroke="var(--leaf-vein)" strokeWidth="1.2" strokeLinecap="round" opacity=".55" />
+      <path d="M20 2.5 C 29 8 34.5 17 32.5 25.5 C 30.8 33 25.8 37.5 20 37.5 C 14.2 37.5 9.2 33 7.5 25.5 C 5.5 17 11 8 20 2.5 Z" fill="var(--leaf-1)" />
+      <path d="M20 33 C 25 28 27.5 21.5 26.5 14 C 22.5 19 19 23.5 14.5 27" stroke="var(--leaf-badge)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      <path d="M20 33 C 19 27 19 22 20.5 17" stroke="var(--leaf-badge)" strokeWidth="1.6" strokeLinecap="round" opacity=".75" />
     </svg>
   );
 }
@@ -84,16 +194,11 @@ export function BrandLogo({
   className?: string;
 }) {
   return (
-    <div className={`flex items-center gap-2.5 ${className}`}>
-      <span
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
-        style={{ background: "#FDF7E7", boxShadow: "0 0 0 1.5px rgba(201,164,77,.85), 0 6px 14px -8px rgba(0,0,0,.6)" }}
-      >
-        <LeafMark className="h-6 w-6" />
-      </span>
+    <div className={`flex items-center gap-2 ${className}`}>
+      <LeafMark className="h-9 w-9 shrink-0" />
       <span className="flex flex-col leading-none">
-        <span className="text-[17px] font-black tracking-tight" style={{ color: "#FDF7E7" }}>{name}</span>
-        <span className="mt-1 text-[9px] font-bold tracking-[.22em]" style={{ color: "rgba(253,247,231,.6)" }}>{subtitle}</span>
+        <span className="text-[17px] font-black tracking-tight text-primary">{name}</span>
+        <span className="mt-1 text-[9px] font-bold tracking-[.2em] text-muted-foreground">{subtitle}</span>
       </span>
     </div>
   );
@@ -130,5 +235,38 @@ export function BotanicalBackdrop() {
         <path d="M154 154 C 142 118 112 88 64 74 C 74 116 108 148 154 154 Z" fill="var(--leaf-2)" fillOpacity=".1" />
       </svg>
     </div>
+  );
+}
+
+/* ---------------- sprout illustration (garden card) ---------------- */
+
+export function SproutArt({ className = "h-12 w-12" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} fill="none" aria-hidden="true">
+      {/* soil shadow */}
+      <ellipse cx="32" cy="55" rx="13" ry="3.4" fill="var(--leaf-3)" opacity=".35" />
+      {/* stem */}
+      <path d="M32 54 C 31 44 31 34 33 24" stroke="var(--leaf-1)" strokeWidth="2.2" strokeLinecap="round" />
+      {/* left leaf */}
+      <path d="M32 44 C 24 43 18 38 16 30 C 25 30 31 35 32 44 Z" fill="var(--leaf-2)" />
+      {/* right leaf */}
+      <path d="M33 36 C 34 27 40 21 48 19 C 47 28 41 34 33 36 Z" fill="var(--leaf-1)" />
+      {/* top bud leaf */}
+      <path d="M33 26 C 30 19 33 12 39 8 C 41 15 39 22 33 26 Z" fill="var(--leaf-2)" />
+      <path d="M33 24 C 33 18 35 13 38 10" stroke="var(--leaf-vein)" strokeWidth="1" strokeLinecap="round" opacity=".6" />
+    </svg>
+  );
+}
+
+/* ---------------- mosque skyline (qibla card backdrop) ---------------- */
+
+export function MosqueSkyline({ className = "", opacity = 0.16 }: { className?: string; opacity?: number }) {
+  return (
+    <svg viewBox="0 0 220 90" preserveAspectRatio="none" className={className} fill="none" aria-hidden="true" style={{ opacity }}>
+      <path
+        d="M0 90 L0 66 C 14 62 22 54 24 44 L24 26 L28 26 L28 44 C 34 38 40 30 44 22 C 48 30 54 38 60 44 L60 30 L64 30 L64 48 C 78 54 96 56 110 52 C 116 40 124 30 132 24 C 140 30 148 40 154 52 C 170 56 190 58 220 54 L220 90 Z"
+        fill="var(--leaf-2)"
+      />
+    </svg>
   );
 }

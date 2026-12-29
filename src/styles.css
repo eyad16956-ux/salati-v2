@@ -76,6 +76,11 @@
   --leaf-soft: #E7EFE3;
   --leaf-badge: #FDF7E7;
   --track: #EDE3CB;
+  --leaf-wash: #E9EFDE;
+  --branch-1: #86A468;
+  --branch-2: #74935A;
+  --branch-3: #64834C;
+  --branch-vein: #CFDCBB;
 }
 
 .dark {
@@ -109,6 +114,11 @@
   --leaf-soft: #26332C;
   --leaf-badge: #F3EFE3;
   --track: #3A4640;
+  --leaf-wash: #17231E;
+  --branch-1: #45634F;
+  --branch-2: #3B5544;
+  --branch-3: #334838;
+  --branch-vein: #7A9481;
 }
 
 @layer base {

@@ -11,6 +11,7 @@ import {
   type GardenState, type GardenEvent, type Season,
 } from "@/lib/garden";
 import { GardenScene } from "@/components/GardenScene";
+import { LeafBranch } from "@/components/botanical";
 
 export const Route = createFileRoute("/garden")({
   head: () => ({
@@ -72,7 +73,15 @@ function GardenPage() {
 
   useEffect(() => {
     let l: Lang = "ar";
-    try { l = getSettings().lang; } catch {}
+    try {
+      const st = getSettings();
+      l = st.lang;
+      // The garden route is opened directly (not through the home shell), so it
+      // applies the stored theme itself - same as the assistant route does.
+      document.documentElement.classList.toggle("dark", !!st.dark);
+      document.documentElement.lang = st.lang;
+      document.documentElement.dir = st.lang === "ar" ? "rtl" : "ltr";
+    } catch {}
     setMounted(true);
     setLang(l);
     setSeason(currentSeason());
@@ -170,14 +179,18 @@ function GardenPage() {
       <main className="mx-auto max-w-2xl space-y-4 px-4 pt-4">
         {/* Scene + progress */}
         <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
-          <GardenScene
-            stage={prog.stage}
-            season={season}
-            placements={state.placements}
-            onSlotTap={selected ? onSlotTap : undefined}
-            placementMode={!!selected}
-            selectedFlower={selected}
-          />
+          <div className="relative">
+            <GardenScene
+              stage={prog.stage}
+              season={season}
+              placements={state.placements}
+              onSlotTap={selected ? onSlotTap : undefined}
+              placementMode={!!selected}
+              selectedFlower={selected}
+            />
+            <LeafBranch variant="medium" className="pointer-events-none absolute -left-2 bottom-0 h-44 w-32" opacity={0.75} />
+            <LeafBranch variant="medium" className="pointer-events-none absolute -right-2 top-8 h-36 w-28" flip opacity={0.65} />
+          </div>
           <div className="p-4">
             <div className="flex items-center justify-between">
               <div>

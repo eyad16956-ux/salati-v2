@@ -14,34 +14,36 @@ import { EGYPT_CITIES } from "@/lib/cities";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
 import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
-import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafSpray } from "@/components/botanical";
+import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafBranch, LeafSpray, MosqueSkyline, SproutArt } from "@/components/botanical";
 
 function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
   const { stage, pct, next } = stageProgress(growthPoints(log));
   const s = STAGES[Math.max(0, stage - 1)] ?? STAGES[0];
   return (
-    <Link to="/garden" className="mb-4 flex items-center gap-3 rounded-[26px] border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-all hover:bg-accent">
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full" style={{ background: "var(--leaf-soft)" }}>
-        <Sprout className="h-7 w-7" style={{ color: "var(--leaf-2)" }} strokeWidth={2} />
-      </span>
+    <Link to="/garden" className="mb-4 flex items-center gap-3 rounded-[30px] border border-border bg-card p-5 shadow-[var(--shadow-card)] transition-all hover:bg-accent">
+      {lang === "ar"
+        ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        : <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" />}
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-black text-foreground">
+        <span className="block text-[15px] font-black text-foreground">
           {lang === "ar" ? "حديقة الالتزام" : "Consistency Garden"}
         </span>
-        <span className="mt-0.5 block text-[11px] text-muted-foreground">
-          {lang === "ar" ? s.ar : s.en}
+        <span className="relative mt-2 block h-2 rounded-full" style={{ background: "var(--track)" }}>
+          <span className="absolute inset-y-0 right-0 rounded-full" style={{ width: `${Math.round(pct * 100)}%`, background: "var(--leaf-2)" }} />
+          <LeafBlade className="absolute -top-1 -left-1 h-4 w-4" fill="var(--leaf-2)" opacity={0.9} />
         </span>
-        <span className="mt-2 block h-2 overflow-hidden rounded-full" style={{ background: "var(--track)" }}>
-          <span className="block h-full rounded-full" style={{ width: `${Math.round(pct * 100)}%`, background: "linear-gradient(90deg, var(--leaf-3), var(--leaf-gold))" }} />
+        <span className="mt-2 block text-[11px] text-muted-foreground">
+          {lang === "ar" ? `المرحلة : ${s.ar}` : `Stage: ${s.en}`}
         </span>
-        <span className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
-          <span>{next ? (lang === "ar" ? `التالي: ${next.ar}` : `Next: ${next.en}`) : (lang === "ar" ? "حديقتك مزهرة بالكامل" : "Fully flourishing")}</span>
-          <span className="font-bold" style={{ color: "var(--leaf-2)" }}>{Math.round(pct * 100)}%</span>
+        <span className="mt-1 block text-[11px] text-muted-foreground">
+          {next
+            ? (lang === "ar" ? `المرحلة التالية : ${next.ar}` : `Next stage: ${next.en}`)
+            : (lang === "ar" ? "حديقتك مزهرة بالكامل" : "Fully flourishing")}
         </span>
       </span>
-      {lang === "ar"
-        ? <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" />
-        : <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      <span className="flex h-[78px] w-[78px] shrink-0 items-center justify-center rounded-full" style={{ background: "var(--leaf-soft)" }}>
+        <SproutArt className="h-11 w-11" />
+      </span>
     </Link>
   );
 }
@@ -622,8 +624,12 @@ function SalahApp() {
   };
 
   return (
-    <div className="relative isolate min-h-screen bg-background pb-24">
+    <div className="relative isolate min-h-screen overflow-x-clip bg-background pb-24">
       <BotanicalBackdrop />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[3] overflow-hidden">
+        <LeafBranch variant="medium" className="absolute -left-12 bottom-[58px] h-40 w-32" opacity={0.85} />
+        <LeafBranch variant="pair" className="absolute -right-5 top-[54%] h-28 w-24" flip opacity={0.8} />
+      </div>
       <TopBar
         settings={settings} setSettings={setSettings} loc={loc}
         onRefresh={refresh} loading={loading}
@@ -704,13 +710,16 @@ function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   return (
-    <header className="sticky top-0 z-20 overflow-hidden" style={{ background: "linear-gradient(135deg, #0E3B2E 0%, #14513C 55%, #0E3B2E 100%)" }}>
-      <LeafSpray className="pointer-events-none absolute -bottom-10 -left-8 h-32 w-32" opacity={0.15} />
-      <LeafBlade className="pointer-events-none absolute -top-5 right-16 h-20 w-20" fill="var(--leaf-gold)" opacity={0.16} />
+    <header className="sticky top-0 z-20 overflow-hidden" style={{ background: "var(--background)" }}>
+      <svg aria-hidden="true" viewBox="0 0 390 130" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
+        <path d="M0 0 H390 V54 C 300 100 150 108 0 74 Z" fill="var(--leaf-wash)" />
+      </svg>
+      <LeafBranch variant="pair" className="pointer-events-none absolute -left-3 -top-3 h-24 w-20" opacity={0.6} />
+      <LeafBlade className="pointer-events-none absolute -top-6 right-10 h-20 w-20" fill="var(--leaf-3)" opacity={0.22} />
       <div className="relative mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-2.5">
         <button
           onClick={onOpenMenu}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#FDF7E7]/85 transition-colors hover:bg-white/10"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10"
           aria-label="Open menu"
         >
           <Menu className="h-5 w-5" />
@@ -722,19 +731,18 @@ function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: 
         <div className="flex shrink-0 items-center gap-1">
           {loc && (
             <button onClick={onRefresh} disabled={loading}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[#FDF7E7]/80 transition-colors hover:bg-white/10 disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-primary/80 transition-colors hover:bg-primary/10 disabled:opacity-50"
               aria-label="Refresh">
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </button>
           )}
           <button onClick={() => setSettings({ ...settings, dark: !settings.dark })}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[#FDF7E7]/80 transition-colors hover:bg-white/10"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-primary/80 transition-colors hover:bg-primary/10"
             aria-label="Toggle dark mode">
             {mounted && settings.dark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
         </div>
       </div>
-      <div className="relative h-[2px] w-full" style={{ background: "linear-gradient(90deg, rgba(201,164,77,0) 0%, #C9A44D 50%, rgba(201,164,77,0) 100%)" }} />
     </header>
   );
 }
@@ -792,29 +800,32 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
   const moodObj = mood ? MOODS.find(m => m.id === mood) : null;
   return (
     <div className="space-y-4">
-      {/* Greeting banner */}
-      <div
-        className="relative overflow-hidden rounded-[28px] px-5 pb-8 pt-5 shadow-[0_20px_46px_-30px_rgba(14,59,46,.85)]"
-        style={{ background: "linear-gradient(145deg, #175842 0%, #0E3B2E 58%, #0A2A21 100%)" }}
-      >
-        <LeafBlade className="pointer-events-none absolute -right-6 -top-8 h-32 w-32" fill="#2E7D5F" opacity={0.4} />
-        <LeafSpray className="pointer-events-none absolute -bottom-12 -left-10 h-40 w-40" opacity={0.35} />
-        <svg aria-hidden="true" viewBox="0 0 220 60" preserveAspectRatio="none" fill="none"
-             className="pointer-events-none absolute bottom-0 right-0 h-14 w-52">
-          <path d="M0 54 C 60 26 140 20 220 34" stroke="#C9A44D" strokeWidth="1.6" opacity=".5" />
-          <path d="M0 62 C 60 38 140 32 220 46" stroke="#C9A44D" strokeWidth="1" opacity=".26" />
+      {/* Greeting banner — organic curved top edge, leaves overlapping */}
+      <div className="relative -mx-4" style={{ minHeight: 224 }}>
+        <svg aria-hidden="true" viewBox="0 0 390 224" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <defs>
+            <linearGradient id="heroWash" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#1A5E46" />
+              <stop offset="55%" stopColor="#0E3B2E" />
+              <stop offset="100%" stopColor="#0A2A21" />
+            </linearGradient>
+          </defs>
+          <path d="M0 96 C 120 30 260 16 390 58 L390 224 L0 224 Z" fill="url(#heroWash)" />
+          <path d="M0 96 C 120 30 260 16 390 58" stroke="#C9A44D" strokeWidth="1.4" fill="none" opacity=".5" />
         </svg>
-        <div className="relative text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
-          <div className="text-xs" style={{ color: "rgba(253,247,231,.72)" }}>{t("greeting", lang)}</div>
-          <div className="mt-1 text-xl font-bold min-h-[1.75rem]" style={{ color: "#FDF7E7" }}>
+        <LeafBranch variant="long" className="pointer-events-none absolute -left-4 -top-12 h-[290px] w-[126px]" opacity={0.9} />
+        <LeafBlade className="pointer-events-none absolute -right-6 bottom-2 h-24 w-24" fill="#2E7D5F" opacity={0.35} />
+        <div className="relative px-5 pb-6 pt-[104px] text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
+          <div className="text-[17px]" style={{ color: "rgba(253,247,231,.82)" }}>{t("greeting", lang)}</div>
+          <div className="mt-1 text-[27px] font-black leading-snug min-h-[2.2rem]" style={{ color: "#FDF7E7" }}>
             {mounted ? now.toLocaleDateString(lang === "ar" ? "ar-SA" : "en-US", { weekday: "long", day: "numeric", month: "long" }) : ""}
           </div>
           {mounted && (() => {
             const h = hijriInfo(now);
             if (!h.day) return null;
             return (
-              <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-bold" dir={lang === "ar" ? "rtl" : "ltr"} style={{ color: "#E6C87C" }}>
-                <Calendar className="h-3 w-3" strokeWidth={2} />
+              <div className="mt-2 flex items-center gap-1.5 text-[12px] font-bold" dir={lang === "ar" ? "rtl" : "ltr"} style={{ color: "#E6C87C" }}>
+                <Calendar className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>
                   {lang === "ar"
                     ? `${h.weekdayAr} ${h.day} ${h.monthAr} ${h.year} هـ`
@@ -2109,13 +2120,16 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
   };
 
   return (
-    <div className="rounded-3xl border border-gold/30 bg-card p-5 shadow-[var(--shadow-card)]">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="relative overflow-hidden rounded-[30px] border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+      <MosqueSkyline className="pointer-events-none absolute -bottom-1 left-0 h-24 w-full" opacity={0.14} />
+      <LeafBranch variant="medium" className="pointer-events-none absolute -left-4 -top-4 h-40 w-28" opacity={0.55} />
+      <LeafBranch variant="pair" className="pointer-events-none absolute -right-3 bottom-24 h-24 w-20" flip opacity={0.45} />
+      <div className="relative mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <KaabaIcon className="h-7 w-7" />
+          <KaabaIcon className="h-8 w-8" />
           <div>
             <div className="text-sm font-black text-foreground">{L.title}</div>
-            <div className="text-[10px] text-muted-foreground">{L.bearing}: {Math.round(bearing)}°</div>
+            <div className="text-[10px] font-medium text-muted-foreground">Qibla Compass</div>
           </div>
         </div>
         {aligned && (
@@ -2146,30 +2160,29 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
           <span className="absolute right-2 text-[10px] font-bold text-muted-foreground">E</span>
           {/* tick ring */}
           <div className="absolute inset-2 rounded-full border border-dashed border-gold/30" />
-          {/* Qibla needle */}
+          {/* Qibla arrow */}
           <div
             className="absolute h-full w-full transition-transform duration-300 ease-out"
             style={{ transform: `rotate(${needleRotation}deg)` }}
           >
-            <div className="absolute left-1/2 top-2 -translate-x-1/2">
-              <div className="mx-auto h-0 w-0 border-b-[18px] border-l-[10px] border-r-[10px] border-b-primary border-l-transparent border-r-transparent drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
-              <div className="mx-auto -mt-0.5 h-16 w-1 bg-gradient-to-b from-primary to-primary/30" />
-            </div>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <KaabaIcon className="h-5 w-5" />
-            </div>
+            <svg viewBox="0 0 160 160" className="h-full w-full" aria-hidden="true">
+              <path d="M80 80 L80 38" stroke="var(--leaf-2)" strokeWidth="7" strokeLinecap="round" />
+              <path d="M62 48 L80 20 L98 48 Z" fill="var(--leaf-2)" strokeLinejoin="round" />
+            </svg>
           </div>
-          {/* center pin */}
-          <div className="absolute h-3 w-3 rounded-full bg-gold ring-2 ring-background" />
+          {/* Kaaba at the centre */}
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <KaabaIcon className="h-6 w-6" />
+          </div>
         </div>
       </div>
 
       {enabled ? (
-        <p className="text-center text-[11px] text-muted-foreground">{L.hint}</p>
+        <p className="relative text-center text-[11px] text-muted-foreground">{L.bearing}: {Math.round(bearing)}° · {L.hint}</p>
       ) : (
         <button
           onClick={enable}
-          className="mx-auto flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-[var(--shadow-glow)]"
+          className="relative z-10 mx-auto flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-[var(--shadow-glow)]"
         >
           <MapPin className="h-3.5 w-3.5" />
           {needsPerm ? L.enable : L.enable}
