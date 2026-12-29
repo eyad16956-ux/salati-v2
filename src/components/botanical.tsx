@@ -176,7 +176,7 @@ export function LeafBranch({
 export function LeafMark({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} fill="none" aria-hidden="true">
-      <path d="M20 2.5 C 29 8 34.5 17 32.5 25.5 C 30.8 33 25.8 37.5 20 37.5 C 14.2 37.5 9.2 33 7.5 25.5 C 5.5 17 11 8 20 2.5 Z" fill="var(--leaf-1)" />
+      <path d="M20 2.5 C 29 8 34.5 17 32.5 25.5 C 30.8 33 25.8 37.5 20 37.5 C 14.2 37.5 9.2 33 7.5 25.5 C 5.5 17 11 8 20 2.5 Z" fill="var(--brand-mark)" />
       <path d="M20 33 C 25 28 27.5 21.5 26.5 14 C 22.5 19 19 23.5 14.5 27" stroke="var(--leaf-badge)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
       <path d="M20 33 C 19 27 19 22 20.5 17" stroke="var(--leaf-badge)" strokeWidth="1.6" strokeLinecap="round" opacity=".75" />
     </svg>
@@ -197,8 +197,8 @@ export function BrandLogo({
     <div className={`flex items-center gap-2 ${className}`}>
       <LeafMark className="h-9 w-9 shrink-0" />
       <span className="flex flex-col leading-none">
-        <span className="text-[17px] font-black tracking-tight text-primary">{name}</span>
-        <span className="mt-1 text-[9px] font-bold tracking-[.2em] text-muted-foreground">{subtitle}</span>
+        <span className="text-[17px] font-black tracking-tight" style={{ color: "var(--brand-text)" }}>{name}</span>
+        <span className="mt-1 text-[9px] font-bold tracking-[.2em]" style={{ color: "var(--brand-text)", opacity: .7 }}>{subtitle}</span>
       </span>
     </div>
   );

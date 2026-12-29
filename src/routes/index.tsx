@@ -723,7 +723,7 @@ function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: 
       <div dir="ltr" className="relative mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 py-2.5">
         <button
           onClick={onOpenMenu}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/10"
           aria-label="Open menu"
         >
           <Menu className="h-5 w-5" />
@@ -735,13 +735,13 @@ function TopBar({ settings, setSettings, loc, onRefresh, loading, onOpenMenu }: 
         <div className="flex shrink-0 items-center gap-1">
           {loc && (
             <button onClick={onRefresh} disabled={loading}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-primary/80 transition-colors hover:bg-primary/10 disabled:opacity-50"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/10 disabled:opacity-50"
               aria-label="Refresh">
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
             </button>
           )}
           <button onClick={() => setSettings({ ...settings, dark: !settings.dark })}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-primary/80 transition-colors hover:bg-primary/10"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/10"
             aria-label="Toggle dark mode">
             {mounted && settings.dark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
           </button>
