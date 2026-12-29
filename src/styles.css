@@ -544,6 +544,11 @@
   --ram-gold-ink: #85672A;      /* gold dark enough for small text on cream */
   --ram-cream: #F7EFE5;
   --ram-lav: #EFE6F4;
+  /* نص على أسطح الكروت — بيتقلب في الوضع الغامق */
+  --ram-ink: #24143F;
+  --ram-ink-soft: #6A5C72;
+  --ram-on-lav: #392456;
+  --ram-on-deep: #FBF5EA;
 
   /* app tokens, retuned — the cream background stays exactly as it was */
   --background: #F7EFE5;
@@ -592,9 +597,9 @@
   --card-foreground: #F3ECDF;
   --popover: #1F1730;
   --popover-foreground: #F3ECDF;
-  --primary: #7C5FA8;
+  --primary: #8A6BB8;
   --primary-foreground: #FBF5EA;
-  --primary-soft: #2A1E3C;
+  --primary-soft: #2E2142;
   --secondary: #241A34;
   --secondary-foreground: #F3ECDF;
   --muted: #241A34;
@@ -602,17 +607,32 @@
   --accent: #2A1E3C;
   --accent-foreground: #F3ECDF;
   --gold: #D9BC77;
-  --border: #35264A;
-  --input: #35264A;
-  --track: #2A1E3C;
+  --border: #3F2E58;
+  --input: #3F2E58;
+  --track: #3A2B52;
+  --gradient-primary: linear-gradient(140deg, #5A3B80 0%, #392456 50%, #24143F 100%);
   --leaf-1: #7C5FA8;
   --leaf-2: #9179BC;
   --leaf-3: #A98CC0;
+  --leaf-gold: #D9BC77;
+  --leaf-vein: rgba(23, 16, 33, 0.5);
   --leaf-soft: #241A34;
   --leaf-badge: #F3ECDF;
   --leaf-wash: #1E1630;
   --brand-mark: #A98CC0;
   --brand-text: #F3ECDF;
+  --branch-1: #6A5290;
+  --branch-2: #574478;
+  --branch-3: #47385F;
+  --branch-vein: #8A77A6;
+
+  /* الوضع الغامق: النص على الكروت يبقى فاتح، والدهبي يفتح، واللافندر يغمق */
+  --ram-ink: #F3ECDF;
+  --ram-ink-soft: #B9AEC6;
+  --ram-gold-ink: #E9CE95;
+  --ram-lav: #2E2142;
+  --ram-on-lav: #E9DFF3;
+  --ram-on-deep: #FBF5EA;
 }
 
 /* the swap between modes is a fade, not a flash */
@@ -654,7 +674,7 @@ html:not(.ramadan) body {
   padding: .3rem .9rem;
   background: var(--ram-lav);
   border: 1px solid color-mix(in srgb, var(--ram-gold) 45%, transparent);
-  color: var(--ram-deep);
+  color: var(--ram-on-lav);
   font-weight: 800;
 }
 
@@ -682,7 +702,7 @@ html:not(.ramadan) body {
   font-family: "Amiri", "Tajawal", serif;
   font-size: 1.32rem;
   line-height: 2.15;
-  color: var(--ram-royal);
+  color: var(--ram-ink);
   text-align: center;
 }
 
@@ -706,7 +726,7 @@ html:not(.ramadan) body {
 .ram-table tr.ram-today td {
   background: color-mix(in srgb, var(--ram-gold) 22%, var(--card));
   font-weight: 900;
-  color: var(--ram-royal);
+  color: var(--ram-ink);
 }
 
 /* كارت تنزيل التطبيق بيلبس بنفسجي رمضان بدل الأخضر، عشان مايبقاش بقعة خضرا وسط الشاشة */

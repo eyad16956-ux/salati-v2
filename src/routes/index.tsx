@@ -762,10 +762,10 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
               onClick={() => navigate({ to: "/ramadan", hash: x.key })}
               className="ram-tile flex items-center justify-between gap-2 px-4 py-4 text-start"
             >
-              <span className="text-[12.5px] font-black" style={{ color: "var(--ram-royal)" }}>
+              <span className="text-[12.5px] font-black" style={{ color: "var(--ram-ink, var(--foreground))" }}>
                 {lang === "ar" ? x.ar : x.en}
               </span>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--ram-lav)", color: "var(--ram-deep)" }}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--ram-lav, var(--primary-soft))", color: "var(--ram-on-lav, var(--primary))" }}>
                 <x.icon className="h-4.5 w-4.5" style={{ width: 18, height: 18 }} />
               </span>
             </button>
@@ -1129,7 +1129,7 @@ function SettingsView({ settings, setSettings, loc, onDetect }: any) {
         <div className="flex items-center gap-2">
           <button onClick={() => setSettings({ ...settings, ramadan: true })}
             className="rounded-full px-3 py-1 text-[10px] font-bold"
-            style={{ background: "var(--ram-lav, #EFE6F4)", color: "var(--ram-deep, #392456)" }}>
+            style={{ background: "var(--ram-lav, #EFE6F4)", color: "var(--ram-on-lav, #392456)" }}>
             {lang === "ar" ? "الشاشة" : "Open"}
           </button>
           <Toggle on={!!settings.ramadan} onChange={(v) => setSettings({ ...settings, ramadan: v })} />

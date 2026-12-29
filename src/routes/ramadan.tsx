@@ -165,12 +165,12 @@ function RamadanPage() {
 
       <header className="sticky top-0 z-20 border-b" style={{ background: "color-mix(in srgb, var(--background) 92%, transparent)", borderColor: "color-mix(in srgb, var(--ram-gold) 30%, transparent)", backdropFilter: "blur(10px)" }}>
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
-          <button onClick={() => navigate({ to: "/" })} className="flex h-9 w-9 items-center justify-center rounded-full" aria-label={ar ? "رجوع للرئيسية" : "Back home"} style={{ color: "var(--ram-royal)" }}>
+          <button onClick={() => navigate({ to: "/" })} className="flex h-9 w-9 items-center justify-center rounded-full" aria-label={ar ? "رجوع للرئيسية" : "Back home"} style={{ color: "var(--ram-ink)" }}>
             <ArrowRight className={`h-5 w-5 ${ar ? "" : "rotate-180"}`} />
           </button>
           <div className="flex items-center gap-2">
             <Crescent className="h-5 w-5" fill="var(--ram-gold)" />
-            <span className="text-[15px] font-black" style={{ color: "var(--ram-royal)" }}>{ar ? "رمضان كريم" : "Ramadan"}</span>
+            <span className="text-[15px] font-black" style={{ color: "var(--ram-ink)" }}>{ar ? "رمضان كريم" : "Ramadan"}</span>
           </div>
           <button onClick={turnOff} className="rounded-full px-3 py-1.5 text-[11px] font-bold" style={{ border: "1px solid color-mix(in srgb, var(--ram-gold) 55%, transparent)", color: "var(--ram-gold-ink)" }}>
             {ar ? "إيقاف" : "Off"}
@@ -206,10 +206,10 @@ function RamadanPage() {
         {!loc && (
           <section className="rounded-3xl border p-5 text-center" style={{ background: "var(--card)", borderColor: "color-mix(in srgb, var(--ram-gold) 40%, var(--border))" }}>
             <MapPin className="mx-auto h-6 w-6" style={{ color: "var(--ram-gold-ink)" }} />
-            <p className="mt-2 text-sm font-bold" style={{ color: "var(--ram-royal)" }}>
+            <p className="mt-2 text-sm font-bold" style={{ color: "var(--ram-ink)" }}>
               {ar ? "محتاجين موقعك عشان نجيب مواقيت حقيقية" : "We need your location for real times"}
             </p>
-            <button onClick={detectLocation} disabled={locBusy} className="mt-3 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold" style={{ background: "var(--ram-deep)", color: "#FBF5EA" }}>
+            <button onClick={detectLocation} disabled={locBusy} className="mt-3 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold" style={{ background: "var(--ram-deep)", color: "var(--ram-on-deep)" }}>
               {locBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
               {ar ? "فعّل موقعي" : "Use my location"}
             </button>
@@ -218,7 +218,7 @@ function RamadanPage() {
               defaultValue=""
               aria-label={ar ? "اختيار المحافظة" : "Pick governorate"}
               className="mt-3 w-full rounded-2xl px-4 py-2.5 text-sm font-bold"
-              style={{ background: "var(--background)", border: "1px solid color-mix(in srgb, var(--ram-gold) 45%, transparent)", color: "var(--ram-royal)" }}
+              style={{ background: "var(--background)", border: "1px solid color-mix(in srgb, var(--ram-gold) 45%, transparent)", color: "var(--ram-ink)" }}
             >
               <option value="" disabled>{ar ? "أو اختار محافظتك" : "Or pick your governorate"}</option>
               {EGYPT_CITIES.map((c) => <option key={c.id} value={c.id}>{ar ? c.ar : c.en}</option>)}
@@ -240,11 +240,11 @@ function RamadanPage() {
 
         {iftarMs !== null && (
           <div className="flex items-center justify-between rounded-2xl px-4 py-3" style={{ background: "var(--ram-lav)", border: "1px solid color-mix(in srgb, var(--ram-gold) 45%, transparent)" }}>
-            <span className="flex items-center gap-2 text-[12px] font-bold" style={{ color: "var(--ram-royal)" }}>
+            <span className="flex items-center gap-2 text-[12px] font-bold" style={{ color: "var(--ram-on-lav)" }}>
               <Moon className="h-4 w-4" style={{ color: "var(--ram-gold-ink)" }} />
               {ar ? "باقي على الإفطار" : "Iftar in"}
             </span>
-            <span className="font-mono text-lg font-black tabular-nums" dir="ltr" style={{ color: "var(--ram-deep)" }}>{fmtCountdown(iftarMs)}</span>
+            <span className="font-mono text-lg font-black tabular-nums" dir="ltr" style={{ color: "var(--ram-on-lav)" }}>{fmtCountdown(iftarMs)}</span>
           </div>
         )}
 
@@ -270,7 +270,7 @@ function RamadanPage() {
                 ].map((x) => (
                   <div key={x.k} className="rounded-2xl px-1 py-2.5 text-center" style={{ background: "color-mix(in srgb, var(--ram-gold) 10%, var(--card))", border: "1px solid color-mix(in srgb, var(--ram-gold) 30%, transparent)" }}>
                     <div className="text-[10px] font-bold" style={{ color: "var(--ram-gold-ink)" }}>{x.k}</div>
-                    <div className="mt-1 font-mono text-[15px] font-black tabular-nums" dir="ltr" style={{ color: "var(--ram-royal)" }}>{x.v}</div>
+                    <div className="mt-1 font-mono text-[15px] font-black tabular-nums" dir="ltr" style={{ color: "var(--ram-ink)" }}>{x.v}</div>
                   </div>
                 ))}
               </div>
@@ -336,11 +336,11 @@ function RamadanPage() {
 function SectionHead({ icon: Icon, title, sub }: { icon: any; title: string; sub?: string }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" style={{ background: "var(--ram-lav)", color: "var(--ram-deep)" }}>
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl" style={{ background: "var(--ram-lav)", color: "var(--ram-on-lav)" }}>
         <Icon className="h-5 w-5" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="text-[14px] font-black" style={{ color: "var(--ram-royal)" }}>{title}</div>
+        <div className="text-[14px] font-black" style={{ color: "var(--ram-ink)" }}>{title}</div>
         {sub && <div className="text-[10.5px]" style={{ color: "var(--muted-foreground)" }}>{sub}</div>}
       </div>
     </div>
@@ -376,18 +376,18 @@ function KhatmaCard({ ar, quran, setQuran, daysLeft, flash }: {
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-[17px] font-black" style={{ color: "var(--ram-royal)" }}>{pct}%</span>
+            <span className="text-[17px] font-black" style={{ color: "var(--ram-ink)" }}>{pct}%</span>
             <span className="text-[9px]" style={{ color: "var(--muted-foreground)" }}>{ar ? "من الختمة" : "of khatma"}</span>
           </div>
         </div>
         <div className="flex-1 space-y-1">
-          <div className="text-[13px] font-black" style={{ color: "var(--ram-royal)" }}>
+          <div className="text-[13px] font-black" style={{ color: "var(--ram-ink)" }}>
             {ar ? `خلّصت ${done} من ٣٠ جزء` : `${done} of 30 juz done`}
           </div>
           <div className="text-[11.5px]" style={{ color: "var(--muted-foreground)" }}>
             {ar ? `باقي ${remaining} جزء` : `${remaining} juz left`}
           </div>
-          <div className="rounded-xl px-2.5 py-1.5 text-[11px] font-bold" style={{ background: "var(--ram-lav)", color: "var(--ram-deep)" }}>
+          <div className="rounded-xl px-2.5 py-1.5 text-[11px] font-bold" style={{ background: "var(--ram-lav)", color: "var(--ram-on-lav)" }}>
             {ar ? `خطتك: ${plan.juzPerDay} في اليوم (${daysLeft} يوم باقي)` : `Plan: ${plan.juzPerDay} / day`}
           </div>
         </div>
@@ -408,8 +408,8 @@ function KhatmaCard({ ar, quran, setQuran, daysLeft, flash }: {
               aria-label={ar ? `الجزء ${j}` : `Juz ${j}`}
               className="flex h-10 items-center justify-center rounded-xl text-[12px] font-black transition-colors"
               style={isDone
-                ? { background: "var(--ram-deep)", color: "#FBF5EA", border: "1px solid var(--ram-gold)" }
-                : { background: "var(--background)", color: "var(--ram-royal)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
+                ? { background: "var(--ram-deep)", color: "var(--ram-on-deep)", border: "1px solid var(--ram-gold)" }
+                : { background: "var(--background)", color: "var(--ram-ink)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
             >
               {isDone ? <CheckCircle2 className="h-3.5 w-3.5" /> : j}
             </button>
@@ -439,7 +439,7 @@ function ChallengesCard({ ar, log, setLog, today }: {
     <section id="challenges" className="rounded-3xl border p-5" style={{ background: "var(--card)", borderColor: "color-mix(in srgb, var(--ram-gold) 40%, var(--border))", boxShadow: "0 14px 34px -26px rgba(36,20,63,.6)" }}>
       <div className="flex items-start justify-between gap-2">
         <SectionHead icon={Trophy} title={ar ? "تحديات رمضان" : "Ramadan challenges"} sub={ar ? "كل يوم ٧ تحديات" : "7 daily challenges"} />
-        <div className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black" style={{ background: "var(--ram-lav)", color: "var(--ram-deep)" }}>
+        <div className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black" style={{ background: "var(--ram-lav)", color: "var(--ram-on-lav)" }}>
           {score}/7
         </div>
       </div>
@@ -465,7 +465,7 @@ function ChallengesCard({ ar, log, setLog, today }: {
                   ? <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: "var(--ram-gold-ink)" }} />
                   : <Circle className="h-5 w-5 shrink-0" style={{ color: "color-mix(in srgb, var(--muted-foreground) 55%, transparent)" }} />}
                 <span className="flex-1">
-                  <span className="block text-[12.5px] font-bold" style={{ color: on ? "var(--ram-royal)" : "var(--foreground)" }}>
+                  <span className="block text-[12.5px] font-bold" style={{ color: on ? "var(--ram-ink)" : "var(--foreground)" }}>
                     {ar ? c.ar : c.en}
                   </span>
                   <span className="block text-[10px]" style={{ color: "var(--muted-foreground)" }}>{c.hintAr}</span>
@@ -486,8 +486,8 @@ function ChallengesCard({ ar, log, setLog, today }: {
               aria-pressed={on}
               className="rounded-full px-3 py-1.5 text-[11px] font-bold"
               style={on
-                ? { background: "var(--ram-deep)", color: "#FBF5EA" }
-                : { background: "var(--background)", color: "var(--ram-royal)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
+                ? { background: "var(--ram-deep)", color: "var(--ram-on-deep)" }
+                : { background: "var(--background)", color: "var(--ram-ink)", border: "1px solid color-mix(in srgb, var(--border) 90%, transparent)" }}
             >
               {on ? "✓ " : ""}{ar ? x.ar : x.en}
             </button>
@@ -532,10 +532,10 @@ function AyahDuaCard({ ar, flash }: { ar: boolean; flash: (m: string) => void })
       <div className="flex items-center justify-between gap-2">
         <SectionHead icon={Star} title={ar ? "آية ودعاء اليوم" : "Verse & dua of the day"} />
         <div className="flex shrink-0 gap-1">
-          <button onClick={() => copy(verse)} aria-label={ar ? "نسخ الآية" : "Copy verse"} className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: "var(--ram-lav)", color: "var(--ram-deep)" }}>
+          <button onClick={() => copy(verse)} aria-label={ar ? "نسخ الآية" : "Copy verse"} className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: "var(--ram-lav)", color: "var(--ram-on-lav)" }}>
             <Copy className="h-3.5 w-3.5" />
           </button>
-          <button onClick={() => share(verse, ar ? "آية اليوم" : "Verse of the day")} aria-label={ar ? "مشاركة الآية" : "Share verse"} className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: "var(--ram-lav)", color: "var(--ram-deep)" }}>
+          <button onClick={() => share(verse, ar ? "آية اليوم" : "Verse of the day")} aria-label={ar ? "مشاركة الآية" : "Share verse"} className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: "var(--ram-lav)", color: "var(--ram-on-lav)" }}>
             <Share2 className="h-3.5 w-3.5" />
           </button>
         </div>

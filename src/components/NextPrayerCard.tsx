@@ -140,11 +140,11 @@ export function RamadanPrayerStrip({ times, now, lang, log, today, onToggle }: {
                 ? { background: "var(--ram-lav)", border: "1px solid color-mix(in srgb, var(--ram-gold) 55%, transparent)" }
                 : { border: "1px solid transparent" }}
             >
-              <span className="text-[13px] leading-none" style={{ color: active ? "var(--ram-deep)" : "var(--ram-gold)" }} aria-hidden="true">{icons[p]}</span>
-              <span className="text-[11px] font-bold" style={{ color: active ? "var(--ram-royal)" : "var(--muted-foreground)" }}>
+              <span className="text-[13px] leading-none" style={{ color: active ? "var(--ram-on-lav)" : "var(--ram-gold)" }} aria-hidden="true">{icons[p]}</span>
+              <span className="text-[11px] font-bold" style={{ color: active ? "var(--ram-on-lav)" : "var(--muted-foreground)" }}>
                 {PRAYER_LABELS[p][lang]}
               </span>
-              <span className="font-mono text-[12px] font-black tabular-nums" dir="ltr" style={{ color: active ? "var(--ram-deep)" : "var(--foreground)" }}>
+              <span className="font-mono text-[12px] font-black tabular-nums" dir="ltr" style={{ color: active ? "var(--ram-on-lav)" : "var(--foreground)" }}>
                 {fmtTime(times[p], lang).replace(/\s?(ص|م|AM|PM)/, "")}
               </span>
               <span className="text-[9px] font-bold" style={{ color: done ? "var(--ram-gold-ink)" : "transparent" }}>✓</span>
