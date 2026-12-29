@@ -1,0 +1,42 @@
+# Cloudflare Worker: بيان assistant + prayer push notifications.
+# Deployed by .github/workflows/deploy-worker.yml — the workflow fills in
+# account_id and the KV namespace id from the CLOUDFLARE_API_TOKEN secret.
+name = "salati-v2"
+main = "src/index.js"
+compatibility_date = "2025-09-24"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers AI binding (free allowance, no API key).
+[ai]
+binding = "AI"
+
+# Web Push subscriptions, VAPID keys and cached prayer-time calendars.
+[[kv_namespaces]]
+binding = "SALATI_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Every minute: look for a prayer that starts in this minute and push it.
+[triggers]
+crons = ["* * * * *"]
+
+[observability]
+enabled = true
+
+[vars]
+# Comma separated. The GitHub Pages origin is the live app.
+ALLOWED_ORIGINS = "https://eyad16956-ux.github.io,http://localhost:5173,http://localhost:4173,capacitor://localhost,https://localhost"
+# Workers AI model. Free-plan models only; swap here to change cost/quality.
+AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+AI_MAX_TOKENS = "600"
+# Fallback location when a subscription has none: Cairo.
+DEFAULT_LAT = "30.0444"
+DEFAULT_LON = "31.2357"
+DEFAULT_TZ = "Africa/Cairo"
+DEFAULT_METHOD = "5"
+# VAPID contact. Must be a mailto: or https: URL; the push services use it
+# only to contact the sender about a bad sender identity.
+VAPID_SUBJECT = "https://eyad16956-ux.github.io/salati-v2/"
+# Public Supabase project settings (the publishable key is already public in
+# the app bundle). Used only to persist chat threads for signed-in users.
+SUPABASE_URL = "https://uzhwkllnskpmubzapmsx.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6aHdrbGxuc2twbXViemFwbXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0OTUwNjksImV4cCI6MjA5MzA3MTA2OX0.hVocHToXJx7sDA9CXX3dpCGXczzKaZ2gYluIQbK41zo"

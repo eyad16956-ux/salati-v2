@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
+import { apiUrl } from "@/lib/api";
 import { getSettings, setSettings as persistSettings } from "@/lib/storage";
 import bayanIcon from "@/assets/bayan-icon.jpg";
 import {
@@ -145,7 +146,7 @@ function TrialChat() {
     setMessages(nextMessages);
     try {
       const history = nextMessages.slice(0, -1).map((m) => ({ role: m.role, content: m.content }));
-      const res = await fetch("/api/chat", {
+      const res = await fetch(apiUrl("/api/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ trial: true, message: text, history }),
@@ -290,7 +291,7 @@ function ChatShell({ userId }: { userId: string }) {
       const token = sess.session?.access_token;
       if (!token) throw new Error("انتهت الجلسة، سجّل الدخول من جديد");
 
-      const res = await fetch("/api/chat", {
+      const res = await fetch(apiUrl("/api/chat"), {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ threadId: activeId, message: text }),

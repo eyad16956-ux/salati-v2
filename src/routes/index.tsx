@@ -73,7 +73,11 @@ import {
   getRamadanLog, toggleRamadanField, type RamadanLog,
 } from "@/lib/companion";
 import { hijriInfo, specialDay, getHijriAdjustment, setHijriAdjustment } from "@/lib/hijri";
-import { subscribeToPush, unsubscribeFromPush, getExistingPushSubscription } from "@/lib/push";
+import {
+  subscribeToPush, unsubscribeFromPush, getExistingPushSubscription,
+  loadPrayerPrefs, savePrayerPrefs, updatePushSettings, pushSupported,
+  PRAYER_KEYS, type PrayerPrefs,
+} from "@/lib/push";
 
 export const Route = createFileRoute("/")({ component: SalahApp });
 
@@ -1935,6 +1939,7 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState<PrayerPrefs>(() => loadPrayerPrefs());
 
   useEffect(() => {
     let cancel = false;
@@ -1961,6 +1966,8 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
         testBody: "الإشعارات تعمل بنجاح",
         testSent: "تم إرسال الإشعار التجريبي",
         testNeed: "فعّل الإشعارات أولاً",
+        prayersTitle: "تنبيه كل صلاة",
+        atAdhan: "مع الأذان",
       }
     : {
         title: "Background Athan & alerts",
@@ -1977,6 +1984,8 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
         testBody: "Notifications are working",
         testSent: "Test notification sent",
         testNeed: "Enable notifications first",
+        prayersTitle: "Alert for each prayer",
+        atAdhan: "At adhan",
       };
 
   const onEnable = async () => {
@@ -1990,6 +1999,7 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
         reminderMinutes: settings.reminderMinutes,
         athanEnabled: settings.athanSound,
         language: settings.lang,
+        prayers: prefs,
       });
       if (r.ok) { setEnabled(true); setMsg(labels.ok); }
       else { setMsg(r.error?.includes("denied") ? labels.denied : labels.err); }
@@ -2026,6 +2036,15 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
     } finally { setBusy(false); }
   };
 
+  const changePrayer = (prayer: (typeof PRAYER_KEYS)[number], patch: { enabled?: boolean; offset?: number }) => {
+    const next: PrayerPrefs = { ...prefs, [prayer]: { ...prefs[prayer], ...patch } };
+    setPrefs(next);
+    savePrayerPrefs(next);
+    if (enabled) void updatePushSettings(next, lang);
+  };
+
+  if (!pushSupported()) return null;
+
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
@@ -2055,6 +2074,30 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
       >
         {labels.test}
       </button>
+      {enabled && (
+        <div className="mt-3 space-y-2">
+          <p className="px-1 text-[11px] font-bold text-muted-foreground">{labels.prayersTitle}</p>
+          {PRAYER_KEYS.map((p) => (
+            <div key={p} className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2">
+              <span className="text-xs font-bold text-foreground">{PRAYER_LABELS[p][lang]}</span>
+              <div className="flex items-center gap-2">
+                <select
+                  value={prefs[p].offset}
+                  onChange={(e) => changePrayer(p, { offset: Number(e.target.value) })}
+                  className="rounded-full border border-border bg-background px-2 py-1 text-[11px] font-bold"
+                >
+                  {[-15, -10, -5, 0, 5, 10].map((n) => (
+                    <option key={n} value={n}>
+                      {n === 0 ? labels.atAdhan : `${n > 0 ? "+" : ""}${n} ${lang === "ar" ? "د" : "min"}`}
+                    </option>
+                  ))}
+                </select>
+                <Toggle on={prefs[p].enabled} onChange={(v: boolean) => changePrayer(p, { enabled: v })} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {msg && <p className="mt-2 text-[11px] font-medium text-primary">{msg}</p>}
     </div>
   );
