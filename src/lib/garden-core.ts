@@ -85,17 +85,17 @@ export interface FlowerDef {
 }
 
 export const FLOWERS: FlowerDef[] = [
-  { id: "wildflower", ar: "زهور البر", en: "Wildflowers", unlockStage: 1, petal: "#b98cd6", petalDeep: "#9a5fc0", center: "#f7d154", petals: 6 },
+  { id: "wildflower", ar: "زهور البر", en: "Wildflowers", unlockStage: 1, petal: "#e6c979", petalDeep: "#c9a44d", center: "#0E3B2E", petals: 6 },
   { id: "jasmine", ar: "الياسمين", en: "Jasmine", unlockStage: 2, petal: "#fbf7ee", petalDeep: "#d9cbae", center: "#e9b83c", petals: 5 },
-  { id: "lavender", ar: "الخزامى", en: "Lavender", unlockStage: 2, petal: "#9d7bd8", petalDeep: "#7c55b8", center: "#d9c7f0", petals: 8 },
-  { id: "tulip", ar: "التوليب", en: "Tulip", unlockStage: 3, petal: "#e86a6a", petalDeep: "#c74242", center: "#f3e3b3", petals: 4 },
+  { id: "lavender", ar: "الخزامى", en: "Lavender", unlockStage: 2, petal: "#a8c39a", petalDeep: "#87a878", center: "#e9e0c9", petals: 8 },
+  { id: "tulip", ar: "التوليب", en: "Tulip", unlockStage: 3, petal: "#d98b5a", petalDeep: "#b8693a", center: "#f3e3b3", petals: 4 },
   { id: "lily", ar: "الزنبق", en: "Lily", unlockStage: 3, petal: "#f6e9b8", petalDeep: "#d4b95a", center: "#d9762e", petals: 6 },
-  { id: "rose", ar: "الوردة", en: "Rose", unlockStage: 4, petal: "#e2557e", petalDeep: "#b93a5e", center: "#f6d7de", petals: 7 },
+  { id: "rose", ar: "الوردة", en: "Rose", unlockStage: 4, petal: "#e0a35f", petalDeep: "#c07f3d", center: "#f6ecd6", petals: 7 },
   { id: "sunflower", ar: "دوار الشمس", en: "Sunflower", unlockStage: 4, petal: "#f2c14e", petalDeep: "#d99a1e", center: "#7a4a1e", petals: 10 },
-  { id: "cherry", ar: "زهرة الكرز", en: "Cherry Blossom", unlockStage: 5, petal: "#f3b8cc", petalDeep: "#e18aa9", center: "#e2574d", petals: 5 },
+  { id: "cherry", ar: "زهرة الكرز", en: "Cherry Blossom", unlockStage: 5, petal: "#f0e2c0", petalDeep: "#d3b98a", center: "#c9a44d", petals: 5 },
   { id: "daffodil", ar: "النرجس", en: "Daffodil", unlockStage: 5, petal: "#f7d154", petalDeep: "#d9a81e", center: "#c9741f", petals: 6 },
   { id: "chrysanthemum", ar: "الأقحوان", en: "Chrysanthemum", unlockStage: 6, petal: "#e9953c", petalDeep: "#c9701f", center: "#f2c14e", petals: 8 },
-  { id: "peony", ar: "الفاوانيا", en: "Peony", unlockStage: 6, petal: "#f19bb4", petalDeep: "#d15f86", center: "#f6d7de", petals: 7 },
+  { id: "peony", ar: "الفاوانيا", en: "Peony", unlockStage: 6, petal: "#d8a05a", petalDeep: "#b47a35", center: "#f6ecd6", petals: 7 },
 ];
 
 export interface GardenSlot {
@@ -144,7 +144,7 @@ export interface SeasonPalette {
 }
 
 export const SEASON_PALETTE: Record<Season, SeasonPalette> = {
-  spring: { skyTop: "#dcefd8", skyBottom: "#f4f9ee", ground: "#8fbf6f", groundDeep: "#6ea354", accent: "#f3b8cc", leaf: "#67a457", leaf2: "#548a44" },
+  spring: { skyTop: "#dcefd8", skyBottom: "#f4f9ee", ground: "#8fbf6f", groundDeep: "#6ea354", accent: "#e8d7a8", leaf: "#67a457", leaf2: "#548a44" },
   summer: { skyTop: "#d8ecd8", skyBottom: "#f6f7e9", ground: "#7cb35e", groundDeep: "#5e9446", accent: "#f2c14e", leaf: "#5e9c4b", leaf2: "#4c8340" },
   autumn: { skyTop: "#e9e4d3", skyBottom: "#f7f2e5", ground: "#b0a05e", groundDeep: "#8f7f45", accent: "#e9953c", leaf: "#a58a45", leaf2: "#8f7439" },
   winter: { skyTop: "#efe6d1", skyBottom: "#faf4e6", ground: "#c2b184", groundDeep: "#a7956a", accent: "#c9a44d", leaf: "#8fa87a", leaf2: "#77905f" },
