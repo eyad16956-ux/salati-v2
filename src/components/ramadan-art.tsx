@@ -44,7 +44,7 @@ export function MosqueAndCrescent({ className = "", opacity = 1 }: { className?:
       </g>
 
       {/* silhouette */}
-      <g fill="var(--ram-royal)" opacity=".92">
+      <g fill="#150A28" opacity=".95">
         {/* far skyline */}
         <g opacity=".55">
           <rect x="4" y="86" width="22" height="34" rx="2" />
