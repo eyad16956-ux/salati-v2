@@ -47,6 +47,17 @@ export function removeCustomDhikr(idx: number): DhikrItem[] {
   return list;
 }
 
+// عدّاد الذكر الكلي — الأساس الحقيقي لرقم «الأذكار» في المجتمع.
+const DHIKR_TOTAL_KEY = "salah:dhikr-total:v1";
+export function getDhikrTotal(): number {
+  try { return Math.max(0, Math.floor(Number(localStorage.getItem(DHIKR_TOTAL_KEY) || 0) || 0)); } catch { return 0; }
+}
+export function addDhikrTotal(n = 1): number {
+  const next = getDhikrTotal() + n;
+  try { localStorage.setItem(DHIKR_TOTAL_KEY, String(next)); } catch {}
+  return next;
+}
+
 const DHIKR_KEY = "salah:dhikr:v1";
 interface DhikrState { count: number; date: string; bestStreak: number; lastSavedDate?: string }
 const DEFAULT_DHIKR: DhikrState = { count: 0, date: todayKey(), bestStreak: 0 };
@@ -66,6 +77,7 @@ export function incDhikr(): DhikrState {
   const s = getDhikr();
   s.count += 1;
   setDhikr(s);
+  addDhikrTotal(1);
   return s;
 }
 export function resetDhikr(): DhikrState {

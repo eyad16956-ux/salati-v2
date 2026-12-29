@@ -2,14 +2,16 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { apiUrl } from "@/lib/api";
+import { getSettings } from "@/lib/storage";
+import { badgeOf } from "@/lib/badges";
 import {
-  Shield, Users, Trophy, Send, Ban, Check, Loader2, ArrowLeft, Plus, Trash2, Activity, Lock, LogOut, Lightbulb, X,
+  Shield, Users, Trophy, Send, Ban, Check, Loader2, ArrowLeft, Plus, Trash2, Activity, Lock, LogOut, Lightbulb, X, Flame, Award,
 } from "lucide-react";
 
 // لوحة الإدارة محمية بجلسة Supabase + دور admin في قاعدة البيانات (has_role).
 // ممنوع كتابة أي اسم مستخدم أو كلمة مرور هنا: الملف ده بيوصل للمتصفح كـ JS.
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/ops-r7q2m9xk4v8t3b6n1z5c")({
   head: () => ({ meta: [{ title: "لوحة الإدارة — صلاتك" }] }),
   component: AdminPage,
 });
@@ -28,7 +30,12 @@ async function isAdminUser(userId: string): Promise<boolean> {
 function AdminPage() {
   const navigate = useNavigate();
   const [gate, setGate] = useState<AdminGate>("checking");
-  const [tab, setTab] = useState<"stats" | "users" | "challenges" | "broadcast" | "suggestions">("stats");
+  const [tab, setTab] = useState<"consistency" | "stats" | "users" | "challenges" | "broadcast" | "suggestions">("consistency");
+
+  // نفس ثيم التطبيق
+  useEffect(() => {
+    try { document.documentElement.classList.toggle("dark", !!getSettings().dark); } catch {}
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,6 +84,7 @@ function AdminPage() {
         </div>
         <div className="mx-auto mt-3 flex max-w-2xl gap-1 overflow-x-auto rounded-full bg-muted p-1 text-xs font-bold">
           {([
+            ["consistency", "المواظبة", Flame],
             ["stats", "إحصائيات", Activity],
             ["users", "المستخدمون", Users],
             ["challenges", "التحديات", Trophy],
@@ -92,6 +100,7 @@ function AdminPage() {
       </header>
 
       <main className="mx-auto max-w-2xl p-4">
+        {tab === "consistency" && <ConsistencyView />}
         {tab === "stats" && <StatsView />}
         {tab === "users" && <UsersView />}
         {tab === "challenges" && <ChallengesAdmin />}
@@ -188,6 +197,83 @@ function AdminLogin({
           {busy ? "جارٍ التحقق…" : "دخول"}
         </button>
       </form>
+    </div>
+  );
+}
+
+/* ---- المواظبة: الأرقام من سجلّ كل عضو نفسه ---- */
+function ConsistencyView() {
+  const [days, setDays] = useState(30);
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [{ data: profs }, { data: logs }] = await Promise.all([
+      supabase.from("profiles").select("id, username, display_name, badge_id").limit(500),
+      (supabase as any).from("prayer_logs").select("user_id, log"),
+    ]);
+    const byUser = new Map<string, any>();
+    ((logs as any[]) || []).forEach((r) => byUser.set(r.user_id, r.log || {}));
+    const keys: string[] = [];
+    for (let i = 0; i < days; i++) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      keys.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`);
+    }
+    const PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+    const list = ((profs as any[]) || []).map((p) => {
+      const log = byUser.get(p.id) || {};
+      let count = 0;
+      keys.forEach((k) => PRAYERS.forEach((pr) => { if (log[k]?.[pr]) count++; }));
+      const possible = keys.length * 5;
+      return { ...p, name: p.display_name || p.username, count, pct: possible ? Math.round((count / possible) * 100) : 0 };
+    }).sort((a, b) => b.count - a.count);
+    setRows(list);
+    setLoading(false);
+  }, [days]);
+
+  useEffect(() => { load(); }, [load]);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-1 rounded-full bg-muted p-1 text-xs font-bold">
+        {[7, 30, 90].map((n) => (
+          <button key={n} onClick={() => setDays(n)}
+            className={`flex-1 rounded-full px-3 py-1.5 ${days === n ? "bg-card text-primary shadow" : "text-muted-foreground"}`}>
+            {n} يوم
+          </button>
+        ))}
+      </div>
+      <p className="text-[11px] text-muted-foreground">من سجلّ كل عضو نفسه، آخر {days} يوم — {rows.length} عضو</p>
+      {loading ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /> : (
+        <ul className="space-y-2">
+          {rows.map((u, i) => (
+            <li key={u.id} className={`rounded-2xl border p-3 ${i === 0 ? "border-gold/50 bg-gold/5" : "border-border bg-card"}`}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-black ${i === 0 ? "bg-gold/25 text-gold" : "bg-muted text-muted-foreground"}`}>{i + 1}</span>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-bold text-foreground">{u.name}</div>
+                    <div className="text-[10px] text-muted-foreground">{u.count} صلاة · {u.pct}%</div>
+                  </div>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  {String(u.badge_id || "").split(",").filter(Boolean).map((id: string) => {
+                    const b = badgeOf(id);
+                    return b ? (
+                      <span key={id} className="rounded-full px-1.5 py-0.5 text-[9px] font-bold"
+                        style={{ background: `${b.tint}22`, color: b.tint }}>{b.ar}</span>
+                    ) : null;
+                  })}
+                </div>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full" style={{ width: `${u.pct}%`, background: i === 0 ? "var(--leaf-gold)" : "var(--primary)" }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -315,7 +401,7 @@ function UsersView() {
 /* ---- Challenges admin ---- */
 function ChallengesAdmin() {
   const [list, setList] = useState<any[]>([]);
-  const [f, setF] = useState({ title: "", description: "", target: 7, points: 50, days: 7 });
+  const [f, setF] = useState({ title: "", description: "", target: 7, points: 50, days: 7, metric: "weekly_prayers", prize: "" });
   const [busy, setBusy] = useState(false);
 
   const load = () => supabase.from("challenges").select("*").order("created_at", { ascending: false })
@@ -328,11 +414,12 @@ function ChallengesAdmin() {
     setBusy(true);
     const now = new Date();
     const end = new Date(now.getTime() + f.days * 86400000);
-    await supabase.from("challenges").insert({
+    await (supabase as any).from("challenges").insert({
       title: f.title, description: f.description, target: f.target, points: f.points,
+      metric: f.metric, prize: f.prize.trim() || null,
       starts_at: now.toISOString(), ends_at: end.toISOString(),
     });
-    setF({ title: "", description: "", target: 7, points: 50, days: 7 });
+    setF({ title: "", description: "", target: 7, points: 50, days: 7, metric: "weekly_prayers", prize: "" });
     setBusy(false); load();
   };
 
@@ -349,6 +436,17 @@ function ChallengesAdmin() {
           <input value={f.title} onChange={(e) => setF({...f, title: e.target.value})} placeholder="العنوان"
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
           <textarea value={f.description} onChange={(e) => setF({...f, description: e.target.value})} placeholder="الوصف" rows={2}
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+          <label className="block text-[10px]">التحدي بيتقاس بإيه
+            <select value={f.metric} onChange={(e) => setF({ ...f, metric: e.target.value })}
+              className="mt-0.5 w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm">
+              <option value="weekly_prayers">صلوات الأسبوع</option>
+              <option value="streak_days">أيام المواظبة</option>
+              <option value="azkar_count">عدد الأذكار</option>
+            </select>
+          </label>
+          <input value={f.prize} onChange={(e) => setF({ ...f, prize: e.target.value })}
+            placeholder="الجائزة (اختياري)"
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
           <div className="grid grid-cols-3 gap-2">
             <label className="text-[10px]">الهدف
@@ -386,7 +484,14 @@ function ChallengesAdmin() {
                     </span>
                   </div>
                   <p className="text-[10px] text-muted-foreground">{c.description}</p>
-                  <p className="text-[10px] text-muted-foreground mt-1">هدف: {c.target} • {c.points} نقطة • ينتهي: {new Date(c.ends_at).toLocaleDateString("ar")}</p>
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    {c.metric === "streak_days" ? "مواظبة" : c.metric === "azkar_count" ? "أذكار" : "صلوات الأسبوع"} حتى {c.target} • {c.points} نقطة • ينتهي: {new Date(c.ends_at).toLocaleDateString("ar")}
+                  </p>
+                  {c.prize && (
+                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold">
+                      <Award className="h-3 w-3" /> الجائزة: {c.prize}
+                    </p>
+                  )}
                 </div>
                 <button onClick={() => del(c.id)} className="text-destructive"><Trash2 className="h-4 w-4" /></button>
               </li>

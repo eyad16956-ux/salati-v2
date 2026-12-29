@@ -1,0 +1,248 @@
+-- ═══════════════════════════════════════════════════════════════════
+--  صلاتك — نسخ السجلّ + المجتمع + الإدارة
+--
+--  مفيش أي قيمة تملأها هنا. الملف بيشتغل زي ما هو.
+--
+--  المالك بيتحدد تلقائياً وقت تشغيل الملف:
+--    • لو في حساب واحد بس في public.profiles ← هو المالك، والملف بيربطه.
+--    • لو في أكتر من حساب ← الملف بيوقف وبيقول كده، ومش بيخمّن.
+--    • لو مفيش ولا حساب ← مفيش مالك دلوقتي، وأول حساب يعمل ويدخل
+--      يلاقي في «حسابي» زرار «اربط حسابي كمالك» ويدوس عليه مرة واحدة.
+--  مش مطلوب منك تنسخ أي معرّف ولا تعدّل أي سطر.
+-- ═══════════════════════════════════════════════════════════════════
+
+-- ── 0) مالك التطبيق ─────────────────────────────────────────────────
+create table if not exists public.app_owner (
+  id uuid primary key references public.profiles(id) on delete cascade
+);
+alter table public.app_owner enable row level security;
+-- مفيش أي policy: محدش يقدر يقرأ أو يكتب الجدول ده من التطبيق.
+revoke all on public.app_owner from authenticated, anon;
+
+do $$
+declare
+  v_count int;
+  v_owner uuid;
+  v_names text;
+begin
+  if exists (select 1 from public.app_owner) then
+    raise notice 'المالك متسجل خلاص — مفيش تغيير.';
+    return;
+  end if;
+
+  select count(*) into v_count from public.profiles;
+
+  if v_count = 1 then
+    select id into v_owner from public.profiles limit 1;
+    insert into public.app_owner (id) values (v_owner);
+    raise notice 'تم ربط المالك: الحساب الوحيد الموجود (%).', v_owner;
+  elsif v_count > 1 then
+    select string_agg(coalesce(username, id::text), ', ' order by username)
+      into v_names from public.profiles;
+    raise exception
+      'مش هخمّن: في % حساب في profiles (%). الملف مش بيربط حد. لو عايز تحدد المالك، شغّل: insert into public.app_owner (id) values (''المعرّف'');',
+      v_count, v_names;
+  else
+    raise notice 'مفيش حسابات لسه — المالك هيتحدد من التطبيق بعد ما تعمل حسابك (زرار «اربط حسابي كمالك» في «حسابي»).';
+  end if;
+end $$;
+
+create or replace function public.is_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public'
+as $$
+  select exists (select 1 from public.app_owner o where o.id = auth.uid());
+$$;
+
+grant execute on function public.is_owner() to authenticated;
+
+-- الربط مرة واحدة: أول حساب يدوس «اربط حسابي كمالك» وهو مفيش مالك، بيبقى هو.
+-- بعد أول مرة، الدالة بترجع false ومحدش تاني يقدر ياخد الصلاحية.
+create or replace function public.claim_owner()
+returns boolean
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+begin
+  if auth.uid() is null then
+    return false;
+  end if;
+  if exists (select 1 from public.app_owner) then
+    return false;
+  end if;
+  insert into public.app_owner (id) values (auth.uid());
+  insert into public.user_roles (user_id, role) values (auth.uid(), 'admin')
+  on conflict do nothing;
+  return true;
+end;
+$$;
+
+grant execute on function public.claim_owner() to authenticated;
+
+-- هل في مالك متسجل خلاص؟ (بيرجع boolean بس، مش المعرّف)
+create or replace function public.owner_taken()
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public'
+as $$
+  select exists (select 1 from public.app_owner);
+$$;
+
+grant execute on function public.owner_taken() to authenticated;
+
+-- لو المالك اتحدد يدوي فوق، الدور بياخد نفس المعرّف.
+insert into public.user_roles (user_id, role)
+select o.id, 'admin' from public.app_owner o
+on conflict do nothing;
+
+-- ── 1) سجلّ الصلوات على السحابة ─────────────────────────────────────
+create table if not exists public.prayer_logs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null unique references public.profiles(id) on delete cascade,
+  log jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+grant select, insert, update, delete on public.prayer_logs to authenticated;
+grant all on public.prayer_logs to service_role;
+alter table public.prayer_logs enable row level security;
+
+drop policy if exists "own log select" on public.prayer_logs;
+create policy "own log select" on public.prayer_logs for select to authenticated
+  using (user_id = auth.uid() or public.is_owner());
+drop policy if exists "own log insert" on public.prayer_logs;
+create policy "own log insert" on public.prayer_logs for insert to authenticated
+  with check (user_id = auth.uid());
+drop policy if exists "own log update" on public.prayer_logs;
+create policy "own log update" on public.prayer_logs for update to authenticated
+  using (user_id = auth.uid() or public.is_owner())
+  with check (user_id = auth.uid() or public.is_owner());
+drop policy if exists "own log delete" on public.prayer_logs;
+create policy "own log delete" on public.prayer_logs for delete to authenticated
+  using (user_id = auth.uid() or public.is_owner());
+
+-- ── 2) الملف الشخصي: الاسم الظاهر والصورة والشارة ───────────────────
+alter table public.profiles add column if not exists display_name text;
+alter table public.profiles add column if not exists avatar_id text;
+alter table public.profiles add column if not exists badge_id text;
+
+-- كل واحد بيعدّل ملفه هو. مفيش حد يعدّل ملف حد تاني غير صاحب المعرّف.
+drop policy if exists "own profile update" on public.profiles;
+create policy "own profile update" on public.profiles for update to authenticated
+  using (id = auth.uid()) with check (id = auth.uid());
+
+drop policy if exists "Admins manage profiles" on public.profiles;
+drop policy if exists "owner manages profiles" on public.profiles;
+create policy "owner manages profiles" on public.profiles for update to authenticated
+  using (public.is_owner()) with check (public.is_owner());
+
+-- ── 3) التشجيع بين الأصدقاء ─────────────────────────────────────────
+create table if not exists public.friend_nudges (
+  id uuid primary key default gen_random_uuid(),
+  from_user uuid not null references public.profiles(id) on delete cascade,
+  to_user uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  seen_at timestamptz
+);
+create index if not exists friend_nudges_to_idx on public.friend_nudges (to_user, created_at desc);
+grant select, insert, update on public.friend_nudges to authenticated;
+grant all on public.friend_nudges to service_role;
+alter table public.friend_nudges enable row level security;
+
+drop policy if exists "read nudges to me" on public.friend_nudges;
+create policy "read nudges to me" on public.friend_nudges for select to authenticated
+  using (to_user = auth.uid() or from_user = auth.uid() or public.is_owner());
+drop policy if exists "send nudge as me" on public.friend_nudges;
+create policy "send nudge as me" on public.friend_nudges for insert to authenticated
+  with check (from_user = auth.uid());
+drop policy if exists "mark my nudges seen" on public.friend_nudges;
+create policy "mark my nudges seen" on public.friend_nudges for update to authenticated
+  using (to_user = auth.uid()) with check (to_user = auth.uid());
+
+-- ── 4) التحديات: المقياس والجائزة، والكتابة لصاحب المعرّف بس ─────────
+alter table public.challenges add column if not exists metric text not null default 'weekly_prayers';
+alter table public.challenges add column if not exists prize text;
+
+drop policy if exists "admin manage challenges" on public.challenges;
+drop policy if exists "owner manages challenges" on public.challenges;
+create policy "owner manages challenges" on public.challenges for all to authenticated
+  using (public.is_owner()) with check (public.is_owner());
+
+-- ── 5) الحديقة: صاحبها أو صاحب المعرّف ──────────────────────────────
+drop policy if exists "admin manages any garden" on public.gardens;
+drop policy if exists "owner manages any garden" on public.gardens;
+create policy "owner manages any garden" on public.gardens for all to authenticated
+  using (public.is_owner()) with check (public.is_owner());
+
+-- ── 6) الاقتراحات: المراجعة لصاحب المعرّف بس ────────────────────────
+drop policy if exists "owner reviews suggestions" on public.suggestions;
+create policy "owner reviews suggestions" on public.suggestions for update to authenticated
+  using (public.is_owner()) with check (public.is_owner());
+
+-- ── 7) الأدوار: مفيش أي كتابة من التطبيق خالص ───────────────────────
+-- الدور بيتدار من SQL بس. أي محاولة من المتصفح تفشل.
+grant select on public.user_roles to authenticated;
+drop policy if exists "admin manage roles" on public.user_roles;
+drop policy if exists "users read own roles" on public.user_roles;
+create policy "users read own roles" on public.user_roles for select to authenticated
+  using (user_id = auth.uid() or public.is_owner());
+revoke insert, update, delete on public.user_roles from authenticated;
+
+-- ── 8) إغلاق باب الأدمن المفتوح عند التسجيل ─────────────────────────
+-- النسخة القديمة من الدالة دي كانت بتمنح دور admin تلقائياً لأي حساب
+-- اسمه 'admin' أو 'eyad#2011@e' أو 'eyadmohammed'. هنا بقى كل حساب
+-- جديد بياخد 'user' وبس، مفيش أي منح تلقائي.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$
+declare
+  raw_uname text;
+  uname text;
+  candidate text;
+  n int := 0;
+begin
+  raw_uname := coalesce(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1), 'user');
+  uname := lower(regexp_replace(raw_uname, '[^a-z0-9_\.]', '', 'g'));
+  if uname is null or length(uname) < 3 then
+    uname := 'user' || substr(new.id::text, 1, 8);
+  end if;
+  candidate := uname;
+  while exists (select 1 from public.profiles where username = candidate) loop
+    n := n + 1;
+    candidate := uname || n::text;
+    if n > 50 then
+      candidate := uname || substr(md5(random()::text), 1, 6);
+      exit;
+    end if;
+  end loop;
+  begin
+    insert into public.profiles (id, username, invite_code)
+    values (new.id, candidate, public.gen_invite_code())
+    on conflict (id) do nothing;
+  exception when others then
+    raise warning 'profile insert failed for %: %', new.id, sqlerrm;
+  end;
+  begin
+    insert into public.user_roles (user_id, role) values (new.id, 'user')
+    on conflict do nothing;
+  exception when others then
+    raise warning 'role insert failed for %: %', new.id, sqlerrm;
+  end;
+  return new;
+end;
+$function$;
+
+-- ── 9) تأكيد بعد التشغيل (اختياري، للاطمئنان) ───────────────────────
+-- select * from public.app_owner;
+-- select ur.user_id, p.username, ur.role
+--   from public.user_roles ur left join public.profiles p on p.id = ur.user_id
+--   where ur.role = 'admin';

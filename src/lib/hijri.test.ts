@@ -58,21 +58,19 @@ describe("hijri day adjustment", () => {
   });
 });
 
-describe("ramadan force override", () => {
-  it("forces Ramadan with the stored day", () => {
+describe("no forced Ramadan", () => {
+  it("ignores leftover override keys and keeps the real Hijri date", () => {
     store["salah:ramadan-force"] = "1";
     store["salah:ramadan-force-day"] = "17";
-    const info = hijriInfo(new Date(2026, 5, 15));
-    expect(info.isRamadan).toBe(true);
-    expect(info.day).toBe(17);
-    expect(info.month).toBe(9);
-    expect(info.monthAr).toBe("رمضان");
-  });
-
-  it("clamps the forced day to 1..30", () => {
-    store["salah:ramadan-force"] = "1";
-    store["salah:ramadan-force-day"] = "99";
-    expect(hijriInfo().day).toBe(30);
+    setHijriAdjustment(0);
+    const d = new Date(2026, 5, 15);
+    const info = hijriInfo(d);
+    const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric" })
+      .formatToParts(d);
+    const month = Number(parts.find((x) => x.type === "month")?.value);
+    const day = Number(parts.find((x) => x.type === "day")?.value);
+    expect(info.month).toBe(month);
+    expect(info.day).toBe(day);
   });
 });
 

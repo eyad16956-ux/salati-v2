@@ -5,7 +5,8 @@ import {
   Calendar, TrendingUp, Flame, Loader2, RefreshCw, Volume2, VolumeX, X, Languages,
   Menu, Shield, Lock, Users, Send, Activity, LogOut, Home as HomeIcon,
   Star, Trophy, Share2, Heart, Sparkles, Target, Smile, BookOpen, Quote, Lightbulb,
-  RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft, ChevronRight
+  RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft, ChevronRight,
+  CloudCheck, UserRound
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
@@ -80,6 +81,8 @@ import {
   loadPrayerPrefs, savePrayerPrefs, updatePushSettings, pushSupported,
   PRAYER_KEYS, type PrayerPrefs,
 } from "@/lib/push";
+import { syncLog, scheduleLogPush, downloadLogFile, loadSyncMeta, logDayCount } from "@/lib/log-sync";
+import { scheduleStatsPush, pushMyStats } from "@/lib/social-stats";
 
 export const Route = createFileRoute("/")({ component: SalahApp });
 
@@ -380,6 +383,23 @@ function SalahApp() {
     if (!g) setGoalPickerOpen(true); // first-time onboarding
   }, []);
 
+  // نسخ السجلّ على الحساب: لو مفيش حساب مفيش أي طلب شبكة، والتطبيق شغال زي ما هو
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let cancelled = false;
+    void syncLog().then((r) => {
+      if (cancelled) return;
+      if (r.restored) setLog(r.log);
+      // الأرقام اللي على المتصدرين تتحدّث أول ما التطبيق يفتح
+      void pushMyStats();
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "TOKEN_REFRESHED") return;
+      void syncLog().then((r) => { if (!cancelled) setLog(r.log); });
+    });
+    return () => { cancelled = true; sub.subscription.unsubscribe(); };
+  }, []);
+
   const handlePickGoal = (g: GoalId) => {
     persistGoal(g); setGoalState(g); setGoalPickerOpen(false);
   };
@@ -614,6 +634,8 @@ function SalahApp() {
     const wasDone = !!log[today]?.[name];
     const next = togglePrayer(today, name);
     setLog(next);
+    scheduleLogPush(next);
+    scheduleStatsPush();
     if (!wasDone) {
       // show motivation only when marking as completed
       setMotivation({ dua: pickRandom(DUAS), msg: pickRandom(MOTIVATIONS), prayer: name });
@@ -1280,28 +1302,71 @@ function SettingsView({ settings, setSettings, loc, onDetect }: any) {
         </select>
       </div>
 
-      <RamadanToggleRow lang={lang} />
+      <LogSyncRow lang={lang} />
       <HijriAdjustRow lang={lang} />
     </div>
   );
 }
 
-function RamadanToggleRow({ lang }: { lang: "ar" | "en" }) {
-  const [on, setOn] = useState(false);
+function LogSyncRow({ lang }: { lang: "ar" | "en" }) {
+  const [signedIn, setSignedIn] = useState(false);
+  const [days, setDays] = useState(0);
+  const [last, setLast] = useState<string | undefined>(undefined);
+
   useEffect(() => {
-    try { setOn(localStorage.getItem("salah:ramadan-force") === "1"); } catch {}
+    let cancel = false;
+    (async () => {
+      let has = false;
+      try {
+        const { data } = await supabase.auth.getSession();
+        has = !!data.session;
+      } catch {}
+      if (cancel) return;
+      setSignedIn(has);
+      setDays(logDayCount(getLog()));
+      setLast(loadSyncMeta().lastPush);
+    })();
+    return () => { cancel = true; };
   }, []);
-  const toggle = (v: boolean) => {
-    try {
-      if (v) { localStorage.setItem("salah:ramadan-force", "1"); localStorage.setItem("salah:ramadan-force-day", "1"); }
-      else { localStorage.removeItem("salah:ramadan-force"); localStorage.removeItem("salah:ramadan-force-day"); }
-    } catch {}
-    setOn(v);
-  };
+
+  const dayLabel = days === 1 ? (lang === "ar" ? "يوم واحد" : "1 day") : `${days} ${lang === "ar" ? "يوم" : "days"}`;
+  const when = last ? new Date(last) : null;
+  const stamp = when
+    ? when.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short" }) +
+      " · " + when.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })
+    : null;
+
+  const state = !signedIn
+    ? (lang === "ar" ? "محفوظ على هذا الجهاز فقط" : "Saved on this device only")
+    : stamp
+      ? (lang === "ar" ? `محفوظ في حسابك · ${stamp}` : `Saved to your account · ${stamp}`)
+      : (lang === "ar" ? "محفوظ في حسابك" : "Saved to your account");
+
   return (
-    <Row icon={Moon} label={t("ramadanMode", lang)}>
-      <Toggle on={on} onChange={toggle} />
-    </Row>
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center gap-3">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
+          <CloudCheck className="h-4 w-4" />
+        </div>
+        <div className="flex-1">
+          <div className="text-sm font-medium text-foreground">{lang === "ar" ? "سجلّ الصلوات" : "Prayer log"}</div>
+          <div className="text-[11px] text-muted-foreground">{dayLabel} · {state}</div>
+        </div>
+      </div>
+      {!signedIn && (
+        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+          {lang === "ar"
+            ? "سجّل الدخول مرة واحدة، وكل اللي سجّلته يترفع على حسابك ويرجع لك لو غيّرت الجهاز."
+            : "Sign in once and everything you logged is saved to your account and comes back on a new device."}
+        </p>
+      )}
+      <button
+        onClick={() => downloadLogFile()}
+        className="mt-3 w-full rounded-full border border-border bg-background px-3 py-2 text-xs font-bold text-foreground/80 hover:bg-secondary"
+      >
+        {lang === "ar" ? "تصدير ملف السجلّ" : "Export the log file"}
+      </button>
+    </div>
   );
 }
 
@@ -1382,7 +1447,7 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
 
 /* ---------------- Side menu ---------------- */
 
-function SideMenu({ open, onClose, lang, onHome, onSettings, onAdmin, adminUnlocked, onLogoutAdmin, onTracker, onQuran }: any) {
+function SideMenu({ open, onClose, lang, onHome, onSettings, onTracker, onQuran }: any) {
   if (!open) return null;
   const isRtl = lang === "ar";
   const navigate = useNavigate();
@@ -1408,6 +1473,7 @@ function SideMenu({ open, onClose, lang, onHome, onSettings, onAdmin, adminUnloc
           <MenuItem icon={CheckCircle2} label={t("tracker", lang)} onClick={onTracker} />
           <MenuItem icon={BookOpen} label={t("quranTitle", lang)} onClick={onQuran} />
           <MenuItem icon={SettingsIcon} label={t("settings", lang)} onClick={onSettings} />
+          <MenuItem icon={UserRound} label={lang === "ar" ? "حسابي" : "My account"} onClick={() => { onClose(); navigate({ to: "/account" }); }} />
           <MenuItem icon={Sprout} label={lang === "ar" ? "حديقتي" : "My Garden"} onClick={() => { onClose(); navigate({ to: "/garden" }); }} />
           <MenuItem icon={Users} label={lang === "ar" ? "مجتمع" : "Community"} onClick={() => { onClose(); navigate({ to: "/social" }); }} />
           <MenuItem icon={Sparkles} label={lang === "ar" ? ASSISTANT_NAME : "AI Assistant"} onClick={() => { onClose(); navigate({ to: "/assistant" }); }} />
@@ -1716,6 +1782,7 @@ function DhikrView({ lang }: { lang: "ar" | "en" }) {
   const tap = () => {
     if (typeof navigator !== "undefined" && (navigator as any).vibrate) (navigator as any).vibrate(8);
     const s = incDhikr(); setState({ count: s.count, bestStreak: s.bestStreak || 0 });
+    scheduleStatsPush();
   };
   const onReset = () => { const s = resetDhikr(); setState({ count: s.count, bestStreak: s.bestStreak || 0 }); };
   const onSave = () => {

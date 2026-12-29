@@ -11,10 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GardenRouteImport } from './routes/garden'
+import { Route as OpsR7q2m9xk4v8t3b6n1z5cRouteImport } from './routes/ops-r7q2m9xk4v8t3b6n1z5c'
 import { Route as SocialRouteImport } from './routes/social'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
@@ -34,9 +35,9 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssistantRoute = AssistantRouteImport.update({
@@ -52,6 +53,11 @@ const AuthRoute = AuthRouteImport.update({
 const GardenRoute = GardenRouteImport.update({
   id: '/garden',
   path: '/garden',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpsR7q2m9xk4v8t3b6n1z5cRoute = OpsR7q2m9xk4v8t3b6n1z5cRouteImport.update({
+  id: '/ops-r7q2m9xk4v8t3b6n1z5c',
+  path: '/ops-r7q2m9xk4v8t3b6n1z5c',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SocialRoute = SocialRouteImport.update({
@@ -100,10 +106,11 @@ const ApiPublicPushSubscribeRoute = ApiPublicPushSubscribeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/account': typeof AccountRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
+  '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
@@ -116,10 +123,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/account': typeof AccountRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
+  '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
@@ -133,10 +141,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/account': typeof AccountRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
+  '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
@@ -151,10 +160,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/admin'
+    | '/account'
     | '/assistant'
     | '/auth'
     | '/garden'
+    | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
@@ -167,10 +177,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/admin'
+    | '/account'
     | '/assistant'
     | '/auth'
     | '/garden'
+    | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
@@ -183,10 +194,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/admin'
+    | '/account'
     | '/assistant'
     | '/auth'
     | '/garden'
+    | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
@@ -200,10 +212,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRoute
+  AccountRoute: typeof AccountRoute
   AssistantRoute: typeof AssistantRoute
   AuthRoute: typeof AuthRoute
   GardenRoute: typeof GardenRoute
+  OpsR7q2m9xk4v8t3b6n1z5cRoute: typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   SocialRoute: typeof SocialRoute
   ApiChatRoute: typeof ApiChatRoute
   InviteCodeRoute: typeof InviteCodeRoute
@@ -230,11 +243,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assistant': {
@@ -256,6 +269,13 @@ declare module '@tanstack/react-router' {
       path: '/garden'
       fullPath: '/garden'
       preLoaderRoute: typeof GardenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ops-r7q2m9xk4v8t3b6n1z5c': {
+      id: '/ops-r7q2m9xk4v8t3b6n1z5c'
+      path: '/ops-r7q2m9xk4v8t3b6n1z5c'
+      fullPath: '/ops-r7q2m9xk4v8t3b6n1z5c'
+      preLoaderRoute: typeof OpsR7q2m9xk4v8t3b6n1z5cRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/social': {
@@ -320,10 +340,11 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRoute,
+  AccountRoute: AccountRoute,
   AssistantRoute: AssistantRoute,
   AuthRoute: AuthRoute,
   GardenRoute: GardenRoute,
+  OpsR7q2m9xk4v8t3b6n1z5cRoute: OpsR7q2m9xk4v8t3b6n1z5cRoute,
   SocialRoute: SocialRoute,
   ApiChatRoute: ApiChatRoute,
   InviteCodeRoute: InviteCodeRoute,

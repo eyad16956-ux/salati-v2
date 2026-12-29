@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { badgeOf, badgesOf } from "@/lib/badges";
+import { AVATARS, Avatar, shownName, type Person } from "@/lib/social-ui";
+import { getSettings } from "@/lib/storage";
 import {
   Users, Trophy, Target, Share2, Copy, Check, Loader2, ArrowLeft,
   Flame, Sparkles, BookOpen, UserPlus, Award, Globe2, Lock, Plus, LogOut, Trash2,
@@ -18,11 +21,13 @@ export const Route = createFileRoute("/social")({
 
 type Profile = {
   id: string; username: string; invite_code: string | null;
+  display_name?: string | null; avatar_id?: string | null; badge_id?: string | null;
   streak_days: number; weekly_prayers: number; challenge_points: number; azkar_count: number;
 };
+
 type Challenge = {
   id: string; title: string; description: string; target: number; points: number;
-  starts_at: string; ends_at: string;
+  starts_at: string; ends_at: string; metric?: string; prize?: string | null;
 };
 type Progress = { challenge_id: string; progress: number; completed_at: string | null };
 
@@ -42,6 +47,14 @@ function SocialPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<SubTab>("leaderboard");
 
+  // نفس ثيم التطبيق: من غير السطر ده الشاشة كانت بتفضل فاتحة في الوضع الليلي
+  useEffect(() => {
+    try { document.documentElement.classList.toggle("dark", !!getSettings().dark); } catch {}
+  }, []);
+  const [me, setMe] = useState<Profile | null>(null);
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -50,6 +63,25 @@ function SocialPage() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  // ملفه الشخصي: الاسم الظاهر والصورة. أول مرة بيسأله، وبعد كده بيفتح على طول.
+  const uid = session?.user?.id;
+  useEffect(() => {
+    if (!uid) { setMe(null); return; }
+    let cancel = false;
+    supabase.from("profiles")
+      .select("id, username, invite_code, display_name, avatar_id, badge_id, streak_days, weekly_prayers, challenge_points, azkar_count")
+      .eq("id", uid).maybeSingle()
+      .then(({ data }) => {
+        if (cancel) return;
+        setMe((data as any) || null);
+        if (data && !(data as any).display_name) setSetupOpen(true);
+      });
+    (supabase.rpc as any)("has_role", { _user_id: uid, _role: "admin" })
+      .then(({ data: role }: any) => { if (!cancel) setIsOwner(!!role); })
+      .catch(() => {});
+    return () => { cancel = true; };
+  }, [uid]);
 
   if (loading) {
     return (
@@ -113,9 +145,101 @@ function SocialPage() {
        <main className="mx-auto max-w-md p-4">
         {tab === "leaderboard" && <LeaderboardTab userId={session.user.id} />}
         {tab === "friends" && <FriendsView userId={session.user.id} />}
-        {tab === "challenges" && <ChallengesView userId={session.user.id} />}
+        {tab === "challenges" && <ChallengesView userId={session.user.id} isOwner={isOwner} />}
         {tab === "share" && <ShareView userId={session.user.id} />}
       </main>
+
+      {setupOpen && uid && (
+        <ProfileSetup
+          userId={uid}
+          me={me}
+          onSaved={(patch) => { setMe((prev) => ({ ...(prev as Profile), ...patch })); setSetupOpen(false); }}
+          onSkip={() => setSetupOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ============ إعداد الملف الشخصي ============ */
+function ProfileSetup({
+  userId, me, onSaved, onSkip,
+}: {
+  userId: string; me: Profile | null;
+  onSaved: (patch: { display_name: string; avatar_id: string }) => void;
+  onSkip: () => void;
+}) {
+  const [name, setName] = useState(me?.display_name ?? "");
+  const [avatar, setAvatar] = useState(me?.avatar_id ?? "emerald");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  // المعاينة تبدأ فاضية — مفيش أي اسم حقيقي بيتحط لوحده
+  const typed = name.trim();
+  const preview: Person = { username: null, display_name: typed, avatar_id: avatar };
+
+  const save = async () => {
+    const v = name.trim();
+    if (v.length < 2) { setErr("الاسم قصير جداً — حرفين على الأقل"); return; }
+    if (v.length > 20) { setErr("الاسم طويل — ٢٠ حرف كحد أقصى"); return; }
+    setBusy(true); setErr(null);
+    const { error } = await (supabase as any).from("profiles")
+      .update({ display_name: v, avatar_id: avatar }).eq("id", userId);
+    setBusy(false);
+    if (error) { setErr("تعذّر الحفظ، جرّب تاني"); return; }
+    onSaved({ display_name: v, avatar_id: avatar });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-4 backdrop-blur-sm sm:items-center" dir="rtl">
+      <div className="w-full max-w-sm rounded-3xl border border-border bg-card p-5 shadow-2xl">
+        <div className="mb-1 text-base font-black text-foreground">اسمك في المجتمع</div>
+        <p className="mb-4 text-[11px] leading-relaxed text-muted-foreground">
+          ده اللي هيظهر لأصدقائك على المتصدرين. مش لازم اسمك الحقيقي — اختار أي اسم تحبه.
+        </p>
+
+        <div className="mb-4 flex items-center gap-3 rounded-2xl border border-border bg-background p-3">
+          <Avatar person={preview} size={44} />
+          <div className="min-w-0">
+            {typed ? (
+              <div className="truncate text-sm font-black text-foreground">{typed}</div>
+            ) : (
+              <div className="truncate text-sm font-bold text-muted-foreground">اسمك هنا</div>
+            )}
+            <div className="text-[10px] text-muted-foreground">معاينة</div>
+          </div>
+        </div>
+
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={20}
+          placeholder="اكتب اسمك هنا"
+          className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
+        />
+
+        <div className="mt-3 flex justify-between gap-2">
+          {AVATARS.map((a) => (
+            <button key={a.id} onClick={() => setAvatar(a.id)} aria-label={a.id}
+              className="flex h-10 w-10 items-center justify-center rounded-full transition-transform"
+              style={{
+                background: a.bg, color: a.fg,
+                boxShadow: avatar === a.id ? `0 0 0 2.5px var(--primary), inset 0 0 0 1.5px ${a.ring}` : `inset 0 0 0 1.5px ${a.ring}`,
+                transform: avatar === a.id ? "scale(1.06)" : undefined,
+              }}
+            >
+              <span className="text-sm font-black">{(name.trim()[0] || "؟").toUpperCase()}</span>
+            </button>
+          ))}
+        </div>
+
+        {err && <p className="mt-2 text-[11px] font-bold text-destructive">{err}</p>}
+
+        <button onClick={save} disabled={busy}
+          className="mt-4 w-full rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60">
+          {busy ? "..." : "احفظ اسمي"}
+        </button>
+        <button onClick={onSkip} className="mt-2 w-full py-1 text-[11px] text-muted-foreground">لاحقاً</button>
+      </div>
     </div>
   );
 }
@@ -360,7 +484,7 @@ function LeaderboardView({ userId, memberIds, emptyLabel }: { userId: string; me
       setRows([]); setLoading(false); return;
     }
     let q = supabase.from("profiles")
-      .select("id, username, invite_code, streak_days, weekly_prayers, challenge_points, azkar_count")
+      .select("id, username, invite_code, display_name, avatar_id, badge_id, streak_days, weekly_prayers, challenge_points, azkar_count")
       .order(metric, { ascending: false })
       .limit(50);
     if (memberIds) q = q.in("id", memberIds);
@@ -371,10 +495,10 @@ function LeaderboardView({ userId, memberIds, emptyLabel }: { userId: string; me
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-1.5">
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
         {(Object.keys(METRIC_LABEL) as Metric[]).map((m) => (
           <button key={m} onClick={() => setMetric(m)}
-            className={`rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
               metric === m ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground"
             }`}>{METRIC_LABEL[m]}</button>
         ))}
@@ -390,12 +514,17 @@ function LeaderboardView({ userId, memberIds, emptyLabel }: { userId: string; me
             <li key={r.id} className={`flex items-center justify-between rounded-2xl border p-3 ${
               r.id === userId ? "border-primary bg-primary/5" : "border-border bg-card"
             }`}>
-              <div className="flex items-center gap-3">
-                <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-black ${
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-black ${
                   i === 0 ? "bg-gold/20 text-gold" : i < 3 ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
                 }`}>{i + 1}</span>
-                <span className="text-sm font-bold text-foreground">{r.username}</span>
-                {r.id === userId && <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[9px] font-bold text-primary">أنت</span>}
+                <Avatar person={r} size={34} />
+                <span className="truncate text-sm font-bold text-foreground">{shownName(r)}</span>
+                {badgesOf(r.badge_id).map((b) => (
+                  <span key={b.id} className="shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold"
+                    style={{ background: `${b.tint}22`, color: b.tint }}>{b.ar}</span>
+                ))}
+                {r.id === userId && <span className="shrink-0 rounded-full bg-primary/20 px-2 py-0.5 text-[9px] font-bold text-primary">أنت</span>}
               </div>
               <span className="flex items-center gap-1 text-sm font-black text-primary">
                 {(r as any)[metric] ?? 0}
@@ -426,6 +555,8 @@ function FriendsView({ userId }: { userId: string }) {
   const [search, setSearch] = useState("");
   const [results, setResults] = useState<Profile[]>([]);
   const [searching, setSearching] = useState(false);
+  const [nudged, setNudged] = useState<Record<string, boolean>>({});
+  const [incoming, setIncoming] = useState<{ id: string; from: Person }[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -437,18 +568,48 @@ function FriendsView({ userId }: { userId: string }) {
     const ids = Array.from(new Set((fs || []).map((f: any) => f.user_id === userId ? f.friend_id : f.user_id)));
     if (ids.length) {
       const { data: fp } = await supabase.from("profiles")
-        .select("id, username, invite_code, streak_days, weekly_prayers, challenge_points, azkar_count")
+        .select("id, username, invite_code, display_name, avatar_id, badge_id, streak_days, weekly_prayers, challenge_points, azkar_count")
         .in("id", ids)
         .order("streak_days", { ascending: false });
       setFriends((fp as any) || []);
     } else setFriends([]);
+
+    // تشجيع وصلك ومشوفتوش لسه
+    const { data: ns } = await (supabase as any).from("friend_nudges")
+      .select("id, from_user")
+      .eq("to_user", userId).is("seen_at", null)
+      .order("created_at", { ascending: false }).limit(10);
+    if (ns && ns.length) {
+      const fromIds = Array.from(new Set((ns as any[]).map((n) => n.from_user)));
+      const { data: np } = await supabase.from("profiles")
+        .select("id, username, display_name, avatar_id").in("id", fromIds);
+      const byId = new Map<string, any>(((np as any[]) || []).map((p: any) => [p.id, p]));
+      setIncoming((ns as any[]).map((n) => ({ id: n.id, from: (byId.get(n.from_user) as Person) || { username: "صديق" } })));
+    } else setIncoming([]);
+
     setLoading(false);
   }, [userId]);
 
+  const nudge = async (fid: string) => {
+    const { error } = await (supabase as any).from("friend_nudges").insert({ from_user: userId, to_user: fid });
+    if (error) return;
+    setNudged((m) => ({ ...m, [fid]: true }));
+    setTimeout(() => setNudged((m) => ({ ...m, [fid]: false })), 2500);
+  };
+
+  const clearIncoming = async () => {
+    if (!incoming.length) return;
+    await (supabase as any).from("friend_nudges")
+      .update({ seen_at: new Date().toISOString() })
+      .in("id", incoming.map((n) => n.id));
+    setIncoming([]);
+  };
+
   useEffect(() => { load(); }, [load]);
 
-  const inviteUrl = me?.invite_code
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/invite/${me.invite_code}`
+  // لازم يتحسب على مسار النشر (‎/salati-v2/‎) وإلا الرابط يدّي 404 على GitHub Pages
+  const inviteUrl = me?.invite_code && typeof window !== "undefined"
+    ? new URL(`${import.meta.env.BASE_URL}invite/${me.invite_code}`, window.location.origin).href
     : "";
   const qrUrl = inviteUrl
     ? `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=8&data=${encodeURIComponent(inviteUrl)}`
@@ -488,7 +649,7 @@ function FriendsView({ userId }: { userId: string }) {
     if (q.length < 2) { setResults([]); return; }
     setSearching(true);
     const { data } = await supabase.from("profiles")
-      .select("id, username, invite_code, streak_days, weekly_prayers, challenge_points, azkar_count")
+      .select("id, username, invite_code, display_name, avatar_id, badge_id, streak_days, weekly_prayers, challenge_points, azkar_count")
       .ilike("username", `%${q}%`)
       .neq("id", userId)
       .limit(10);
@@ -513,6 +674,25 @@ function FriendsView({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-4">
+      {incoming.length > 0 && (
+        <div className="rounded-2xl border border-gold/40 bg-gold/10 p-3">
+          <div className="flex items-start gap-2">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+            <div className="flex-1">
+              <div className="text-xs font-black text-foreground">وصلك تشجيع</div>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {incoming.map((n) => (
+                  <span key={n.id} className="flex items-center gap-1 rounded-full bg-card px-2 py-1 text-[10px] font-bold text-foreground">
+                    <Avatar person={n.from} size={18} /> {shownName(n.from)}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <button onClick={clearIncoming} className="shrink-0 text-[10px] font-bold text-muted-foreground">تم</button>
+          </div>
+        </div>
+      )}
+
       <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
         <div className="mb-2 flex items-center gap-2">
           <UserPlus className="h-4 w-4 text-primary" />
@@ -582,10 +762,13 @@ function FriendsView({ userId }: { userId: string }) {
           <ul className="mt-2 space-y-1.5">
             {results.map((r) => (
               <li key={r.id} className="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2">
-                <div>
-                  <div className="text-sm font-bold">{r.username}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    <Flame className="inline h-3 w-3 text-gold" /> {r.streak_days} • 🕌 {r.weekly_prayers}
+                <div className="flex items-center gap-2">
+                  <Avatar person={r} size={30} />
+                  <div>
+                    <div className="text-sm font-bold">{shownName(r)}</div>
+                    <div className="text-[10px] text-muted-foreground">
+                      <Flame className="inline h-3 w-3 text-gold" /> {r.streak_days} • 🕌 {r.weekly_prayers}
+                    </div>
                   </div>
                 </div>
                 <button onClick={() => addFriend(r.id)}
@@ -606,14 +789,31 @@ function FriendsView({ userId }: { userId: string }) {
         ) : (
           <ul className="space-y-2">
             {friends.map((f) => (
-              <li key={f.id} className="flex items-center justify-between rounded-xl border border-border bg-card p-3">
-                <div>
-                  <div className="text-sm font-bold text-foreground">{f.username}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    <Flame className="mr-0.5 inline h-3 w-3 text-gold" />{f.streak_days} يوم • {f.weekly_prayers} صلاة/أسبوع
+              <li key={f.id} className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card p-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <Avatar person={f} size={38} />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-sm font-bold text-foreground">{shownName(f)}</span>
+                      {badgesOf(f.badge_id).map((b) => (
+                        <span key={b.id} className="shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold"
+                          style={{ background: `${b.tint}22`, color: b.tint }}>{b.ar}</span>
+                      ))}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground">
+                      <Flame className="mr-0.5 inline h-3 w-3 text-gold" />{f.streak_days} يوم • {f.weekly_prayers} صلاة/أسبوع
+                    </div>
                   </div>
                 </div>
-                <button onClick={() => removeFriend(f.id)} className="text-[10px] text-destructive">حذف</button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button onClick={() => nudge(f.id)}
+                    className={`flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-bold transition ${
+                      nudged[f.id] ? "bg-primary/15 text-primary" : "bg-gold/15 text-gold"
+                    }`}>
+                    <Sparkles className="h-3 w-3" />{nudged[f.id] ? "أُرسل" : "شجّعه"}
+                  </button>
+                  <button onClick={() => removeFriend(f.id)} className="px-1 text-[10px] text-destructive">حذف</button>
+                </div>
               </li>
             ))}
           </ul>
@@ -624,57 +824,83 @@ function FriendsView({ userId }: { userId: string }) {
 }
 
 /* ============ Challenges ============ */
-function ChallengesView({ userId }: { userId: string }) {
+function ChallengesView({ userId, isOwner }: { userId: string; isOwner: boolean }) {
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [progress, setProgress] = useState<Progress[]>([]);
+  const [stats, setStats] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
     const now = new Date().toISOString();
-    const [{ data: ch }, { data: pr }] = await Promise.all([
-      supabase.from("challenges").select("*").gte("ends_at", now).order("ends_at"),
+    const [{ data: ch }, { data: pr }, { data: me }] = await Promise.all([
+      (supabase as any).from("challenges").select("*").gte("ends_at", now).order("ends_at"),
       supabase.from("user_challenge_progress").select("challenge_id, progress, completed_at").eq("user_id", userId),
+      supabase.from("profiles").select("streak_days, weekly_prayers, azkar_count").eq("id", userId).maybeSingle(),
     ]);
     setChallenges((ch as any) || []);
     setProgress((pr as any) || []);
+    setStats((me as any) || {});
     setLoading(false);
   }, [userId]);
 
   useEffect(() => { load(); }, [load]);
 
-  const bump = async (c: Challenge) => {
-    const cur = progress.find((p) => p.challenge_id === c.id);
-    const newProg = Math.min(c.target, (cur?.progress ?? 0) + 1);
-    const completed = newProg >= c.target;
-    const wasCompleted = !!cur?.completed_at;
-    await supabase.from("user_challenge_progress").upsert({
-      user_id: userId, challenge_id: c.id, progress: newProg,
-      completed_at: completed ? new Date().toISOString() : null,
-    }, { onConflict: "user_id,challenge_id" });
-    if (completed && !wasCompleted) {
-      // منح النقاط للمستخدم
-      const { data: p } = await supabase.from("profiles").select("challenge_points").eq("id", userId).maybeSingle();
-      await supabase.from("profiles").update({ challenge_points: ((p as any)?.challenge_points ?? 0) + c.points }).eq("id", userId);
-    }
-    load();
+  // التقدم بيتحسب من أرقامه الحقيقية، والنقاط بتُمنح مرة واحدة لما يوصل للهدف
+  const valueOf = (c: Challenge) => {
+    const m = c.metric || "weekly_prayers";
+    return Math.max(0, Math.floor(Number((stats as any)[m] ?? 0)));
   };
 
+  const claim = useCallback(async (c: Challenge) => {
+    const cur = progress.find((p) => p.challenge_id === c.id);
+    if (cur?.completed_at) return;
+    if (valueOf(c) < c.target) return;
+    await supabase.from("user_challenge_progress").upsert({
+      user_id: userId, challenge_id: c.id, progress: c.target,
+      completed_at: new Date().toISOString(),
+    }, { onConflict: "user_id,challenge_id" });
+    const { data: p } = await supabase.from("profiles").select("challenge_points").eq("id", userId).maybeSingle();
+    await supabase.from("profiles")
+      .update({ challenge_points: ((p as any)?.challenge_points ?? 0) + c.points })
+      .eq("id", userId);
+    load();
+  }, [progress, stats, userId, load]);
+
+  useEffect(() => {
+    if (loading) return;
+    challenges.forEach((c) => {
+      const cur = progress.find((p) => p.challenge_id === c.id);
+      if (!cur?.completed_at && valueOf(c) >= c.target) void claim(c);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, challenges, progress]);
+
   if (loading) return <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
-  if (challenges.length === 0) return <p className="py-8 text-center text-sm text-muted-foreground">لا توجد تحديات نشطة حالياً</p>;
 
   return (
+    <div className="space-y-3">
+      {isOwner && <OwnerChallengeCard onCreated={load} />}
+      {challenges.length === 0 && (
+        <p className="py-6 text-center text-sm text-muted-foreground">لا توجد تحديات نشطة حالياً</p>
+      )}
     <ul className="space-y-3">
       {challenges.map((c) => {
-        const p = progress.find((x) => x.challenge_id === c.id);
-        const cur = p?.progress ?? 0;
+        const cur = Math.min(valueOf(c), c.target);
         const done = cur >= c.target;
+        const metricLabel = (c.metric || "weekly_prayers") === "streak_days"
+          ? "يوم مواظبة" : (c.metric === "azkar_count" ? "ذكر" : "صلاة");
         return (
           <li key={c.id} className={`rounded-2xl border p-4 ${done ? "border-gold/40 bg-gold/5" : "border-border bg-card"}`}>
             <div className="flex items-start justify-between gap-2">
               <div className="flex-1">
                 <h4 className="text-sm font-black text-foreground">{c.title}</h4>
                 <p className="mt-1 text-xs text-muted-foreground">{c.description}</p>
+                {(c as any).prize && (
+                  <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold text-gold">
+                    <Award className="h-3 w-3" /> الجائزة: {(c as any).prize}
+                  </p>
+                )}
               </div>
               <span className="flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary">
                 <Award className="h-3 w-3" />+{c.points}
@@ -682,24 +908,82 @@ function ChallengesView({ userId }: { userId: string }) {
             </div>
             <div className="mt-3">
               <div className="mb-1 flex justify-between text-[10px] text-muted-foreground">
-                <span>التقدم</span><span>{cur}/{c.target}</span>
+                <span>{cur} / {c.target} {metricLabel}</span>
+                <span>{done ? "تم" : "من أرقامك الحقيقية"}</span>
               </div>
               <div className="h-2 overflow-hidden rounded-full bg-muted">
-                <div className={`h-full transition-all ${done ? "bg-gold" : "bg-primary"}`} style={{ width: `${(cur/c.target)*100}%` }} />
+                <div className={`h-full transition-all ${done ? "bg-gold" : "bg-primary"}`} style={{ width: `${(cur / c.target) * 100}%` }} />
               </div>
             </div>
-            <button
-              onClick={() => bump(c)}
-              disabled={done}
-              className={`mt-3 w-full rounded-full py-2 text-xs font-bold transition ${
-                done ? "bg-gold/20 text-gold" : "bg-primary text-primary-foreground hover:opacity-90"
-              }`}>
-              {done ? "✓ مكتمل" : "علّم كخطوة منجزة"}
-            </button>
           </li>
         );
       })}
     </ul>
+    </div>
+  );
+}
+
+/* ============ الأدمن: تحدي واحد، وبس ============ */
+function OwnerChallengeCard({ onCreated }: { onCreated: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [metric, setMetric] = useState("weekly_prayers");
+  const [target, setTarget] = useState(35);
+  const [prize, setPrize] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const create = async () => {
+    if (!title.trim()) { setErr("اكتب عنوان التحدي"); return; }
+    setBusy(true); setErr(null);
+    const now = new Date();
+    const end = new Date(now.getTime() + 7 * 86400000);
+    const { error } = await (supabase as any).from("challenges").insert({
+      title: title.trim(), description: prize.trim() ? `الجائزة: ${prize.trim()}` : "",
+      target, points: 50, metric, prize: prize.trim() || null,
+      starts_at: now.toISOString(), ends_at: end.toISOString(),
+    });
+    setBusy(false);
+    if (error) { setErr("تعذّر إنشاء التحدي"); return; }
+    setTitle(""); setPrize(""); setOpen(false); onCreated();
+  };
+
+  return (
+    <div className="rounded-2xl border border-gold/40 surface-gold p-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Award className="h-4 w-4 text-gold" />
+          <span className="text-sm font-black text-foreground">تحدي جديد</span>
+        </div>
+        <button onClick={() => setOpen((v) => !v)} className="text-[11px] font-bold text-primary">
+          {open ? "إغلاق" : "إنشاء"}
+        </button>
+      </div>
+
+      {open && (
+        <div className="mt-3 space-y-2">
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="عنوان التحدي"
+            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+          <div className="grid grid-cols-2 gap-2">
+            <select value={metric} onChange={(e) => setMetric(e.target.value)}
+              className="rounded-xl border border-border bg-background px-2 py-2 text-xs font-bold">
+              <option value="weekly_prayers">صلوات الأسبوع</option>
+              <option value="streak_days">أيام المواظبة</option>
+              <option value="azkar_count">عدد الأذكار</option>
+            </select>
+            <input type="number" min={1} value={target} onChange={(e) => setTarget(+e.target.value)}
+              className="rounded-xl border border-border bg-background px-3 py-2 text-sm" />
+          </div>
+          <input value={prize} onChange={(e) => setPrize(e.target.value)} placeholder="الجائزة (اختياري)"
+            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+          {err && <p className="text-[11px] font-bold text-destructive">{err}</p>}
+          <button onClick={create} disabled={busy}
+            className="w-full rounded-full bg-primary py-2 text-xs font-bold text-primary-foreground disabled:opacity-60">
+            {busy ? "..." : "أنشئ التحدي · ٧ أيام"}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -77,17 +77,8 @@ function buildInfo(p: { day: number; month: number; year: number }, date: Date):
   };
 }
 
-/** Hijri info for a date, honoring the local ±day adjustment and the Ramadan force override. */
+/** Hijri info for a date, honoring the local ±day adjustment. */
 export function hijriInfo(date = new Date()): HijriInfo {
-  try {
-    if (typeof localStorage !== "undefined" && localStorage.getItem("salah:ramadan-force") === "1") {
-      const raw = Number(localStorage.getItem("salah:ramadan-force-day") || "1");
-      const day = Number.isFinite(raw) ? Math.max(1, Math.min(30, Math.round(raw))) : 1;
-      const forced = buildInfo({ day, month: 9, year: umalquraParts(date).year }, date);
-      return forced;
-    }
-  } catch {}
-
   const adj = getHijriAdjustment();
   let d = date;
   if (adj !== 0) {
