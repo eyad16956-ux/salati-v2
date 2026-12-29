@@ -45,6 +45,8 @@ export interface Settings {
   athanSound: boolean;
   notifications: boolean;
   method: CalcMethodId;
+  /** الوضع الرمضاني — بيفضل محفوظ زي ما هو اختاره */
+  ramadan: boolean;
 }
 const DEFAULT_SETTINGS: Settings = {
   lang: "ar",
@@ -53,6 +55,7 @@ const DEFAULT_SETTINGS: Settings = {
   athanSound: true,
   notifications: false,
   method: 5,
+  ramadan: false,
 };
 export function getSettings(): Settings {
   try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") }; }

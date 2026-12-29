@@ -1,4 +1,5 @@
 import { todayKey } from "./prayer";
+import { juzPageCount } from "./ramadan";
 
 /* ===================== Dhikr ===================== */
 export interface DhikrItem { ar: string; en: string; translit?: string; target?: number }
@@ -113,15 +114,17 @@ export interface QuranState {
   pagesRead: number;          // total pages ever read
   todayPages: number;         // pages read today
   date: string;
+  juzDone: number[];          // أجزاء اتقرت في الختمة (١..٣٠)
 }
 const QURAN_KEY = "salah:quran:v1";
-const DEFAULT_QURAN: QuranState = { goal: { kind: "page", pagesPerDay: 1 }, pagesRead: 0, todayPages: 0, date: todayKey() };
+const DEFAULT_QURAN: QuranState = { goal: { kind: "page", pagesPerDay: 1 }, pagesRead: 0, todayPages: 0, date: todayKey(), juzDone: [] };
 const TOTAL_QURAN_PAGES = 604;
 
 export function getQuran(): QuranState {
   try {
     const raw = localStorage.getItem(QURAN_KEY);
     const s: QuranState = raw ? { ...DEFAULT_QURAN, ...JSON.parse(raw) } : { ...DEFAULT_QURAN };
+    if (!Array.isArray(s.juzDone)) s.juzDone = [];
     if (s.date !== todayKey()) { s.todayPages = 0; s.date = todayKey(); }
     return s;
   } catch { return { ...DEFAULT_QURAN }; }
@@ -142,12 +145,39 @@ export function setQuranGoal(goal: QuranGoal): QuranState {
   setQuran(s);
   return s;
 }
+/** يعلّم جزء في الختمة أو يشيله — وبيحدّث صفحات القرآن عشان الشاشتين يفضلوا متسقين. */
+export function toggleJuz(juz: number): QuranState {
+  if (juz < 1 || juz > 30) return getQuran();
+  const s = getQuran();
+  const has = s.juzDone.includes(juz);
+  if (has) {
+    s.juzDone = s.juzDone.filter((j) => j !== juz);
+    s.pagesRead = Math.max(0, s.pagesRead - juzPageCount(juz));
+  } else {
+    s.juzDone = [...s.juzDone, juz].sort((a, b) => a - b);
+    s.pagesRead = Math.min(TOTAL_QURAN_PAGES, s.pagesRead + juzPageCount(juz));
+    s.todayPages = s.todayPages + juzPageCount(juz);
+  }
+  setQuran(s);
+  return s;
+}
+
 export function khatmaProgressPct(s: QuranState): number {
   return Math.min(100, Math.round((s.pagesRead / TOTAL_QURAN_PAGES) * 100));
 }
 
 /* ===================== Ramadan ===================== */
-export interface RamadanDay { suhoor: boolean; iftar: boolean; taraweeh: boolean; charity: boolean }
+export interface RamadanDay {
+  suhoor: boolean;
+  iftar: boolean;
+  taraweeh: boolean;
+  charity: boolean;
+  quran: boolean;
+  morningAdhkar: boolean;
+  eveningAdhkar: boolean;
+  istighfar: boolean;
+  dua: boolean;
+}
 export type RamadanLog = Record<string, RamadanDay>;
 const RAM_KEY = "salah:ramadan:v1";
 export function getRamadanLog(): RamadanLog {
@@ -158,7 +188,7 @@ export function setRamadanLog(l: RamadanLog) {
 }
 export function toggleRamadanField(date: string, field: keyof RamadanDay): RamadanLog {
   const l = getRamadanLog();
-  l[date] = l[date] || { suhoor: false, iftar: false };
+  l[date] = l[date] || ({} as RamadanDay);
   l[date][field] = !l[date][field];
   setRamadanLog(l);
   return l;

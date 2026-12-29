@@ -21,6 +21,9 @@ import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
 import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafBranch, LeafSpray, MosqueSkyline, SproutArt } from "@/components/botanical";
 import { TasbihRing, TasbihDigital } from "@/components/tasbih-lux";
 import { InstallCard } from "@/components/InstallCard";
+import { NextPrayerCard } from "@/components/NextPrayerCard";
+import { Crescent, IslamicOrnament, Lantern, RamadanArch } from "@/components/ramadan-art";
+import { ramadanSeason } from "@/lib/ramadan";
 
 function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
   const { stage, pct, next } = stageProgress(growthPoints(log));
@@ -76,9 +79,8 @@ import {
   suggestedDhikr, getDhikr, incDhikr, resetDhikr, saveDhikrSession,
   getCustomDhikr, addCustomDhikr, removeCustomDhikr,
   getQuran, addQuranPages, setQuranGoal, khatmaProgressPct, type QuranGoalKind,
-  getRamadanLog, toggleRamadanField, type RamadanLog,
 } from "@/lib/companion";
-import { hijriInfo, specialDay, getHijriAdjustment, setHijriAdjustment } from "@/lib/hijri";
+import { hijriInfo, getHijriAdjustment, setHijriAdjustment } from "@/lib/hijri";
 import {
   subscribeToPush, unsubscribeFromPush, getExistingPushSubscription,
   loadPrayerPrefs, savePrayerPrefs, updatePushSettings, pushSupported,
@@ -96,6 +98,7 @@ function useSettings(): [Settings, (s: Settings) => void] {
   useEffect(() => {
     persistSettings(s);
     document.documentElement.classList.toggle("dark", s.dark);
+    document.documentElement.classList.toggle("ramadan", !!s.ramadan);
     document.documentElement.lang = s.lang;
     document.documentElement.dir = s.lang === "ar" ? "rtl" : "ltr";
   }, [s]);
@@ -521,6 +524,7 @@ function SalahApp() {
             goal={goal} mood={mood}
             onOpenGoal={() => setGoalPickerOpen(true)}
             onOpenMood={() => setMoodPickerOpen(true)}
+            ramadan={!!settings.ramadan}
           />
         )}
         {tab === "tracker" && (
@@ -652,7 +656,7 @@ function LocationCTA({ onEnable, onPickCity, loading, error, lang }: any) {
 }
 
 /* ---------------- Home ---------------- */
-function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, onToggle, loading, xp, lvl, onShare, onSupport, goal, mood, onOpenGoal, onOpenMood, loc }: any) {
+function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, onToggle, loading, xp, lvl, onShare, onSupport, goal, mood, onOpenGoal, onOpenMood, loc, ramadan }: any) {
   const next = times ? nextPrayer(times, now) : null;
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -664,10 +668,45 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
   const insight = useMemo(() => mounted ? personalizedInsight(log, goal ?? null, lang) : null, [mounted, log, goal, lang]);
   const goalObj = goal ? GOALS.find(g => g.id === goal) : null;
   const moodObj = mood ? MOODS.find(m => m.id === mood) : null;
+  const season = useMemo(() => ramadanSeason(now), [mounted, now.getDate(), now.getMonth(), now.getFullYear()]);
+  const navigate = useNavigate();
   return (
     <div className="space-y-4">
       {/* Greeting banner — organic curved top edge, leaves overlapping */}
       <div className="relative -mx-4" style={{ minHeight: 224 }}>
+        {ramadan ? (
+          <>
+            <RamadanArch className="absolute inset-0 h-full w-full" />
+            <IslamicOrnament className="pointer-events-none absolute -left-8 top-4 h-36 w-36" opacity={0.16} />
+            <Crescent className="pointer-events-none absolute left-4 top-5 h-11 w-11" fill="var(--ram-gold-light)" />
+            <Lantern className="pointer-events-none absolute right-3 -top-1 h-24 w-11" />
+            <div className="relative px-5 pb-6 pt-[74px] text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
+              <div className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[12px] font-black"
+                   style={{ background: "rgba(251,245,234,.14)", color: "var(--ram-gold-light)", border: "1px solid rgba(228,201,141,.45)" }}>
+                <Sparkles className="h-3.5 w-3.5" />
+                {lang === "ar" ? "رمضان كريم" : "Ramadan Kareem"}
+              </div>
+              <div className="mt-2 text-[26px] font-black leading-tight" style={{ color: "#FBF5EA" }}>
+                {mounted
+                  ? (season.isNow
+                      ? (lang === "ar" ? `اليوم ${season.dayNumber} من رمضان` : `Day ${season.dayNumber} of Ramadan`)
+                      : (lang === "ar" ? `باقي ${season.daysUntil} يوم على رمضان` : `${season.daysUntil} days to Ramadan`))
+                  : ""}
+              </div>
+              <div className="mt-1 text-[12px] font-bold" style={{ color: "rgba(251,245,234,.82)" }} dir={lang === "ar" ? "rtl" : "ltr"}>
+                {mounted && (() => {
+                  const h = hijriInfo(now);
+                  if (!h.day) return null;
+                  return lang === "ar" ? `${h.weekdayAr} ${h.day} ${h.monthAr} ${h.year} هـ` : `${h.weekdayEn}, ${h.day} ${h.monthEn} ${h.year} AH`;
+                })()}
+              </div>
+              <div className="mt-2 text-[12.5px] font-bold" style={{ color: "var(--ram-gold-light)" }}>
+                {lang === "ar" ? "كل عام وأنت بخير — رمضان كريم" : "Wishing you a blessed month"}
+              </div>
+            </div>
+          </>
+        ) : (
+        <>
         <svg aria-hidden="true" viewBox="0 0 390 224" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <defs>
             <linearGradient id="heroWash" x1="0" y1="0" x2="1" y2="1">
@@ -701,38 +740,38 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
             );
           })()}
         </div>
+        </>
+        )}
       </div>
-
-      {mounted && <RamadanBanner lang={lang} times={times} />}
 
       {mounted && loc && <QiblaCompass lat={loc.lat} lon={loc.lon} lang={lang} />}
 
-      {/* Next prayer hero */}
-      <div className="relative overflow-hidden rounded-3xl p-7 text-center text-primary-foreground shadow-[var(--shadow-glow)]"
-           style={{ background: "var(--gradient-primary)" }}>
-        <LeafBlade className="pointer-events-none absolute -right-8 -top-8 h-28 w-28" fill="#FDF7E7" opacity={0.13} />
-        <LeafSpray className="pointer-events-none absolute -bottom-10 -left-8 h-32 w-32" opacity={0.18} />
-        <svg aria-hidden="true" viewBox="0 0 220 60" preserveAspectRatio="none" fill="none"
-             className="pointer-events-none absolute bottom-0 left-0 h-12 w-44 opacity-60">
-          <path d="M0 40 C 60 22 140 30 220 52" stroke="#C9A44D" strokeWidth="1.4" opacity=".5" />
-        </svg>
-        <div className="relative">
-          <div className="text-xs uppercase tracking-widest opacity-80">{t("nextPrayer", lang)}</div>
-          {loading ? (
-            <div className="my-6 flex justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>
-          ) : next ? (
-            <>
-              <div className="mt-2 text-3xl font-black">{PRAYER_LABELS[next.name][lang as "ar" | "en"]}</div>
-              <div className="mt-3 font-mono text-5xl font-bold tracking-wider tabular-nums">{fmtCountdown(next.remainingMs)}</div>
-              <div className="mt-2 text-xs opacity-80">
-                {t("remaining", lang)} • {fmtTime(times[next.name], lang)}
-              </div>
-            </>
-          ) : (
-            <div className="my-6 text-sm opacity-80">—</div>
-          )}
+      {/* Next prayer hero — same card, Ramadan dress when the mode is on */}
+      <NextPrayerCard times={times} now={now} lang={lang} loading={loading} ramadan={!!ramadan} />
+
+      {ramadan && (
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { key: "imsakiya", icon: Calendar, ar: "إمساكية رمضان", en: "Imsakiya" },
+            { key: "khatma", icon: BookOpen, ar: "ختمة القرآن", en: "Quran khatma" },
+            { key: "challenges", icon: Trophy, ar: "تحديات رمضان", en: "Challenges" },
+            { key: "ayah", icon: Sparkles, ar: "آية ودعاء اليوم", en: "Verse & dua" },
+          ].map((x) => (
+            <button
+              key={x.key}
+              onClick={() => navigate({ to: "/ramadan", hash: x.key })}
+              className="ram-tile flex items-center justify-between gap-2 px-4 py-4 text-start"
+            >
+              <span className="text-[12.5px] font-black" style={{ color: "var(--ram-royal)" }}>
+                {lang === "ar" ? x.ar : x.en}
+              </span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" style={{ background: "var(--ram-lav)", color: "var(--ram-deep)" }}>
+                <x.icon className="h-4.5 w-4.5" style={{ width: 18, height: 18 }} />
+              </span>
+            </button>
+          ))}
         </div>
-      </div>
+      )}
 
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3">
@@ -1083,6 +1122,17 @@ function SettingsView({ settings, setSettings, loc, onDetect }: any) {
         <Toggle on={settings.dark} onChange={(v) => setSettings({ ...settings, dark: v })} />
       </Row>
 
+      <Row icon={Crescent as any} label={lang === "ar" ? "الوضع الرمضاني" : "Ramadan Mode"}>
+        <div className="flex items-center gap-2">
+          <button onClick={() => setSettings({ ...settings, ramadan: true })}
+            className="rounded-full px-3 py-1 text-[10px] font-bold"
+            style={{ background: "var(--ram-lav, #EFE6F4)", color: "var(--ram-deep, #392456)" }}>
+            {lang === "ar" ? "الشاشة" : "Open"}
+          </button>
+          <Toggle on={!!settings.ramadan} onChange={(v) => setSettings({ ...settings, ramadan: v })} />
+        </div>
+      </Row>
+
       <Row icon={settings.athanSound ? Volume2 : VolumeX} label={t("athanSound", lang)}>
         <div className="flex items-center gap-2">
           <TestAthanButton lang={lang} />
@@ -1308,6 +1358,7 @@ function SideMenu({ open, onClose, lang, onHome, onSettings, onTracker, onQuran 
         </div>
         <nav className="space-y-1.5">
           <MenuItem icon={HomeIcon} label={t("home", lang)} onClick={onHome} />
+          <MenuItem icon={Crescent as any} label={lang === "ar" ? "رمضان كريم" : "Ramadan Mode"} highlight onClick={() => { onClose(); navigate({ to: "/ramadan" }); }} />
           <MenuItem icon={CheckCircle2} label={t("tracker", lang)} onClick={onTracker} />
           <MenuItem icon={BookOpen} label={t("quranTitle", lang)} onClick={onQuran} />
           <MenuItem icon={SettingsIcon} label={t("settings", lang)} onClick={onSettings} />
@@ -1508,84 +1559,7 @@ function MoodPicker({ open, onClose, onPick, lang, current }: { open: boolean; o
   );
 }
 
-/* ---------------- Ramadan banner (home) ---------------- */
-function RamadanBanner({ lang, times }: { lang: "ar" | "en"; times: Times | null }) {
-  const [now, setNow] = useState(new Date());
-  useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
-  const info = useMemo(() => hijriInfo(now), [now]);
-  const [khatmaPct, setKhatmaPct] = useState(0);
-  useEffect(() => { setKhatmaPct(khatmaProgressPct(getQuran())); }, []);
-  if (!info.isRamadan) return null;
-  let countdown = "—";
-  if (times?.Maghrib) {
-    const [h, m] = times.Maghrib.split(":").map(Number);
-    const target = new Date(now); target.setHours(h, m, 0, 0);
-    const diff = target.getTime() - now.getTime();
-    if (diff > 0) countdown = fmtCountdown(diff);
-  }
-  const special = specialDay(info);
-  const dayPct = Math.min(100, Math.round((info.day / 30) * 100));
-  return (
-    <div className="relative overflow-hidden rounded-3xl border border-gold/40 p-5 text-center shadow-[var(--shadow-card)]"
-         style={{ background: "linear-gradient(135deg, oklch(0.18 0.04 280), oklch(0.28 0.06 270))" }}>
-      <div className="absolute -right-6 -top-6 text-7xl opacity-10">🌙</div>
-      <div className="absolute -left-3 bottom-10 text-5xl opacity-10">🏮</div>
-      <div className="relative text-white">
-        <div className="text-[10px] font-bold uppercase tracking-widest opacity-80">{t("ramadanMode", lang)}</div>
-        <div className="mt-1 text-lg font-black">{t("ramadanActive", lang)}</div>
-        {special && (
-          <div className="mx-auto mt-1.5 w-fit rounded-full border border-gold/50 bg-gold/20 px-3 py-0.5 text-[11px] font-bold">
-            {lang === "ar" ? special.ar : special.en}
-          </div>
-        )}
-        <div className="mt-2 text-xs opacity-80">{lang === "ar" ? `اليوم ${info.day} من 30` : `Day ${info.day} of 30`}</div>
-        <div className="mx-auto mt-1 h-1.5 w-40 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full rounded-full bg-gradient-to-r from-gold to-white transition-all" style={{ width: `${dayPct}%` }} />
-        </div>
-        <div className="mt-3 rounded-2xl bg-white/10 p-3 backdrop-blur">
-          <div className="text-[10px] uppercase opacity-70">{t("iftarIn", lang)}</div>
-          <div className="font-mono text-3xl font-black tabular-nums">{countdown}</div>
-        </div>
-        <div className="mt-3 rounded-2xl bg-white/10 p-3 backdrop-blur">
-          <div className="mb-1 flex items-center justify-between text-[10px] opacity-80">
-            <span>{t("ramadanKhatma", lang)}</span>
-            <span className="font-bold">{khatmaPct}%</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full bg-gradient-to-r from-gold to-white transition-all" style={{ width: `${khatmaPct}%` }} />
-          </div>
-        </div>
-        <RamadanGoals lang={lang} />
-      </div>
-    </div>
-  );
-}
-
-function RamadanGoals({ lang }: { lang: "ar" | "en" }) {
-  const today = todayKey();
-  const [log, setLog] = useState<RamadanLog>({});
-  useEffect(() => { setLog(getRamadanLog()); }, []);
-  const day = log[today] || { suhoor: false, iftar: false, taraweeh: false, charity: false };
-  const toggle = (f: "suhoor" | "iftar" | "taraweeh" | "charity") => setLog(toggleRamadanField(today, f));
-  return (
-    <div className="mt-3" dir={lang === "ar" ? "rtl" : "ltr"}>
-      <div className="mb-1.5 text-start text-[10px] font-bold uppercase tracking-wider text-white/75">{t("ramadanGoals", lang)}</div>
-      <div className="grid grid-cols-2 gap-2">
-        {(["suhoor", "iftar", "taraweeh", "charity"] as const).map((f) => {
-          const on = day[f];
-          return (
-            <button key={f} onClick={() => toggle(f)}
-              className={`rounded-xl border px-3 py-2 text-xs font-bold transition-all ${
-                on ? "border-gold bg-gold/30 text-white" : "border-white/30 bg-white/5 text-white/80"
-              }`}>
-              {on ? "✓ " : ""}{t(f, lang)}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
+/* الوضع الرمضاني كامل في شاشة /ramadan — البانر القديم اللي كان هنا اتشال. */
 
 /* ---------------- Dhikr view ---------------- */
 function DhikrView({ lang }: { lang: "ar" | "en" }) {

@@ -525,3 +525,192 @@
   color: #24463A;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
 }
+
+/* =======================================================================
+   Ramadan Mode — الوضع الرمضاني
+   A second identity for the same app: the same cream background, the same
+   cards, radius, spacing and type. Only the palette moves — royal purple
+   and gold instead of emerald — plus a few ornamental details.
+   Everything is scoped under .ramadan on <html>, so switching the mode
+   off returns the original tokens untouched.
+   ======================================================================= */
+
+.ramadan {
+  /* Ramadan palette (the user's own values) */
+  --ram-royal: #24143F;
+  --ram-deep: #392456;
+  --ram-gold: #B99A53;
+  --ram-gold-light: #E4C98D;
+  --ram-gold-ink: #85672A;      /* gold dark enough for small text on cream */
+  --ram-cream: #F7EFE5;
+  --ram-lav: #EFE6F4;
+
+  /* app tokens, retuned — the cream background stays exactly as it was */
+  --background: #F7EFE5;
+  --foreground: #24143F;
+  --card: #FDF9F1;
+  --card-foreground: #24143F;
+  --popover: #FDF9F1;
+  --popover-foreground: #24143F;
+  --primary: #392456;
+  --primary-foreground: #FBF5EA;
+  --primary-soft: #EFE6F4;
+  --secondary: #F3EADF;
+  --secondary-foreground: #392456;
+  --muted: #F3ECDF;
+  --muted-foreground: #6A5C72;
+  --accent: #F1E8F1;
+  --accent-foreground: #24143F;
+  --gold: #B99A53;
+  --border: #E4D6C2;
+  --input: #E9DECC;
+
+  --gradient-primary: linear-gradient(140deg, #4A2F6B 0%, #392456 46%, #24143F 100%);
+
+  /* the botanical layer becomes a purple sprig layer, still faint */
+  --leaf-1: #4A3170;
+  --leaf-2: #6B4E96;
+  --leaf-3: #A184C0;
+  --leaf-gold: #B99A53;
+  --leaf-vein: rgba(253, 249, 241, 0.55);
+  --leaf-soft: #EFE6F4;
+  --leaf-badge: #FDF9F1;
+  --track: #EDE2D2;
+  --leaf-wash: #ECE1EF;
+  --brand-mark: #392456;
+  --brand-text: #24143F;
+  --branch-1: #A98CC0;
+  --branch-2: #9277AC;
+  --branch-3: #7B6295;
+  --branch-vein: #DED0E8;
+}
+
+.dark.ramadan {
+  --background: #171021;
+  --foreground: #F3ECDF;
+  --card: #1F1730;
+  --card-foreground: #F3ECDF;
+  --popover: #1F1730;
+  --popover-foreground: #F3ECDF;
+  --primary: #7C5FA8;
+  --primary-foreground: #FBF5EA;
+  --primary-soft: #2A1E3C;
+  --secondary: #241A34;
+  --secondary-foreground: #F3ECDF;
+  --muted: #241A34;
+  --muted-foreground: #B9AEC6;
+  --accent: #2A1E3C;
+  --accent-foreground: #F3ECDF;
+  --gold: #D9BC77;
+  --border: #35264A;
+  --input: #35264A;
+  --track: #2A1E3C;
+  --leaf-1: #7C5FA8;
+  --leaf-2: #9179BC;
+  --leaf-3: #A98CC0;
+  --leaf-soft: #241A34;
+  --leaf-badge: #F3ECDF;
+  --leaf-wash: #1E1630;
+  --brand-mark: #A98CC0;
+  --brand-text: #F3ECDF;
+}
+
+/* the swap between modes is a fade, not a flash */
+html.ramadan body,
+html:not(.ramadan) body {
+  transition: background-color 460ms ease, color 460ms ease;
+}
+.ramadan-fade { animation: ramadan-fade 520ms ease both; }
+@keyframes ramadan-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* purple card with a gold hairline — the site's card, in Ramadan dress */
+.ram-card {
+  position: relative;
+  border-radius: 1.5rem;
+  background: linear-gradient(140deg, #4A2F6B 0%, #392456 48%, #24143F 100%);
+  border: 1px solid color-mix(in srgb, var(--ram-gold) 55%, transparent);
+  box-shadow: 0 22px 44px -26px rgba(36, 20, 63, 0.75);
+  color: #FBF5EA;
+  overflow: hidden;
+}
+.ram-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--ram-gold) 22%, transparent);
+  pointer-events: none;
+}
+
+/* the light lavender pill used for «رمضان كريم» */
+.ram-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border-radius: 999px;
+  padding: .3rem .9rem;
+  background: var(--ram-lav);
+  border: 1px solid color-mix(in srgb, var(--ram-gold) 45%, transparent);
+  color: var(--ram-deep);
+  font-weight: 800;
+}
+
+/* gold rail inside the purple cards */
+.ram-track { background: rgba(251, 245, 234, 0.22); }
+.ram-fill {
+  background: linear-gradient(90deg, #B99A53 0%, #E4C98D 50%, #B99A53 100%);
+  box-shadow: 0 0 10px rgba(228, 201, 141, 0.55);
+}
+
+/* ivory tile with a gold hairline — used for the Ramadan shortcuts */
+.ram-tile {
+  position: relative;
+  border-radius: 1.25rem;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--ram-gold) 45%, var(--border));
+  box-shadow: 0 10px 26px -20px rgba(36, 20, 63, 0.6);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.ram-tile:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -20px rgba(36, 20, 63, 0.7); }
+.ram-tile:active { transform: translateY(0); }
+
+/* verse / dua type: Amiri, generous line height, purple ink */
+.ram-verse {
+  font-family: "Amiri", "Tajawal", serif;
+  font-size: 1.32rem;
+  line-height: 2.15;
+  color: var(--ram-royal);
+  text-align: center;
+}
+
+/* the imsakiya table keeps the site's hairline rows */
+.ram-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ram-table th {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ram-gold-ink);
+  padding: .5rem .25rem;
+  background: color-mix(in srgb, var(--ram-gold) 12%, var(--card));
+}
+.ram-table td {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  padding: .5rem .25rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  color: var(--foreground);
+}
+.ram-table tr:nth-child(even) td { background: color-mix(in srgb, var(--ram-lav) 45%, var(--card)); }
+.ram-table tr.ram-today td {
+  background: color-mix(in srgb, var(--ram-gold) 22%, var(--card));
+  font-weight: 900;
+  color: var(--ram-royal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ramadan-fade { animation: none; }
+  .ram-tile { transition: none; }
+  html.ramadan body, html:not(.ramadan) body { transition: none; }
+}

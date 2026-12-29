@@ -16,6 +16,7 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GardenRouteImport } from './routes/garden'
 import { Route as OpsR7q2m9xk4v8t3b6n1z5cRouteImport } from './routes/ops-r7q2m9xk4v8t3b6n1z5c'
+import { Route as RamadanRouteImport } from './routes/ramadan'
 import { Route as SocialRouteImport } from './routes/social'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
@@ -58,6 +59,11 @@ const GardenRoute = GardenRouteImport.update({
 const OpsR7q2m9xk4v8t3b6n1z5cRoute = OpsR7q2m9xk4v8t3b6n1z5cRouteImport.update({
   id: '/ops-r7q2m9xk4v8t3b6n1z5c',
   path: '/ops-r7q2m9xk4v8t3b6n1z5c',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RamadanRoute = RamadanRouteImport.update({
+  id: '/ramadan',
+  path: '/ramadan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SocialRoute = SocialRouteImport.update({
@@ -111,6 +117,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
+  '/ramadan': typeof RamadanRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
+  '/ramadan': typeof RamadanRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
+  '/ramadan': typeof RamadanRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
@@ -165,6 +174,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/garden'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
+    | '/ramadan'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/garden'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
+    | '/ramadan'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/garden'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
+    | '/ramadan'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
@@ -217,6 +229,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   GardenRoute: typeof GardenRoute
   OpsR7q2m9xk4v8t3b6n1z5cRoute: typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
+  RamadanRoute: typeof RamadanRoute
   SocialRoute: typeof SocialRoute
   ApiChatRoute: typeof ApiChatRoute
   InviteCodeRoute: typeof InviteCodeRoute
@@ -276,6 +289,13 @@ declare module '@tanstack/react-router' {
       path: '/ops-r7q2m9xk4v8t3b6n1z5c'
       fullPath: '/ops-r7q2m9xk4v8t3b6n1z5c'
       preLoaderRoute: typeof OpsR7q2m9xk4v8t3b6n1z5cRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ramadan': {
+      id: '/ramadan'
+      path: '/ramadan'
+      fullPath: '/ramadan'
+      preLoaderRoute: typeof RamadanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/social': {
@@ -345,6 +365,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   GardenRoute: GardenRoute,
   OpsR7q2m9xk4v8t3b6n1z5cRoute: OpsR7q2m9xk4v8t3b6n1z5cRoute,
+  RamadanRoute: RamadanRoute,
   SocialRoute: SocialRoute,
   ApiChatRoute: ApiChatRoute,
   InviteCodeRoute: InviteCodeRoute,
