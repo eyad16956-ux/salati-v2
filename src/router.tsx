@@ -59,8 +59,11 @@ function DefaultErrorView({ error, reset }: { error: unknown; reset: () => void 
 const DefaultErrorComponent = lazy(() => Promise.resolve({ default: DefaultErrorView }));
 
 export const getRouter = () => {
+  // BASE_URL is "/" everywhere except a sub-path deploy (GitHub Pages).
+  const basepath = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
   const router = createRouter({
     routeTree,
+    basepath,
     context: {},
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
