@@ -172,11 +172,36 @@ export async function buildStreakCard({ person, streakDays, totalDays }: CardInp
   ctx.lineTo(px + pw - 120, lineY);
   ctx.stroke();
 
-  // سطر تحت: إجمالي الأيام المسجّلة
+  // سطر تحت: إجمالي الأيام المسجّلة — الرقم بيتكتب لوحده عشان الترتيب العربي
   if (typeof totalDays === "number") {
-    ctx.fillStyle = "rgba(248,242,229,.78)";
+    const n = totalDays;
+    const label = n === 0 ? "لسه مفيش أيام مسجّلة"
+      : n === 1 ? "يوم واحد مسجّل في حديقتي"
+      : n === 2 ? "يومين مسجّلين في حديقتي"
+      : n <= 10 ? "أيام مسجّلة في حديقتي"
+      : "يوم مسجّل في حديقتي";
     ctx.font = '500 34px "IBM Plex Sans Arabic", "Segoe UI", sans-serif';
-    ctx.fillText(`${totalDays} يوم مسجّل في حديقتي`, archCx, lineY + 70);
+    ctx.fillStyle = "rgba(248,242,229,.78)";
+    if (n === 0) {
+      ctx.fillText(label, archCx, lineY + 70);
+    } else {
+      const gap = 12;
+      const numText = String(n);
+      ctx.font = '700 38px "IBM Plex Sans Arabic", "Segoe UI", sans-serif';
+      const numW = ctx.measureText(numText).width;
+      ctx.font = '500 34px "IBM Plex Sans Arabic", "Segoe UI", sans-serif';
+      const labelW = ctx.measureText(label).width;
+      const total = numW + gap + labelW;
+      const startX = archCx + total / 2;
+      ctx.textAlign = "right";
+      ctx.fillStyle = GOLD;
+      ctx.font = '700 38px "IBM Plex Sans Arabic", "Segoe UI", sans-serif';
+      ctx.fillText(numText, startX, lineY + 70);
+      ctx.fillStyle = "rgba(248,242,229,.78)";
+      ctx.font = '500 34px "IBM Plex Sans Arabic", "Segoe UI", sans-serif';
+      ctx.fillText(label, startX - numW - gap, lineY + 70);
+      ctx.textAlign = "center";
+    }
   }
 
   // توقيع التطبيق

@@ -1,5 +1,9 @@
 import { apiUrl } from "./api";
-import { fetchVapidPublicKey, urlBase64ToUint8Array } from "./vapid";
+import { urlBase64ToUint8Array } from "./vapid";
+
+// المفتاح العام لـ VAPID (آمن إنه يكون في التطبيق). الخاص في Supabase Secrets.
+export const VAPID_PUBLIC_KEY =
+  "BHpLxoSIXtrZD7UiJpFXiZsWOsVz_BraPVcUi8bKA5wGvNouLkLkfWuLo5VogfeSdliW_c49pR3mhd81NbfVrp4";
 
 // The site is served from a sub-path on GitHub Pages (/salati-v2/), so the
 // service worker path and scope have to follow the build base, not the origin.
@@ -101,8 +105,8 @@ export async function subscribeToPush(opts: {
   const reg = await ensureServiceWorker();
   if (!reg) return { ok: false, error: "service worker failed" };
 
-  const publicKey = await fetchVapidPublicKey();
-  if (!publicKey) return { ok: false, error: "backend unavailable" };
+  // المفتاح العام مش سر — سايب في الكود عشان المتصفح يعرف يسجّل الاشتراك
+  const publicKey = VAPID_PUBLIC_KEY;
 
   let sub = await reg.pushManager.getSubscription();
   if (!sub) {
@@ -112,25 +116,32 @@ export async function subscribeToPush(opts: {
     });
   }
 
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-  const body = {
-    subscription: sub.toJSON(),
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo";
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data: session } = await supabase.auth.getSession();
+  const uid = session.session?.user.id ?? null;
+  if (!uid) return { ok: false, error: "not signed in" };
+
+  const json: any = sub.toJSON();
+  const row = {
+    user_id: uid,
+    endpoint: json.endpoint,
+    p256dh: json.keys?.p256dh ?? "",
+    auth: json.keys?.auth ?? "",
+    timezone: tz,
     latitude: opts.latitude,
     longitude: opts.longitude,
-    timezone: tz,
     calc_method: opts.calcMethod,
     reminder_minutes: opts.reminderMinutes,
     athan_enabled: opts.athanEnabled,
     language: opts.language,
-    prayers: opts.prayers ?? loadPrayerPrefs(),
+    prefs: opts.prayers ?? loadPrayerPrefs(),
+    updated_at: new Date().toISOString(),
   };
-
-  const res = await fetch(apiUrl("/api/public/push/subscribe"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+  const { error } = await (supabase as any)
+    .from("push_subscriptions")
+    .upsert(row, { onConflict: "endpoint" });
+  if (error) return { ok: false, error: error.message };
   return { ok: true };
 }
 
@@ -138,12 +149,12 @@ export async function updatePushSettings(prefs: PrayerPrefs, language: "ar" | "e
   const sub = await getExistingPushSubscription();
   if (!sub) return false;
   try {
-    const res = await fetch(apiUrl("/api/public/push/settings"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ endpoint: sub.endpoint, prayers: prefs, language }),
-    });
-    return res.ok;
+    const { supabase } = await import("@/integrations/supabase/client");
+    const { error } = await (supabase as any)
+      .from("push_subscriptions")
+      .update({ prefs, language, updated_at: new Date().toISOString() })
+      .eq("endpoint", sub.endpoint);
+    return !error;
   } catch {
     return false;
   }
@@ -157,10 +168,7 @@ export async function unsubscribeFromPush(): Promise<void> {
     await sub.unsubscribe();
   } catch {}
   try {
-    await fetch(apiUrl("/api/public/push/subscribe"), {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ endpoint }),
-    });
+    const { supabase } = await import("@/integrations/supabase/client");
+    await (supabase as any).from("push_subscriptions").delete().eq("endpoint", endpoint);
   } catch {}
 }

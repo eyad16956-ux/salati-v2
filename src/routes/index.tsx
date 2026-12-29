@@ -20,6 +20,7 @@ import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro
 import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
 import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafBranch, LeafSpray, MosqueSkyline, SproutArt } from "@/components/botanical";
 import { TasbihRing, TasbihDigital } from "@/components/tasbih-lux";
+import { InstallCard } from "@/components/InstallCard";
 
 function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
   const { stage, pct, next } = stageProgress(growthPoints(log));
@@ -510,6 +511,7 @@ function SalahApp() {
       <main className="relative z-10 mx-auto max-w-2xl px-4 pt-4 pb-[124px]">
         {!loc && <LocationCTA onEnable={handleEnableLocation} onPickCity={handlePickCity} loading={loading} error={error} lang={lang} />}
 
+        {tab === "home" && <div className="px-4"><InstallCard lang={lang} /></div>}
         {tab === "home" && <GardenHomeCard log={log} lang={lang} />}
         {tab === "home" && (
           <HomeView

@@ -342,6 +342,51 @@ end;
 $$;
 grant execute on function public.join_khatma(text) to authenticated;
 
+-- ── 3د) اشتراكات الإشعارات + سجل الإرسال ────────────────────────────
+-- التطبيق بيسجّل الاشتراك هنا مباشرة، والـ Edge Function بتقرأ منه.
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  timezone text not null default 'Africa/Cairo',
+  latitude double precision,
+  longitude double precision,
+  calc_method int not null default 5,
+  reminder_minutes int not null default 15,
+  athan_enabled boolean not null default true,
+  language text not null default 'ar',
+  prefs jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists push_subscriptions_user_idx on public.push_subscriptions (user_id);
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+grant all on public.push_subscriptions to service_role;
+alter table public.push_subscriptions enable row level security;
+
+drop policy if exists "manage my push subscriptions" on public.push_subscriptions;
+create policy "manage my push subscriptions" on public.push_subscriptions for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- سجل الإرسال: بيمنع تكرار نفس الإشعار مرتين في نفس اليوم.
+create table if not exists public.push_sends (
+  id bigserial primary key,
+  subscription_id uuid not null references public.push_subscriptions(id) on delete cascade,
+  kind text not null,
+  ref text not null,
+  sent_date date not null,
+  created_at timestamptz not null default now(),
+  unique (subscription_id, kind, ref, sent_date)
+);
+grant select, insert, delete on public.push_sends to authenticated;
+grant all on public.push_sends to service_role;
+alter table public.push_sends enable row level security;
+
+drop policy if exists "owner reads push log" on public.push_sends;
+create policy "owner reads push log" on public.push_sends for select to authenticated
+  using (public.is_owner());
 -- ── 4) التحديات: المقياس والجائزة، والكتابة لصاحب المعرّف بس ─────────
 alter table public.challenges add column if not exists metric text not null default 'weekly_prayers';
 alter table public.challenges add column if not exists prize text;
