@@ -8,6 +8,8 @@ import { type PrayerName, type Times, fetchTimes, fmtCountdown, getLocation, tod
 import { EGYPT_CITIES } from "@/lib/cities";
 import { getCachedTimes, getLog, getSavedLocation, getSettings, saveLocation, setCachedTimes, setSettings, togglePrayer } from "@/lib/storage";
 import { getQuran, getRamadanLog, toggleJuz, toggleRamadanField, type RamadanDay } from "@/lib/companion";
+import { scheduleLogPush } from "@/lib/log-sync";
+import { scheduleStatsPush } from "@/lib/social-stats";
 import {
   RAMADAN_CHALLENGES, RAMADAN_EXTRAS, challengeScore, dailyDua, dailyPlan, dailyVerse, fetchImsakiya,
   fullDays, imsakiyaFor, ramadanSeason, totalTicks, verseRef, type ImsakiyaDay,
@@ -56,6 +58,15 @@ function RamadanPage() {
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
+  }, []);
+
+  /* الشاشة دي بتلبس هوية رمضان على مستوى الصفحة كلها،
+     وأول ما نسيبها بترجع للاختيار المحفوظ في الإعدادات. */
+  useEffect(() => {
+    document.documentElement.classList.add("ramadan");
+    return () => {
+      document.documentElement.classList.toggle("ramadan", !!getSettings().ramadan);
+    };
   }, []);
 
   const persist = useCallback((next: typeof settings) => {
@@ -216,7 +227,12 @@ function RamadanPage() {
         <NextPrayerCard times={times} now={now} lang={lang} loading={loadingTimes && !times} ramadan />
         <RamadanPrayerStrip
           times={times} now={now} lang={lang} log={log} today={today}
-          onToggle={(p: PrayerName) => { setLogState(togglePrayer(today, p)); }}
+          onToggle={(p: PrayerName) => {
+            const next = togglePrayer(today, p);
+            setLogState(next);
+            scheduleLogPush(next);
+            scheduleStatsPush();
+          }}
         />
 
         {iftarMs !== null && (

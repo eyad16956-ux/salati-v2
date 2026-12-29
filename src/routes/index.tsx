@@ -18,7 +18,7 @@ import { EGYPT_CITIES } from "@/lib/cities";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
 import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
-import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafBranch, LeafSpray, MosqueSkyline, SproutArt } from "@/components/botanical";
+import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafBranch, MosqueSkyline, SproutArt } from "@/components/botanical";
 import { TasbihRing, TasbihDigital } from "@/components/tasbih-lux";
 import { InstallCard } from "@/components/InstallCard";
 import { NextPrayerCard } from "@/components/NextPrayerCard";
@@ -61,7 +61,7 @@ function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
 }
 import {
   PRAYER_NAMES, PRAYER_LABELS, type PrayerName, type Times,
-  fetchTimes, fmtCountdown, fmtTime, getLocation, nextPrayer, todayKey, REMINDERS,
+  fetchTimes, fmtTime, getLocation, nextPrayer, todayKey, REMINDERS,
   CALC_METHODS, type CalcMethodId
 } from "@/lib/prayer";
 import {
