@@ -1,12 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bell, MapPin, CheckCircle2, Circle, Moon, Sun, Settings as SettingsIcon,
   Calendar, TrendingUp, Flame, Loader2, RefreshCw, Volume2, VolumeX, X, Languages,
   Menu, Shield, Lock, Users, Send, Activity, LogOut, Home as HomeIcon,
   Star, Trophy, Share2, Heart, Sparkles, Target, Smile, BookOpen, Quote, Lightbulb,
   RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft, ChevronRight,
-  CloudCheck, UserRound
+  CloudCheck, UserRound, Power
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
@@ -2072,6 +2072,12 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
   const [heading, setHeading] = useState<number | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [needsPerm, setNeedsPerm] = useState(false);
+  // Raw sensor target, the eased value we actually draw, and the frame handle.
+  const targetRef = useRef<number | null>(null);
+  const easedRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+  // Hysteresis, so the «facing the Qibla» chip does not flicker on and off.
+  const [aligned, setAligned] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -2081,17 +2087,41 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
 
   useEffect(() => {
     if (!enabled || typeof window === "undefined") return;
+
+    // One eased step per frame instead of a state write per sensor event,
+    // so the needle glides instead of twitching.
+    const tick = () => {
+      rafRef.current = null;
+      const t = targetRef.current;
+      if (t == null) return;
+      const c = easedRef.current;
+      let next: number;
+      if (c == null) next = t;
+      else {
+        const d = ((t - c + 540) % 360) - 180;
+        next = Math.abs(d) < 0.35 ? t : (c + d * 0.2 + 360) % 360;
+      }
+      easedRef.current = next;
+      setHeading(next);
+      const gap = ((t - next + 540) % 360) - 180;
+      if (Math.abs(gap) > 0.35) rafRef.current = requestAnimationFrame(tick);
+    };
+
     const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
       const h = typeof e.webkitCompassHeading === "number"
         ? e.webkitCompassHeading
         : (e.alpha != null ? 360 - e.alpha : null);
-      if (h != null) setHeading(h);
+      if (h == null) return;
+      targetRef.current = (h + 360) % 360;
+      if (rafRef.current == null) rafRef.current = requestAnimationFrame(tick);
     };
+
     window.addEventListener("deviceorientationabsolute" as any, handler as any, true);
-    window.addEventListener("deviceorientation", handler as any, true);
+    window.addEventListener("deviceorientation" as any, handler as any, true);
     return () => {
       window.removeEventListener("deviceorientationabsolute" as any, handler as any, true);
-      window.removeEventListener("deviceorientation", handler as any, true);
+      window.removeEventListener("deviceorientation" as any, handler as any, true);
+      if (rafRef.current != null) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
     };
   }, [enabled]);
 
@@ -2102,17 +2132,38 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
         const res = await AnyDO.requestPermission();
         if (res !== "granted") return;
       }
+      targetRef.current = null;
+      easedRef.current = null;
+      setHeading(null);
       setEnabled(true);
     } catch { setEnabled(true); }
   };
 
+  // Real stop: drop the listeners, cancel the frame, cancel any vibration,
+  // and put the needle back to its resting position.
+  const stop = () => {
+    setEnabled(false);
+    setHeading(null);
+    setAligned(false);
+    targetRef.current = null;
+    easedRef.current = null;
+    if (rafRef.current != null) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
+    if (typeof navigator !== "undefined" && (navigator as any).vibrate) (navigator as any).vibrate(0);
+  };
+
   const needleRotation = heading != null ? bearing - heading : bearing;
-  const aligned = heading != null && Math.abs(((needleRotation % 360) + 540) % 360 - 180) < 10;
+
+  useEffect(() => {
+    if (heading == null) { setAligned(false); return; }
+    const off = Math.abs(((bearing - heading + 540) % 360) - 180);
+    setAligned((was) => (was ? off < 14 : off < 8));
+  }, [heading, bearing]);
 
   const L = {
     title: lang === "ar" ? "بوصلة القبلة" : "Qibla Compass",
     hint: lang === "ar" ? "وجّه هاتفك ليتّجه السهم للأعلى" : "Point your phone so the arrow faces up",
     enable: lang === "ar" ? "تفعيل البوصلة" : "Enable compass",
+    stop: lang === "ar" ? "إيقاف البوصلة" : "Stop compass",
     bearing: lang === "ar" ? "اتجاه القبلة" : "Qibla bearing",
     aligned: lang === "ar" ? "أنت في اتجاه القبلة" : "You're facing the Qibla",
   };
@@ -2129,7 +2180,7 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
           </div>
         </div>
         {aligned && (
-          <span className="rounded-full bg-primary px-2 py-1 text-[10px] font-bold text-primary-foreground animate-pulse">
+          <span className="rounded-full bg-primary px-2 py-1 text-[10px] font-bold text-primary-foreground">
             {L.aligned}
           </span>
         )}
@@ -2158,7 +2209,7 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
           <div className="absolute inset-2 rounded-full border border-dashed border-gold/30" />
           {/* Qibla arrow */}
           <div
-            className="absolute h-full w-full transition-transform duration-300 ease-out"
+            className={`absolute h-full w-full ${enabled ? "" : "transition-transform duration-700 ease-out"}`}
             style={{ transform: `rotate(${needleRotation}deg)` }}
           >
             <svg viewBox="0 0 160 160" className="h-full w-full" aria-hidden="true">
@@ -2174,7 +2225,16 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
       </div>
 
       {enabled ? (
-        <p className="relative text-center text-[11px] text-muted-foreground">{L.bearing}: {Math.round(bearing)}° · {L.hint}</p>
+        <div className="relative">
+          <p className="text-center text-[11px] text-muted-foreground">{L.bearing}: {Math.round(bearing)}° · {L.hint}</p>
+          <button
+            onClick={stop}
+            className="relative z-10 mx-auto mt-2 flex items-center justify-center gap-2 rounded-full border border-gold/50 bg-background/60 px-4 py-2 text-xs font-bold text-foreground"
+          >
+            <Power className="h-3.5 w-3.5" />
+            {L.stop}
+          </button>
+        </div>
       ) : (
         <button
           onClick={enable}
