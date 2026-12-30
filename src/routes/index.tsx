@@ -2329,6 +2329,11 @@ function QiblaCompass({ lat, lon, lang, approx = false }: { lat: number; lon: nu
         <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-gold/30 via-transparent to-primary/30 blur-2xl" />
         {/* dial */}
         <div className="relative flex h-40 w-40 items-center justify-center rounded-full border-2 border-gold/50 bg-background/70 shadow-inner">
+          {/* القرص بيلف عكس الـheading عشان N يفضل على الشمال الحقيقي */}
+          <div
+            className={`absolute inset-0 flex items-center justify-center ${enabled ? "" : "transition-transform duration-700 ease-out"}`}
+            style={{ transform: `rotate(${heading != null ? -heading : 0}deg)` }}
+          >
           <svg aria-hidden="true" viewBox="0 0 160 160" fill="none" className="pointer-events-none absolute inset-0 h-full w-full">
             <circle cx="80" cy="80" r="77" stroke="var(--leaf-gold)" strokeWidth="2.5" opacity=".5" />
             <circle cx="80" cy="80" r="69" stroke="var(--leaf-gold)" strokeWidth="1" opacity=".35" strokeDasharray="2 7" />
@@ -2345,6 +2350,7 @@ function QiblaCompass({ lat, lon, lang, approx = false }: { lat: number; lon: nu
           <span className="absolute right-2 text-[10px] font-bold text-muted-foreground">E</span>
           {/* tick ring */}
           <div className="absolute inset-2 rounded-full border border-dashed border-gold/30" />
+          </div>
           {/* Qibla arrow */}
           <div
             className={`absolute h-full w-full ${enabled ? "" : "transition-transform duration-700 ease-out"}`}
