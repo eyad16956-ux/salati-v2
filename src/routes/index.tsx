@@ -722,8 +722,18 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
         <LeafBlade className="pointer-events-none absolute -right-6 bottom-2 h-24 w-24" fill="#2E7D5F" opacity={0.35} />
         <div className="relative px-5 pb-6 pt-[104px] text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
           <div className="text-[13px]" style={{ color: "rgba(253,247,231,.8)" }}>{t("greeting", lang)}</div>
-          <div className="mt-1 text-[29px] font-black leading-tight min-h-[2.4rem]" style={{ color: "#FDF7E7" }} dir="ltr">
-            {mounted ? now.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" }) : ""}
+          <div
+            className="mt-1 text-[29px] font-black leading-tight min-h-[2.4rem]"
+            style={{ color: "#FDF7E7" }}
+            dir={lang === "ar" ? "rtl" : "ltr"}
+          >
+            {mounted
+              ? now
+                  .toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
+                    weekday: "long", day: "numeric", month: "long",
+                  })
+                  .replace(/[،,]/g, "")
+              : ""}
           </div>
           {mounted && (() => {
             const h = hijriInfo(now);
@@ -733,7 +743,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
                 <Calendar className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>
                   {lang === "ar"
-                    ? `${h.weekdayAr} ${h.day} ${h.monthAr} ${h.year} هـ`
+                    ? `${h.weekdayAr} ${Number(h.day).toLocaleString("ar-EG")} ${h.monthAr} ${Number(h.year).toLocaleString("ar-EG", { useGrouping: false })} هـ`
                     : `${h.weekdayEn}, ${h.day} ${h.monthEn} ${h.year} AH`}
                 </span>
               </div>
