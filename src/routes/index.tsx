@@ -2279,15 +2279,21 @@ function QiblaCompass({ lat, lon, lang, approx = false }: { lat: number; lon: nu
 
     const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number; absolute?: boolean }) => {
       const isAbs = e.absolute === true || (e.type || "").indexOf("absolute") >= 0;
-      if (isAbs) sawAbsolute = true;
 
-      // iOS: شمال حقيقي جاهز — مفيش انحراف نضيفه
+      // iOS: شمال حقيقي جاهز — مفيش انحراف نضيفه. القيمة -١ معناها مفيش بوصلة على الجهاز.
       if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) {
+        if (e.webkitCompassHeading < 0) return;
+        sawAbsolute = true;
         setRelative(false);
         push(e.webkitCompassHeading + screenAngle());
         return;
       }
       if (e.alpha == null) return;
+      if (isAbs) sawAbsolute = true;
+      // كروم على أندرويد (من إصدار ٥٠) بيبعت deviceorientation بقيم *نسبية* جنب
+      // deviceorientationabsolute. النسبية مش شمال حقيقي وبتقلب السهم، فبعد ما
+      // تيجي قراءة مطلقة بنتجاهلها.
+      else if (sawAbsolute) return;
       // alpha بيتقاس عكس عقارب الساعة من الشمال، فالـheading = 360 - alpha
       let h = 360 - e.alpha;
       if (isAbs) {
