@@ -743,62 +743,308 @@ html:not(.ramadan) body {
 }
 
 /* ------------------------------------------------------------------ */
-/*  المصحف — ورقة مصحف حقيقية: كريمي، إطار ذهبي، شريط سورة أخضر غامق      */
+/*  المصحف — إطار إياد: شريط أخضر، شريط الجزء/السورة/الصفحة، ورقة ذهبية  */
 /* ------------------------------------------------------------------ */
 
 .mp-root {
-  background:
-    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--gold) 9%, transparent) 0%, transparent 60%),
-    var(--background);
+  background: var(--background);
   color: var(--foreground);
 }
 
-.mp-bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+/* الشريط الأخضر العلوي */
+.mp-top {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 8px 10px;
-  background: color-mix(in srgb, var(--background) 88%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 26%, var(--border));
+  gap: 8px;
+  padding: 8px 12px 10px;
+  background: linear-gradient(180deg, #0F4A38 0%, #0B3D2E 100%);
+  border-bottom: 2px solid color-mix(in srgb, var(--gold) 62%, transparent);
+  box-shadow: 0 6px 18px -12px rgba(7, 35, 26, 0.8);
+  overflow: hidden;
 }
+.mp-top-weave {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle at 12px 12px, rgba(201, 164, 77, 0.16) 1.4px, transparent 1.5px),
+    radial-gradient(circle at 36px 36px, rgba(201, 164, 77, 0.12) 1.4px, transparent 1.5px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+.mp-top > * { position: relative; }
 
-.mp-icon {
+.mp-round {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--card) 70%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
-  transition: background-color 0.15s ease;
+  color: #F3E9D2;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
 }
-.mp-icon:hover { background: color-mix(in srgb, var(--gold) 14%, var(--card)); }
+.mp-round:active { background: rgba(255, 255, 255, 0.14); }
 
-.mp-title {
+.mp-brand {
   display: flex;
   flex-direction: column;
   align-items: center;
-  line-height: 1.1;
-  font-weight: 700;
-  color: var(--primary);
-  font-size: 0.95rem;
+  gap: 1px;
+  line-height: 1;
 }
-.mp-title em {
+.mp-logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  border-radius: 999px;
+  margin-bottom: 2px;
+}
+.mp-brand-ar {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #FBF3DF;
+  letter-spacing: 0.01em;
+}
+.mp-brand em {
   font-style: normal;
-  font-size: 0.62rem;
-  font-weight: 500;
-  color: color-mix(in srgb, var(--gold) 78%, #6b4f14);
-  letter-spacing: 0.04em;
+  font-size: 0.5rem;
+  letter-spacing: 0.22em;
+  color: color-mix(in srgb, var(--gold) 92%, #fff);
+}
+.mp-top-actions { display: flex; align-items: center; gap: 6px; }
+
+/* شريط الجزء | السورة | الصفحة */
+.mp-infobar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px 8px;
+  background: linear-gradient(180deg, #FBF3DF 0%, #F6EDD6 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  box-shadow: 0 3px 10px -8px rgba(0, 0, 0, 0.35);
+}
+.mp-ib-side {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--gold) 42%, #3d2f0c);
+  white-space: nowrap;
+}
+.mp-medallion {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #FBF3DF;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #14513C;
+}
+.mp-orn { width: 13px; height: 13px; flex: none; }
+
+/* الورقة */
+.mp-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  padding: 10px 10px 4px;
+  touch-action: pan-y;
 }
 
-.mp-a { font-family: var(--font-arabic); font-size: 1.05rem; font-weight: 700; }
-.mp-a-sm { font-size: 0.8rem; }
+.mp-sheet {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 7px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #FCF6E7 0%, #F7EEDA 100%);
+  border: 2px solid color-mix(in srgb, var(--gold) 72%, #b08c34);
+  box-shadow:
+    0 12px 30px -18px rgba(46, 34, 8, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.mp-sheet-inner {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 9px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent);
+  background: #FDFBF2;
+}
+
+.mp-corner {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid color-mix(in srgb, var(--gold) 85%, #a9852f);
+  pointer-events: none;
+}
+.mp-c1 { top: -1px; right: -1px; border-left: 0; border-bottom: 0; border-top-right-radius: 4px; }
+.mp-c2 { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 4px; }
+.mp-c3 { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 4px; }
+.mp-c4 { bottom: -1px; left: -1px; border-right: 0; border-top: 0; border-bottom-left-radius: 4px; }
+
+.mp-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 6px 8px 4px;
+}
+.mp-frame::-webkit-scrollbar { display: none; }
+
+.mp-content { display: block; }
+
+.mp-loading,
+.mp-error {
+  margin: auto;
+  padding: 16px 18px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+  background: #FBF3DF;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+/* رأس السورة داخل الصفحة */
+.mp-surah {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 1px 0 8px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: var(--font-arabic);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--gold) 92%, #fff);
+  background: linear-gradient(180deg, #14513C 0%, #0B3D2E 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 18%, transparent);
+}
+.mp-diamond {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--gold) 88%, #fff);
+}
+.mp-bism {
+  text-align: center;
+  font-family: "Amiri Quran", var(--font-arabic);
+  font-size: calc(var(--mp-font, 20px) * 0.8);
+  line-height: 1.9;
+  margin: 0 0 6px;
+  color: color-mix(in srgb, var(--gold) 52%, #4a3a12);
+}
+
+/* نص المصحف: ممتد من الطرف للطرف زي الورق */
+.mp-text {
+  font-family: "Amiri Quran", "Amiri", serif;
+  font-size: var(--mp-font, 20px);
+  text-align: justify;
+  text-align-last: center;
+  line-height: 2.02;
+  word-spacing: 0.01em;
+  color: #1B2A22;
+  margin: 0 0 2px;
+}
+
+.mp-ayah {
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mp-ayah.is-picked { background: color-mix(in srgb, var(--gold) 30%, transparent); }
+
+/* رقم الآية جوه وردة ذهبية */
+.mp-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max(1.55em, 15px);
+  height: max(1.55em, 15px);
+  margin: 0 0.18em;
+  padding: 0 0.08em;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 85%, #a9852f);
+  background: radial-gradient(circle at 50% 35%, #FBF1D6 0%, #F3E3BC 100%);
+  color: #7a5c14;
+  font-family: var(--font-display);
+  font-size: max(0.58em, 9px);
+  line-height: 1;
+  vertical-align: middle;
+  font-weight: 700;
+}
+
+/* تلال الجوامع + التنقل */
+.mp-scene {
+  position: relative;
+  flex: none;
+  height: 92px;
+  margin-top: -2px;
+  background: #F7EEDA;
+}
+.mp-scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mp-scene::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0;
+}
+.mp-nav {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 18px 10px;
+}
+.mp-page-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: #F3E9D2;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.mp-page-btn:disabled { opacity: 0.3; }
+.mp-progress {
+  flex: 1 1 auto;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(243, 233, 210, 0.18);
+  overflow: hidden;
+}
+.mp-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), #E6CE93);
+  transition: width 0.25s ease;
+}
 
 .mp-resume {
   align-self: center;
@@ -808,192 +1054,33 @@ html:not(.ramadan) body {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--gold) 16%, var(--card));
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-}
-
-.mp-stage {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  padding: 10px 12px 2px;
-  touch-action: pan-y;
-}
-
-.mp-loading,
-.mp-error {
-  margin: auto;
-  padding: 18px 20px;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--muted-foreground);
-  background: var(--card);
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
-}
-
-/* الورقة: إطار ذهبي مزدوج + ورق كريمي */
-.mp-paper {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 8px;
-  border-radius: 18px;
-  background: var(--card);
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  box-shadow:
-    var(--shadow-card),
-    inset 0 0 0 1px color-mix(in srgb, var(--gold) 18%, transparent),
-    0 0 0 4px color-mix(in srgb, var(--gold) 6%, transparent);
-}
-
-.mp-frame {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  padding: 10px 12px 4px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--gold) 5%, transparent) 0%, transparent 22%),
-    var(--card);
-}
-.mp-frame::-webkit-scrollbar { display: none; }
-
-/* شريط اسم السورة — أخضر غامق بخط ذهبي، زي رأس الصفحة في المصحف */
-.mp-surah {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 2px 0 10px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  font-family: var(--font-arabic);
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: color-mix(in srgb, var(--gold) 92%, #fff);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 92%, #000) 0%, var(--primary) 100%);
-  border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 16%, transparent);
-}
-.mp-surah span { letter-spacing: 0.01em; }
-
-.mp-diamond {
-  width: 6px;
-  height: 6px;
-  flex: none;
-  transform: rotate(45deg);
-  background: color-mix(in srgb, var(--gold) 85%, #fff);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 22%, transparent);
-}
-
-.mp-bism {
-  text-align: center;
-  font-family: "Amiri Quran", var(--font-arabic);
-  font-size: 1.02rem;
-  line-height: 1.9;
-  margin: 2px 0 10px;
-  color: color-mix(in srgb, var(--gold) 62%, #4a3a12);
-}
-
-/* نص المصحف */
-.mp-text {
-  font-family: "Amiri Quran", "Amiri", serif;
-  text-align: justify;
-  text-align-last: center;
-  line-height: 2.3;
-  word-spacing: 0.02em;
-  color: var(--foreground);
-  margin: 0 0 6px;
-}
-
-.mp-ayah {
-  border-radius: 6px;
-  transition: background-color 0.15s ease;
-  -webkit-user-select: none;
-  user-select: none;
-}
-.mp-ayah.is-picked { background: color-mix(in srgb, var(--gold) 26%, transparent); }
-
-/* رقم الآية داخل وردة ذهبية */
-.mp-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: max(1.75em, 15px);
-  height: max(1.75em, 15px);
-  margin: 0 0.14em;
-  padding: 0 0.12em;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--gold) 78%, transparent);
-  background: color-mix(in srgb, var(--gold) 10%, var(--card));
-  color: color-mix(in srgb, var(--gold) 55%, #4a3a12);
-  font-family: var(--font-display);
-  font-size: max(0.5em, 8.5px);
-  line-height: 1;
-  vertical-align: middle;
-  font-weight: 700;
-  transform: translateY(-0.05em);
-}
-
-.mp-foot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 6px 0 2px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: color-mix(in srgb, var(--gold) 60%, #4a3a12);
-}
-
-.mp-nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px 12px;
-}
-.mp-page-btn {
-  flex: none;
-  padding: 7px 12px;
-  border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 600;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--card) 85%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  color: #14513C;
+  background: color-mix(in srgb, var(--gold) 18%, #FBF3DF);
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
 }
-.mp-page-btn:disabled { opacity: 0.35; }
-.mp-progress {
-  flex: 1 1 auto;
-  height: 3px;
+
+.mp-toast {
+  position: fixed;
+  z-index: 50;
+  bottom: 104px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--gold) 18%, transparent);
-  overflow: hidden;
-}
-.mp-progress i {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 55%, var(--primary)));
-  transition: width 0.25s ease;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #FBF3DF;
+  background: rgba(11, 61, 46, 0.94);
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
 }
 
 /* أوراق منسدلة */
 .mp-sheet-back {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 60;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1001,7 +1088,7 @@ html:not(.ramadan) body {
   background: rgba(9, 20, 16, 0.45);
   backdrop-filter: blur(3px);
 }
-.mp-sheet,
+.mp-sheet-menu,
 .mp-list {
   width: 100%;
   max-width: 520px;
@@ -1009,12 +1096,12 @@ html:not(.ramadan) body {
   display: flex;
   flex-direction: column;
   border-radius: 20px;
-  background: var(--card);
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  box-shadow: var(--shadow-glow);
+  background: #FBF3DF;
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  box-shadow: 0 24px 60px -20px rgba(7, 35, 26, 0.6);
   overflow: hidden;
 }
-.mp-sheet { padding-bottom: 8px; }
+.mp-sheet-menu { padding-bottom: 8px; }
 .mp-sheet-head {
   display: flex;
   align-items: center;
@@ -1022,8 +1109,8 @@ html:not(.ramadan) body {
   padding: 12px 14px;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--primary);
-  border-bottom: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  color: #14513C;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
 }
 .mp-sheet-btn {
   margin: 10px 14px 4px;
@@ -1035,17 +1122,16 @@ html:not(.ramadan) body {
   border-radius: 14px;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--primary-foreground);
-  background: var(--primary);
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  color: #FBF3DF;
+  background: linear-gradient(180deg, #14513C 0%, #0B3D2E 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent);
 }
 .mp-hint {
   margin: 4px 16px 6px;
-  font-size: 0.68rem;
-  color: var(--muted-foreground);
+  font-size: 0.66rem;
+  color: #6b6250;
   text-align: center;
 }
-
 .mp-list-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
 .mp-surah-row {
   display: flex;
@@ -1056,8 +1142,7 @@ html:not(.ramadan) body {
   border-radius: 12px;
   text-align: start;
 }
-.mp-surah-row:hover { background: color-mix(in srgb, var(--gold) 10%, transparent); }
-.mp-surah-row.is-here { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+.mp-surah-row.is-here { background: color-mix(in srgb, var(--gold) 22%, transparent); }
 .mp-num {
   display: grid;
   place-items: center;
@@ -1065,23 +1150,25 @@ html:not(.ramadan) body {
   height: 28px;
   flex: none;
   border-radius: 999px;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  color: color-mix(in srgb, var(--gold) 55%, #4a3a12);
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  color: #7a5c14;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  background: #F7EED8;
 }
-.mp-sname { flex: 1 1 auto; font-family: var(--font-arabic); font-size: 0.92rem; color: var(--foreground); }
-.mp-meta { font-size: 0.62rem; color: var(--muted-foreground); }
+.mp-sname { flex: 1 1 auto; font-family: var(--font-arabic); font-size: 0.92rem; color: #1B2A22; }
+.mp-meta { font-size: 0.6rem; color: #6b6250; }
 
-/* الوضع الليلي: ورق داكن وحبر كريمي */
-.dark .mp-paper { background: #141B18; border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
-.dark .mp-frame {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 7%, transparent) 0%, transparent 22%), #141B18;
-}
-.dark .mp-text { color: #F3EFE3; }
-.dark .mp-bism { color: color-mix(in srgb, var(--gold) 82%, #F3EFE3); }
-.dark .mp-mark {
-  background: color-mix(in srgb, var(--gold) 14%, #141B18);
-  color: color-mix(in srgb, var(--gold) 85%, #fff);
-}
+/* الوضع الليلي */
+.dark .mp-root { background: #0E1512; }
+.dark .mp-infobar { background: linear-gradient(180deg, #1A241F 0%, #16201B 100%); border-bottom-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+.dark .mp-ib-side { color: color-mix(in srgb, var(--gold) 80%, #F3EFE3); }
+.dark .mp-medallion { background: #1B2620; color: #E9E2CF; }
+.dark .mp-sheet { background: linear-gradient(180deg, #16201B 0%, #121A16 100%); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+.dark .mp-sheet-inner { background: #131C17; border-color: color-mix(in srgb, var(--gold) 38%, transparent); }
+.dark .mp-text { color: #F1EBDC; }
+.dark .mp-bism { color: color-mix(in srgb, var(--gold) 80%, #F1EBDC); }
+.dark .mp-mark { background: radial-gradient(circle at 50% 35%, #3A3A28 0%, #2A2A1E 100%); }
+.dark .mp-sheet-menu, .dark .mp-list { background: #16201B; border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.dark .mp-sheet-head { color: #E9E2CF; }
+.dark .mp-sname { color: #EDE7D8; }

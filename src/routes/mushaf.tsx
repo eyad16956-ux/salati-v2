@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, Bookmark, List, Moon, Sun, Type, X, Check } from "lucide-react";
+import { Bookmark, Check, ChevronLeft, ChevronRight, Settings, X } from "lucide-react";
 import { assetUrl } from "@/lib/api";
 import { getSettings, setSettings } from "@/lib/storage";
+import salatiLogo from "@/assets/salati-logo.png";
 
 export const Route = createFileRoute("/mushaf")({
   head: () => ({
@@ -63,7 +64,8 @@ function MushafPage() {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const quranRef = useRef<Quran | null>(null);
   const fitFor = useRef(-1);
-  const textRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [savedFlash, setSavedFlash] = useState(false);
 
   /* المصحف جوه التطبيق: بيتحمّل مرة واحدة وبيتخزن في الكاش للعمل بلا نت */
   useEffect(() => {
@@ -177,31 +179,50 @@ function MushafPage() {
     let alive = true;
     const measure = (force = false) => {
       if (!alive) return;
-      if (!force && fitFor.current === page) return;
-      const el = textRef.current;
+      if (false && !force && fitFor.current === page) return;
+      const el = contentRef.current;
       const box = frameRef.current;
       if (!el || !box) return;
-      const base = BASE;
-      const avail = box.clientHeight - 44;
+      /* مفيش قياس قبل ما خط المصحف يتحمّل — قياس الخط البديل بيطلع غلط */
+      if (typeof document !== "undefined" && document.fonts && document.fonts.status !== "loaded") {
+        document.fonts.ready.then(() => measure()).catch(() => {});
+        return;
+      }
+      const avail = box.clientHeight - 22;
       if (avail <= 0) return;
-      el.style.lineHeight = "2.3";
-      el.style.fontSize = `${base}px`;
-      const h0 = el.scrollHeight;
-      if (!h0) return;
-      const lines0 = Math.max(1, Math.round(h0 / (base * 2.3)));
-      let f = Math.sqrt((avail * base) / (lines0 * 2.3));
-      f = Math.min(Math.max(f, base * 0.52), base * 1.7);
-      el.style.fontSize = `${f}px`;
-      const h1 = el.scrollHeight || 1;
-      f = Math.min(Math.max(f * Math.sqrt((avail * 0.93) / h1), base * 0.52), base * 1.7);
-      const locked =
-        typeof document === "undefined" || !document.fonts || document.fonts.status === "loaded";
-      if (locked) fitFor.current = page;
+      const setF = (v: number) => {
+        el.style.setProperty("--mp-font", `${v}px`);
+        return v;
+      };
+      /* ١) مطابقة تقريبية: النص يساوي مساحة الورقة */
+      let f = BASE;
+      for (let i = 0; i < 6; i++) {
+        setF(f);
+        const h = el.getBoundingClientRect().height;
+        if (!h) return;
+        if (Math.abs(h - avail) < 3) break;
+        f = Math.min(Math.max(f * (avail / h), BASE * 0.45), BASE * 1.5);
+      }
+      /* ٢) الصفحات القصيرة تتشد لحد ما تملا الورقة */
+      for (let i = 0; i < 4; i++) {
+        setF(f);
+        const h = el.getBoundingClientRect().height;
+        if (!h || h >= avail * 0.985) break;
+        const nf = Math.min(f * Math.min(1.15, avail / h), BASE * 1.5);
+        if (nf - f < 0.2) break;
+        f = nf;
+      }
+      /* ٣) ضمان نهائي: مفيش أي سطر مخفي جوه الإطار */
+      for (let i = 0; i < 25; i++) {
+        setF(f);
+        if (box.scrollHeight <= box.clientHeight + 1) break;
+        f *= 0.97;
+      }
+      fitFor.current = page;
       setFitPx(f);
     };
     measure();
-    /* الخط القرآني بيتحمّل بعد أول رسم، فبنعيد القياس لحد ما يستقر */
-    const timers = [120, 500].map((t) => window.setTimeout(() => measure(), t));
+    const timers = [80, 240, 700, 1500].map((t) => window.setTimeout(() => measure(), t));
     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
     if (fonts) fonts.ready.then(() => measure()).catch(() => {});
     const onResize = () => measure(true);
@@ -256,34 +277,56 @@ function MushafPage() {
 
   const nameOf = (n: number) => surahs.find((s) => s.n === n)?.name ?? "";
 
+  const markHere = () => {
+    const first = current?.a[0];
+    const data = { page, surah: first?.[0] ?? 0, ayah: first?.[1] ?? 0 };
+    try {
+      localStorage.setItem(MARK_KEY, JSON.stringify(data));
+    } catch {
+      /* لا شيء */
+    }
+    setMark(data);
+    setSavedFlash(true);
+    window.setTimeout(() => setSavedFlash(false), 1600);
+  };
+
+  const surahHere = current ? nameOf(current.a[0][0]) : "";
+
   return (
     <div className="mp-root flex h-[100dvh] flex-col overflow-hidden">
       <style>{`@font-face{font-family:"Amiri Quran";src:url("${FONT_URL}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}`}</style>
 
-      {/* الشريط العلوي */}
-      <header className="mp-bar">
-        <Link to="/" aria-label="رجوع" className="mp-icon">
-          <ArrowRight className="h-5 w-5" />
+      {/* الشريط الأخضر العلوي */}
+      <header className="mp-top">
+        <div className="mp-top-weave" aria-hidden="true" />
+        <div className="mp-top-actions">
+          <button className="mp-round" onClick={markHere} aria-label="احفظ مكاني">
+            <Bookmark className="h-4 w-4" />
+          </button>
+          <button className="mp-round" onClick={() => setListOpen(true)} aria-label="قائمة السور">
+            <Settings className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="mp-brand">
+          <img src={salatiLogo} alt="" className="mp-logo" />
+          <span className="mp-brand-ar">صلاتك</span>
+          <em>Salati</em>
+        </div>
+        <Link to="/" aria-label="رجوع" className="mp-round">
+          <ChevronLeft className="h-5 w-5" />
         </Link>
-        <div className="mp-title">
-          <span>المصحف</span>
-          {current && <em>الجزء {toAr(current.juz)}</em>}
-        </div>
-        <div className="flex items-center gap-1">
-          <button className="mp-icon" onClick={() => changeSize(-1)} aria-label="تصغير الخط">
-            <span className="mp-a mp-a-sm">أ</span>
-          </button>
-          <button className="mp-icon" onClick={() => changeSize(1)} aria-label="تكبير الخط">
-            <span className="mp-a">أ</span>
-          </button>
-          <button className="mp-icon" onClick={toggleDark} aria-label="الوضع الليلي">
-            {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </button>
-          <button className="mp-icon" onClick={() => setListOpen(true)} aria-label="قائمة السور">
-            <List className="h-5 w-5" />
-          </button>
-        </div>
       </header>
+
+      {/* شريط الجزء | السورة | الصفحة */}
+      <div className="mp-infobar">
+        <span className="mp-ib-side">{current ? `الجزء ${toAr(current.juz)} |` : ""}</span>
+        <div className="mp-medallion">
+          <Ornament />
+          <span>{surahHere}</span>
+          <Ornament flip />
+        </div>
+        <span className="mp-ib-side">الصفحة {toAr(page)}</span>
+      </div>
 
       {restorable && restorable.page !== page && (
         <button className="mp-resume" onClick={() => { go(restorable.page); setRestorable(null); }}>
@@ -298,61 +341,89 @@ function MushafPage() {
         {!quran && !failed && <div className="mp-loading">بيتفتح المصحف…</div>}
 
         {current && (
-          <article className="mp-paper">
-            <div className="mp-frame" ref={frameRef}>
-              {blocks.map((b) => (
-                <section key={b.s}>
-                  <div className="mp-surah">
-                    <i className="mp-diamond" />
-                    <span>سورة {nameOf(b.s)}</span>
-                    <i className="mp-diamond" />
-                  </div>
-                  {b.s !== 1 && b.s !== 9 && <div className="mp-bism">{quran.bismillah}</div>}
-                  <div ref={textRef} className="mp-text" style={{ fontSize: fitPx * FACTORS[sizeIdx] }}>
-                    {b.ayat.map(([s, a, t]) => (
-                      <span
-                        key={a}
-                        className={`mp-ayah ${picked && picked.surah === s && picked.ayah === a ? "is-picked" : ""}`}
-                        onPointerDown={() => startPress(s, a)}
-                        onPointerUp={endPress}
-                        onPointerLeave={endPress}
-                        onPointerCancel={endPress}
-                        onContextMenu={(e) => e.preventDefault()}
-                      >
-                        {t}
-                        <span className="mp-mark">{toAr(a)}</span>{" "}
-                      </span>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-            <div className="mp-foot">
-              <i className="mp-diamond" />
-              <span>{toAr(current.n)}</span>
-              <i className="mp-diamond" />
+          <article className="mp-sheet">
+            <div className="mp-sheet-inner">
+              <i className="mp-corner mp-c1" aria-hidden="true" />
+              <i className="mp-corner mp-c2" aria-hidden="true" />
+              <i className="mp-corner mp-c3" aria-hidden="true" />
+              <i className="mp-corner mp-c4" aria-hidden="true" />
+              <div className="mp-frame" ref={frameRef}>
+                <div
+                  className="mp-content"
+                  ref={contentRef}
+                  style={{ "--mp-font": `${fitPx * FACTORS[sizeIdx]}px` } as React.CSSProperties}
+                >
+                  {blocks.map((b) => (
+                    <section key={b.s}>
+                      <div className="mp-surah">
+                        <i className="mp-diamond" />
+                        <span>سورة {nameOf(b.s)}</span>
+                        <i className="mp-diamond" />
+                      </div>
+                      {b.s !== 1 && b.s !== 9 && <div className="mp-bism">{quran.bismillah}</div>}
+                      <div className="mp-text">
+                        {b.ayat.map(([s, a, t]) => (
+                          <span
+                            key={a}
+                            className={`mp-ayah ${picked && picked.surah === s && picked.ayah === a ? "is-picked" : ""}`}
+                            onPointerDown={() => startPress(s, a)}
+                            onPointerUp={endPress}
+                            onPointerLeave={endPress}
+                            onPointerCancel={endPress}
+                            onContextMenu={(e) => e.preventDefault()}
+                          >
+                            {t}
+                            <span className="mp-mark">{toAr(a)}</span>{" "}
+                          </span>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              </div>
             </div>
           </article>
         )}
       </main>
 
-      {/* التنقل */}
-      <nav className="mp-nav">
-        <button className="mp-page-btn" onClick={() => go(page + 1)} disabled={page >= 604}>
-          الصفحة اللي بعدها
-        </button>
-        <div className="mp-progress" aria-hidden="true">
-          <i style={{ width: `${(page / 604) * 100}%` }} />
+      {/* تلال الجوامع تحت */}
+      <div className="mp-scene" aria-hidden="true">
+        <svg viewBox="0 0 390 96" preserveAspectRatio="none">
+          <rect x="0" y="54" width="390" height="42" fill="#0E4635" />
+          <path d="M0 62 Q30 46 62 56 T128 50 Q160 40 196 52 T262 48 Q300 38 330 52 T390 46 L390 96 L0 96 Z" fill="#14513C" />
+          <g fill="#062A20">
+            <rect x="40" y="40" width="5" height="26" /><circle cx="42.5" cy="37" r="3.4" />
+            <path d="M52 66 V52 q9-9 18 0 v14 Z" />
+            <rect x="88" y="46" width="4" height="22" /><circle cx="90" cy="43" r="2.6" />
+            <path d="M96 68 V56 q10-10 20 0 v12 Z" />
+            <rect x="150" y="34" width="6" height="34" /><circle cx="153" cy="30" r="4" />
+            <path d="M164 68 V50 q14-13 28 0 v18 Z" />
+            <rect x="216" y="44" width="5" height="24" /><circle cx="218.5" cy="41" r="3" />
+            <path d="M226 68 V54 q11-10 22 0 v14 Z" />
+            <rect x="286" y="38" width="5" height="30" /><circle cx="288.5" cy="34" r="3.4" />
+            <path d="M298 68 V52 q12-11 24 0 v16 Z" />
+            <rect x="346" y="48" width="4" height="20" /><circle cx="348" cy="45" r="2.6" />
+          </g>
+        </svg>
+        <div className="mp-nav">
+          <button className="mp-page-btn" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <div className="mp-progress" aria-hidden="true">
+            <i style={{ width: `${(page / 604) * 100}%` }} />
+          </div>
+          <button className="mp-page-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
-        <button className="mp-page-btn" onClick={() => go(page - 1)} disabled={page <= 1}>
-          الصفحة اللي قبلها
-        </button>
-      </nav>
+      </div>
+
+      {savedFlash && <div className="mp-toast">تم حفظ مكانك — صفحة {toAr(page)}</div>}
 
       {/* ورقة الآية عند الضغط المطوّل */}
       {picked && (
         <div className="mp-sheet-back" onClick={() => setPicked(null)}>
-          <div className="mp-sheet" onClick={(e) => e.stopPropagation()}>
+          <div className="mp-sheet-menu" onClick={(e) => e.stopPropagation()}>
             <div className="mp-sheet-head">
               <span>سورة {nameOf(picked.surah)} — آية {toAr(picked.ayah)}</span>
               <button onClick={() => setPicked(null)} aria-label="إغلاق">
@@ -399,5 +470,15 @@ function MushafPage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** زخرفة ذهبية صغيرة على جنب اسم السورة */
+function Ornament({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg viewBox="0 0 22 22" className="mp-orn" style={flip ? { transform: "scaleX(-1)" } : undefined} aria-hidden="true">
+      <path d="M11 1.5 13.4 8.6 20.5 11 13.4 13.4 11 20.5 8.6 13.4 1.5 11 8.6 8.6Z" fill="none" stroke="var(--gold)" strokeWidth="1.1" />
+      <circle cx="11" cy="11" r="2.1" fill="var(--gold)" opacity=".55" />
+    </svg>
   );
 }
