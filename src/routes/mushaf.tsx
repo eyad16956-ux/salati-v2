@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bookmark, Check, ChevronLeft, ChevronRight, Settings, X } from "lucide-react";
 import { assetUrl } from "@/lib/api";
 import { getSettings, setSettings } from "@/lib/storage";
@@ -19,18 +19,17 @@ export const Route = createFileRoute("/mushaf")({
 /*  الأنواع + أدوات                                                     */
 /* ------------------------------------------------------------------ */
 
-type Ayah = [number, number, string];
-type PageData = { n: number; juz: number; a: Ayah[] };
+type Slot = { h?: string; b?: number; t?: string };
+type PageData = { n: number; juz: number; first: [number, number]; lines: Slot[] };
 type Surah = { n: number; name: string; ayahs: number; page: number; type: string };
 type Quran = { bismillah: string; surahs: Surah[]; pages: PageData[] };
 
 const FONT_URL = assetUrl("fonts/amiri-quran.woff2");
-const DATA_URL = assetUrl("quran.json");
-const FONT_KEY = "salati.mushaf.font";
+const FONT_URL2 = assetUrl("fonts/uthmanic-hafs.woff2");
+const DATA_URL = assetUrl("quran-pages.json");
+const MANIFEST_URL = assetUrl("mushaf-pages/manifest.json");
+const pageImg = (n: number) => assetUrl(`mushaf-pages/${String(n).padStart(3, "0")}.webp`);
 const MARK_KEY = "salati.mushaf.mark";
-/** مقاسات الخط: معامل على حجم الصفحة المضبوط، مش حجم مطلق */
-const FACTORS = [0.85, 1, 1.18, 1.38];
-const BASE = 23;
 
 const toAr = (n: number | string) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
 
@@ -51,20 +50,18 @@ function readMark(): Mark | null {
 
 function MushafPage() {
   const [quran, setQuran] = useState<Quran | null>(null);
+  const [manifest, setManifest] = useState<Record<number, { surah: string; juz: number }> | null>(null);
+  const [imgOk, setImgOk] = useState(false);
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(1);
-  const [sizeIdx, setSizeIdx] = useState(1);
   const [dark, setDarkState] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [mark, setMark] = useState<Mark | null>(null);
   const [picked, setPicked] = useState<{ surah: number; ayah: number } | null>(null);
   const [restorable, setRestorable] = useState<Mark | null>(null);
-  const [fitPx, setFitPx] = useState(18);
   const pressTimer = useRef<number | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const quranRef = useRef<Quran | null>(null);
-  const fitFor = useRef(-1);
-  const contentRef = useRef<HTMLDivElement | null>(null);
   const [savedFlash, setSavedFlash] = useState(false);
 
   /* المصحف جوه التطبيق: بيتحمّل مرة واحدة وبيتخزن في الكاش للعمل بلا نت */
@@ -96,9 +93,6 @@ function MushafPage() {
   /* الإعدادات المحفوظة */
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(FONT_KEY);
-      const i = raw === null ? NaN : Number(raw);
-      if (Number.isFinite(i) && i >= 0 && i < FACTORS.length) setSizeIdx(i);
       const s = getSettings();
       setDarkState(!!s.dark);
       document.documentElement.classList.toggle("dark", !!s.dark);
@@ -109,11 +103,12 @@ function MushafPage() {
   }, []);
 
   const go = useCallback((next: number) => {
+    setImgOk(false);
     setPage((p) => {
       const n = Math.min(604, Math.max(1, next));
       if (n !== p) {
         try {
-          const first = quranRef.current?.pages[n - 1]?.a[0];
+          const first = quranRef.current?.pages[n - 1]?.first;
           const data = { page: n, surah: first?.[0] ?? 0, ayah: first?.[1] ?? 0 };
           localStorage.setItem(MARK_KEY, JSON.stringify(data));
           setMark(data as Mark);
@@ -137,15 +132,6 @@ function MushafPage() {
     }
   };
 
-  const changeSize = (dir: 1 | -1) => {
-    const next = Math.min(FACTORS.length - 1, Math.max(0, sizeIdx + dir));
-    setSizeIdx(next);
-    try {
-      localStorage.setItem(FONT_KEY, String(next));
-    } catch {
-      /* لا شيء */
-    }
-  };
 
   /* السحب بين الصفحات + الأسهم */
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -173,86 +159,60 @@ function MushafPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, page]);
 
-  /* الصفحة بتتمدد على قد ورقها: الصفحة القصيرة بتكبر، والطويلة بتصغر —
-     كل صفحة تبقى ورقة كاملة على الشاشة زي المصحف. */
-  useLayoutEffect(() => {
-    let alive = true;
-    const measure = (force = false) => {
-      if (!alive) return;
-      if (false && !force && fitFor.current === page) return;
-      const el = contentRef.current;
-      const box = frameRef.current;
-      if (!el || !box) return;
-      /* مفيش قياس قبل ما خط المصحف يتحمّل — قياس الخط البديل بيطلع غلط */
-      if (typeof document !== "undefined" && document.fonts && document.fonts.status !== "loaded") {
-        document.fonts.ready.then(() => measure()).catch(() => {});
-        return;
-      }
-      const avail = box.clientHeight - 22;
-      if (avail <= 0) return;
-      const setF = (v: number) => {
-        el.style.setProperty("--mp-font", `${v}px`);
-        return v;
-      };
-      /* ١) مطابقة تقريبية: النص يساوي مساحة الورقة */
-      let f = BASE;
-      for (let i = 0; i < 6; i++) {
-        setF(f);
-        const h = el.getBoundingClientRect().height;
-        if (!h) return;
-        if (Math.abs(h - avail) < 3) break;
-        f = Math.min(Math.max(f * (avail / h), BASE * 0.45), BASE * 1.5);
-      }
-      /* ٢) الصفحات القصيرة تتشد لحد ما تملا الورقة */
-      for (let i = 0; i < 4; i++) {
-        setF(f);
-        const h = el.getBoundingClientRect().height;
-        if (!h || h >= avail * 0.985) break;
-        const nf = Math.min(f * Math.min(1.15, avail / h), BASE * 1.5);
-        if (nf - f < 0.2) break;
-        f = nf;
-      }
-      /* ٣) ضمان نهائي: مفيش أي سطر مخفي جوه الإطار */
-      for (let i = 0; i < 25; i++) {
-        setF(f);
-        if (box.scrollHeight <= box.clientHeight + 1) break;
-        f *= 0.97;
-      }
-      fitFor.current = page;
-      setFitPx(f);
+  /* الصفحات اللي حوالينا بتتحمّل مقدّمًا عشان التقليب يبقى سلس */
+  useEffect(() => {
+    const near = [page + 1, page + 2, page - 1];
+    const imgs: HTMLImageElement[] = [];
+    for (const n of near) {
+      if (n < 1 || n > 604) continue;
+      const im = new Image();
+      im.decoding = "async";
+      im.src = pageImg(n);
+      imgs.push(im);
+    }
+    return () => {
+      imgs.forEach((im) => {
+        im.src = "";
+      });
     };
-    measure();
-    const timers = [80, 240, 700, 1500].map((t) => window.setTimeout(() => measure(), t));
-    const fonts = typeof document !== "undefined" ? document.fonts : undefined;
-    if (fonts) fonts.ready.then(() => measure()).catch(() => {});
-    const onResize = () => measure(true);
-    window.addEventListener("resize", onResize);
+  }, [page]);
+
+  /* manifest الصور (رقم الصفحة + السورة + الجزء) — لو موجود بنقرأ منه */
+  useEffect(() => {
+    let alive = true;
+    fetch(MANIFEST_URL)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("no manifest"))))
+      .then((d: unknown) => {
+        if (!alive) return;
+        const rows: { page?: number; n?: number; surah?: string; surah_name?: string; juz?: number; juz_number?: number }[] =
+          Array.isArray(d) ? d : ((d as { pages?: typeof rows }).pages ?? []);
+        const map: Record<number, { surah: string; juz: number }> = {};
+        for (const r of rows) {
+          const n = Number(r.page ?? r.n);
+          if (!n) continue;
+          map[n] = { surah: String(r.surah ?? r.surah_name ?? ""), juz: Number(r.juz ?? r.juz_number ?? 0) };
+        }
+        setManifest(map);
+      })
+      .catch(() => {
+        /* مفيش manifest — بنستخدم بيانات الصفحات القديمة */
+      });
     return () => {
       alive = false;
-      timers.forEach((t) => window.clearTimeout(t));
-      window.removeEventListener("resize", onResize);
     };
-  }, [page, quran]);
+  }, []);
 
   const current = quran?.pages[page - 1];
   const surahs = quran?.surahs ?? [];
 
-  /* مجموعات الصفحة: كل سورة بتبدأ على الصفحة بيبقى ليها عنوانها */
-  const blocks = useMemo(() => {
-    if (!current) return [] as { s: number; ayat: Ayah[] }[];
-    const out: { s: number; ayat: Ayah[] }[] = [];
-    for (const a of current.a) {
-      const last = out[out.length - 1];
-      if (last && last.s === a[0]) last.ayat.push(a);
-      else out.push({ s: a[0], ayat: [a] });
-    }
-    return out;
-  }, [current]);
 
-  const startPress = (surah: number, ayah: number) => {
+
+  const startPress = () => {
     if (pressTimer.current) window.clearTimeout(pressTimer.current);
     pressTimer.current = window.setTimeout(() => {
-      setPicked({ surah, ayah });
+      const f = current?.first;
+      if (!f) return;
+      setPicked({ surah: f[0], ayah: f[1] });
       if (navigator.vibrate) navigator.vibrate(12);
     }, 480);
   };
@@ -278,7 +238,7 @@ function MushafPage() {
   const nameOf = (n: number) => surahs.find((s) => s.n === n)?.name ?? "";
 
   const markHere = () => {
-    const first = current?.a[0];
+    const first = current?.first;
     const data = { page, surah: first?.[0] ?? 0, ayah: first?.[1] ?? 0 };
     try {
       localStorage.setItem(MARK_KEY, JSON.stringify(data));
@@ -290,11 +250,13 @@ function MushafPage() {
     window.setTimeout(() => setSavedFlash(false), 1600);
   };
 
-  const surahHere = current ? nameOf(current.a[0][0]) : "";
+  const meta = manifest?.[page];
+  const surahHere = meta?.surah || (current ? nameOf(current.first[0]) : "");
+  const juzHere = meta?.juz || current?.juz || 1;
 
   return (
     <div className="mp-root flex h-[100dvh] flex-col overflow-hidden">
-      <style>{`@font-face{font-family:"Amiri Quran";src:url("${FONT_URL}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}`}</style>
+      <style>{`@font-face{font-family:"UthmanicHafs";src:url("${FONT_URL2}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:"Amiri Quran";src:url("${FONT_URL}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}`}</style>
 
       {/* الشريط الأخضر العلوي */}
       <header className="mp-top">
@@ -319,7 +281,7 @@ function MushafPage() {
 
       {/* شريط الجزء | السورة | الصفحة */}
       <div className="mp-infobar">
-        <span className="mp-ib-side">{current ? `الجزء ${toAr(current.juz)} |` : ""}</span>
+        <span className="mp-ib-side">{`الجزء ${toAr(juzHere)} |`}</span>
         <div className="mp-medallion">
           <Ornament />
           <span>{surahHere}</span>
@@ -347,39 +309,25 @@ function MushafPage() {
               <i className="mp-corner mp-c2" aria-hidden="true" />
               <i className="mp-corner mp-c3" aria-hidden="true" />
               <i className="mp-corner mp-c4" aria-hidden="true" />
-              <div className="mp-frame" ref={frameRef}>
-                <div
-                  className="mp-content"
-                  ref={contentRef}
-                  style={{ "--mp-font": `${fitPx * FACTORS[sizeIdx]}px` } as React.CSSProperties}
-                >
-                  {blocks.map((b) => (
-                    <section key={b.s}>
-                      <div className="mp-surah">
-                        <i className="mp-diamond" />
-                        <span>سورة {nameOf(b.s)}</span>
-                        <i className="mp-diamond" />
-                      </div>
-                      {b.s !== 1 && b.s !== 9 && <div className="mp-bism">{quran.bismillah}</div>}
-                      <div className="mp-text">
-                        {b.ayat.map(([s, a, t]) => (
-                          <span
-                            key={a}
-                            className={`mp-ayah ${picked && picked.surah === s && picked.ayah === a ? "is-picked" : ""}`}
-                            onPointerDown={() => startPress(s, a)}
-                            onPointerUp={endPress}
-                            onPointerLeave={endPress}
-                            onPointerCancel={endPress}
-                            onContextMenu={(e) => e.preventDefault()}
-                          >
-                            {t}
-                            <span className="mp-mark">{toAr(a)}</span>{" "}
-                          </span>
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                </div>
+              <div
+                className="mp-frame"
+                ref={frameRef}
+                onPointerDown={startPress}
+                onPointerUp={endPress}
+                onPointerLeave={endPress}
+                onPointerCancel={endPress}
+                onContextMenu={(e) => e.preventDefault()}
+              >
+                <img
+                  key={page}
+                  className={`mp-page-img ${imgOk ? "is-on" : ""}`}
+                  src={pageImg(page)}
+                  alt={`صفحة ${toAr(page)} من المصحف`}
+                  draggable={false}
+                  onLoad={() => setImgOk(true)}
+                  onError={() => setImgOk(false)}
+                />
+                {!imgOk && <div className="mp-img-wait">بتفتح الصفحة…</div>}
               </div>
             </div>
           </article>
@@ -388,23 +336,13 @@ function MushafPage() {
 
       {/* تلال الجوامع تحت */}
       <div className="mp-scene" aria-hidden="true">
-        <svg viewBox="0 0 390 96" preserveAspectRatio="none">
-          <rect x="0" y="54" width="390" height="42" fill="#0E4635" />
-          <path d="M0 62 Q30 46 62 56 T128 50 Q160 40 196 52 T262 48 Q300 38 330 52 T390 46 L390 96 L0 96 Z" fill="#14513C" />
-          <g fill="#062A20">
-            <rect x="40" y="40" width="5" height="26" /><circle cx="42.5" cy="37" r="3.4" />
-            <path d="M52 66 V52 q9-9 18 0 v14 Z" />
-            <rect x="88" y="46" width="4" height="22" /><circle cx="90" cy="43" r="2.6" />
-            <path d="M96 68 V56 q10-10 20 0 v12 Z" />
-            <rect x="150" y="34" width="6" height="34" /><circle cx="153" cy="30" r="4" />
-            <path d="M164 68 V50 q14-13 28 0 v18 Z" />
-            <rect x="216" y="44" width="5" height="24" /><circle cx="218.5" cy="41" r="3" />
-            <path d="M226 68 V54 q11-10 22 0 v14 Z" />
-            <rect x="286" y="38" width="5" height="30" /><circle cx="288.5" cy="34" r="3.4" />
-            <path d="M298 68 V52 q12-11 24 0 v16 Z" />
-            <rect x="346" y="48" width="4" height="20" /><circle cx="348" cy="45" r="2.6" />
-          </g>
-        </svg>
+        <img
+          className="mp-scene-img"
+          src={assetUrl("mushaf-footer.webp")}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+        />
         <div className="mp-nav">
           <button className="mp-page-btn" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
             <ChevronLeft className="h-4 w-4" />

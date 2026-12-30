@@ -1,0 +1,10956 @@
+{
+ "title": "مصحف المدينة النبوية — رواية حفص عن عاصم — الرسم العثماني",
+ "edition": "Madinah mushaf, Hafs 'an 'Asim, Uthmani script, 15 lines per page, standard Madinah pagination",
+ "page_count": 604,
+ "image": {
+  "format": "webp",
+  "width": 1080,
+  "height": 1747,
+  "quality": 72,
+  "note": "content inset with a uniform white margin (40px sides, ~65px top/bottom)"
+ },
+ "naming": "001.webp … 604.webp (zero-padded, 1-based Madinah page order)",
+ "total_bytes": 89720486,
+ "source": {
+  "images": "https://github.com/akram-seid/quran-hd-images (1260x2038 grayscale page renders)",
+  "generator": "quran.com page-image generator, using King Fahd Complex (KFGQPC) Madinah mushaf fonts/layout",
+  "page_metadata": "https://api.quran.com/api/v4/verses/by_page/{page} (Quran Foundation API)"
+ },
+ "license": "Page artwork and fonts: King Fahd Glorious Qur'an Printing Complex (KFGQPC), Madinah. The Complex publishes the Madinah mushaf as a free digital copy for use in personal, institutional, digital, media, website and software works; the only restriction is printing mushafs inside Saudi Arabia or importing them for commercial sale. Qur'anic text itself is not subject to copyright.",
+ "pages": [
+  {
+   "page": 1,
+   "file": "001.webp",
+   "surah": 1,
+   "surah_name_ar": "الفاتحة",
+   "surah_name_en": "Al-Fatihah",
+   "juz": 1,
+   "ayah_first": "1:1",
+   "ayah_last": "1:7",
+   "verses": 7,
+   "surahs": [
+    1
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 47844
+  },
+  {
+   "page": 2,
+   "file": "002.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:1",
+   "ayah_last": "2:5",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 53758
+  },
+  {
+   "page": 3,
+   "file": "003.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:6",
+   "ayah_last": "2:16",
+   "verses": 11,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 141062
+  },
+  {
+   "page": 4,
+   "file": "004.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:17",
+   "ayah_last": "2:24",
+   "verses": 8,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 146960
+  },
+  {
+   "page": 5,
+   "file": "005.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:25",
+   "ayah_last": "2:29",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 137518
+  },
+  {
+   "page": 6,
+   "file": "006.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:30",
+   "ayah_last": "2:37",
+   "verses": 8,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 148014
+  },
+  {
+   "page": 7,
+   "file": "007.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:38",
+   "ayah_last": "2:48",
+   "verses": 11,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 154404
+  },
+  {
+   "page": 8,
+   "file": "008.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:49",
+   "ayah_last": "2:57",
+   "verses": 9,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 146588
+  },
+  {
+   "page": 9,
+   "file": "009.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:58",
+   "ayah_last": "2:61",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 132068
+  },
+  {
+   "page": 10,
+   "file": "010.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:62",
+   "ayah_last": "2:69",
+   "verses": 8,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 146100
+  },
+  {
+   "page": 11,
+   "file": "011.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:70",
+   "ayah_last": "2:76",
+   "verses": 7,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 146028
+  },
+  {
+   "page": 12,
+   "file": "012.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:77",
+   "ayah_last": "2:83",
+   "verses": 7,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 139136
+  },
+  {
+   "page": 13,
+   "file": "013.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:84",
+   "ayah_last": "2:88",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 140598
+  },
+  {
+   "page": 14,
+   "file": "014.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:89",
+   "ayah_last": "2:93",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 133966
+  },
+  {
+   "page": 15,
+   "file": "015.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:94",
+   "ayah_last": "2:101",
+   "verses": 8,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 137954
+  },
+  {
+   "page": 16,
+   "file": "016.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:102",
+   "ayah_last": "2:105",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 133704
+  },
+  {
+   "page": 17,
+   "file": "017.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:106",
+   "ayah_last": "2:112",
+   "verses": 7,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 139202
+  },
+  {
+   "page": 18,
+   "file": "018.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:113",
+   "ayah_last": "2:119",
+   "verses": 7,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 144912
+  },
+  {
+   "page": 19,
+   "file": "019.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:120",
+   "ayah_last": "2:126",
+   "verses": 7,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 149736
+  },
+  {
+   "page": 20,
+   "file": "020.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:127",
+   "ayah_last": "2:134",
+   "verses": 8,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 143014
+  },
+  {
+   "page": 21,
+   "file": "021.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 1,
+   "ayah_first": "2:135",
+   "ayah_last": "2:141",
+   "verses": 7,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    1
+   ],
+   "bytes": 138688
+  },
+  {
+   "page": 22,
+   "file": "022.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:142",
+   "ayah_last": "2:145",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 140444
+  },
+  {
+   "page": 23,
+   "file": "023.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:146",
+   "ayah_last": "2:153",
+   "verses": 8,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 144916
+  },
+  {
+   "page": 24,
+   "file": "024.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:154",
+   "ayah_last": "2:163",
+   "verses": 10,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 149834
+  },
+  {
+   "page": 25,
+   "file": "025.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:164",
+   "ayah_last": "2:169",
+   "verses": 6,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 139798
+  },
+  {
+   "page": 26,
+   "file": "026.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:170",
+   "ayah_last": "2:176",
+   "verses": 7,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 139176
+  },
+  {
+   "page": 27,
+   "file": "027.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:177",
+   "ayah_last": "2:181",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 148514
+  },
+  {
+   "page": 28,
+   "file": "028.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:182",
+   "ayah_last": "2:186",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 134024
+  },
+  {
+   "page": 29,
+   "file": "029.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:187",
+   "ayah_last": "2:190",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 141838
+  },
+  {
+   "page": 30,
+   "file": "030.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:191",
+   "ayah_last": "2:196",
+   "verses": 6,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 153592
+  },
+  {
+   "page": 31,
+   "file": "031.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:197",
+   "ayah_last": "2:202",
+   "verses": 6,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 129498
+  },
+  {
+   "page": 32,
+   "file": "032.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:203",
+   "ayah_last": "2:210",
+   "verses": 8,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 137724
+  },
+  {
+   "page": 33,
+   "file": "033.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:211",
+   "ayah_last": "2:215",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 147638
+  },
+  {
+   "page": 34,
+   "file": "034.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:216",
+   "ayah_last": "2:219",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 140252
+  },
+  {
+   "page": 35,
+   "file": "035.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:220",
+   "ayah_last": "2:224",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 150578
+  },
+  {
+   "page": 36,
+   "file": "036.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:225",
+   "ayah_last": "2:230",
+   "verses": 6,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 154832
+  },
+  {
+   "page": 37,
+   "file": "037.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:231",
+   "ayah_last": "2:233",
+   "verses": 3,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 154448
+  },
+  {
+   "page": 38,
+   "file": "038.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:234",
+   "ayah_last": "2:237",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 145800
+  },
+  {
+   "page": 39,
+   "file": "039.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:238",
+   "ayah_last": "2:245",
+   "verses": 8,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 138428
+  },
+  {
+   "page": 40,
+   "file": "040.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:246",
+   "ayah_last": "2:248",
+   "verses": 3,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 131002
+  },
+  {
+   "page": 41,
+   "file": "041.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 2,
+   "ayah_first": "2:249",
+   "ayah_last": "2:252",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    2
+   ],
+   "bytes": 131036
+  },
+  {
+   "page": 42,
+   "file": "042.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 3,
+   "ayah_first": "2:253",
+   "ayah_last": "2:256",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 144600
+  },
+  {
+   "page": 43,
+   "file": "043.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 3,
+   "ayah_first": "2:257",
+   "ayah_last": "2:259",
+   "verses": 3,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 137698
+  },
+  {
+   "page": 44,
+   "file": "044.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 3,
+   "ayah_first": "2:260",
+   "ayah_last": "2:264",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 141274
+  },
+  {
+   "page": 45,
+   "file": "045.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 3,
+   "ayah_first": "2:265",
+   "ayah_last": "2:269",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 141734
+  },
+  {
+   "page": 46,
+   "file": "046.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 3,
+   "ayah_first": "2:270",
+   "ayah_last": "2:274",
+   "verses": 5,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 131472
+  },
+  {
+   "page": 47,
+   "file": "047.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 3,
+   "ayah_first": "2:275",
+   "ayah_last": "2:281",
+   "verses": 7,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 143838
+  },
+  {
+   "page": 48,
+   "file": "048.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 3,
+   "ayah_first": "2:282",
+   "ayah_last": "2:282",
+   "verses": 1,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 141064
+  },
+  {
+   "page": 49,
+   "file": "049.webp",
+   "surah": 2,
+   "surah_name_ar": "البقرة",
+   "surah_name_en": "Al-Baqarah",
+   "juz": 3,
+   "ayah_first": "2:283",
+   "ayah_last": "2:286",
+   "verses": 4,
+   "surahs": [
+    2
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 141734
+  },
+  {
+   "page": 50,
+   "file": "050.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:1",
+   "ayah_last": "3:9",
+   "verses": 9,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 153580
+  },
+  {
+   "page": 51,
+   "file": "051.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:10",
+   "ayah_last": "3:15",
+   "verses": 6,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 137792
+  },
+  {
+   "page": 52,
+   "file": "052.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:16",
+   "ayah_last": "3:22",
+   "verses": 7,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 135360
+  },
+  {
+   "page": 53,
+   "file": "053.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:23",
+   "ayah_last": "3:29",
+   "verses": 7,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 143882
+  },
+  {
+   "page": 54,
+   "file": "054.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:30",
+   "ayah_last": "3:37",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 148806
+  },
+  {
+   "page": 55,
+   "file": "055.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:38",
+   "ayah_last": "3:45",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 144522
+  },
+  {
+   "page": 56,
+   "file": "056.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:46",
+   "ayah_last": "3:52",
+   "verses": 7,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 144238
+  },
+  {
+   "page": 57,
+   "file": "057.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:53",
+   "ayah_last": "3:61",
+   "verses": 9,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 145622
+  },
+  {
+   "page": 58,
+   "file": "058.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:62",
+   "ayah_last": "3:70",
+   "verses": 9,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 147394
+  },
+  {
+   "page": 59,
+   "file": "059.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:71",
+   "ayah_last": "3:77",
+   "verses": 7,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 146850
+  },
+  {
+   "page": 60,
+   "file": "060.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:78",
+   "ayah_last": "3:83",
+   "verses": 6,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 140332
+  },
+  {
+   "page": 61,
+   "file": "061.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:84",
+   "ayah_last": "3:91",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3
+   ],
+   "bytes": 143160
+  },
+  {
+   "page": 62,
+   "file": "062.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 3,
+   "ayah_first": "3:92",
+   "ayah_last": "3:100",
+   "verses": 9,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    3,
+    4
+   ],
+   "bytes": 149254
+  },
+  {
+   "page": 63,
+   "file": "063.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:101",
+   "ayah_last": "3:108",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 152712
+  },
+  {
+   "page": 64,
+   "file": "064.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:109",
+   "ayah_last": "3:115",
+   "verses": 7,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 145136
+  },
+  {
+   "page": 65,
+   "file": "065.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:116",
+   "ayah_last": "3:121",
+   "verses": 6,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 148844
+  },
+  {
+   "page": 66,
+   "file": "066.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:122",
+   "ayah_last": "3:132",
+   "verses": 11,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 155252
+  },
+  {
+   "page": 67,
+   "file": "067.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:133",
+   "ayah_last": "3:140",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 146982
+  },
+  {
+   "page": 68,
+   "file": "068.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:141",
+   "ayah_last": "3:148",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 145502
+  },
+  {
+   "page": 69,
+   "file": "069.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:149",
+   "ayah_last": "3:153",
+   "verses": 5,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 130440
+  },
+  {
+   "page": 70,
+   "file": "070.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:154",
+   "ayah_last": "3:157",
+   "verses": 4,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 150658
+  },
+  {
+   "page": 71,
+   "file": "071.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:158",
+   "ayah_last": "3:165",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 151420
+  },
+  {
+   "page": 72,
+   "file": "072.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:166",
+   "ayah_last": "3:173",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 152506
+  },
+  {
+   "page": 73,
+   "file": "073.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:174",
+   "ayah_last": "3:180",
+   "verses": 7,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 156030
+  },
+  {
+   "page": 74,
+   "file": "074.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:181",
+   "ayah_last": "3:186",
+   "verses": 6,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 142232
+  },
+  {
+   "page": 75,
+   "file": "075.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:187",
+   "ayah_last": "3:194",
+   "verses": 8,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 147274
+  },
+  {
+   "page": 76,
+   "file": "076.webp",
+   "surah": 3,
+   "surah_name_ar": "آل عمران",
+   "surah_name_en": "Ali 'Imran",
+   "juz": 4,
+   "ayah_first": "3:195",
+   "ayah_last": "3:200",
+   "verses": 6,
+   "surahs": [
+    3
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 148748
+  },
+  {
+   "page": 77,
+   "file": "077.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 4,
+   "ayah_first": "4:1",
+   "ayah_last": "4:6",
+   "verses": 6,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 154758
+  },
+  {
+   "page": 78,
+   "file": "078.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 4,
+   "ayah_first": "4:7",
+   "ayah_last": "4:11",
+   "verses": 5,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 146592
+  },
+  {
+   "page": 79,
+   "file": "079.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 4,
+   "ayah_first": "4:12",
+   "ayah_last": "4:14",
+   "verses": 3,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 127998
+  },
+  {
+   "page": 80,
+   "file": "080.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 4,
+   "ayah_first": "4:15",
+   "ayah_last": "4:19",
+   "verses": 5,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 138458
+  },
+  {
+   "page": 81,
+   "file": "081.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 4,
+   "ayah_first": "4:20",
+   "ayah_last": "4:23",
+   "verses": 4,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    4
+   ],
+   "bytes": 130184
+  },
+  {
+   "page": 82,
+   "file": "082.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:24",
+   "ayah_last": "4:26",
+   "verses": 3,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 135232
+  },
+  {
+   "page": 83,
+   "file": "083.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:27",
+   "ayah_last": "4:33",
+   "verses": 7,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 135500
+  },
+  {
+   "page": 84,
+   "file": "084.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:34",
+   "ayah_last": "4:37",
+   "verses": 4,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 134352
+  },
+  {
+   "page": 85,
+   "file": "085.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:38",
+   "ayah_last": "4:44",
+   "verses": 7,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 144052
+  },
+  {
+   "page": 86,
+   "file": "086.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:45",
+   "ayah_last": "4:51",
+   "verses": 7,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 149826
+  },
+  {
+   "page": 87,
+   "file": "087.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:52",
+   "ayah_last": "4:59",
+   "verses": 8,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 152128
+  },
+  {
+   "page": 88,
+   "file": "088.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:60",
+   "ayah_last": "4:65",
+   "verses": 6,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 136156
+  },
+  {
+   "page": 89,
+   "file": "089.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:66",
+   "ayah_last": "4:74",
+   "verses": 9,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 145476
+  },
+  {
+   "page": 90,
+   "file": "090.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:75",
+   "ayah_last": "4:79",
+   "verses": 5,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 157194
+  },
+  {
+   "page": 91,
+   "file": "091.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:80",
+   "ayah_last": "4:86",
+   "verses": 7,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 148372
+  },
+  {
+   "page": 92,
+   "file": "092.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:87",
+   "ayah_last": "4:91",
+   "verses": 5,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 151354
+  },
+  {
+   "page": 93,
+   "file": "093.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:92",
+   "ayah_last": "4:94",
+   "verses": 3,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 134322
+  },
+  {
+   "page": 94,
+   "file": "094.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:95",
+   "ayah_last": "4:101",
+   "verses": 7,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 155326
+  },
+  {
+   "page": 95,
+   "file": "095.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:102",
+   "ayah_last": "4:105",
+   "verses": 4,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 143304
+  },
+  {
+   "page": 96,
+   "file": "096.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:106",
+   "ayah_last": "4:113",
+   "verses": 8,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 139282
+  },
+  {
+   "page": 97,
+   "file": "097.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:114",
+   "ayah_last": "4:121",
+   "verses": 8,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 138042
+  },
+  {
+   "page": 98,
+   "file": "098.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:122",
+   "ayah_last": "4:127",
+   "verses": 6,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 137876
+  },
+  {
+   "page": 99,
+   "file": "099.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:128",
+   "ayah_last": "4:134",
+   "verses": 7,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 142790
+  },
+  {
+   "page": 100,
+   "file": "100.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:135",
+   "ayah_last": "4:140",
+   "verses": 6,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 151388
+  },
+  {
+   "page": 101,
+   "file": "101.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 5,
+   "ayah_first": "4:141",
+   "ayah_last": "4:147",
+   "verses": 7,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    5
+   ],
+   "bytes": 148410
+  },
+  {
+   "page": 102,
+   "file": "102.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 6,
+   "ayah_first": "4:148",
+   "ayah_last": "4:154",
+   "verses": 7,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 146240
+  },
+  {
+   "page": 103,
+   "file": "103.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 6,
+   "ayah_first": "4:155",
+   "ayah_last": "4:162",
+   "verses": 8,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 152764
+  },
+  {
+   "page": 104,
+   "file": "104.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 6,
+   "ayah_first": "4:163",
+   "ayah_last": "4:170",
+   "verses": 8,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 146514
+  },
+  {
+   "page": 105,
+   "file": "105.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 6,
+   "ayah_first": "4:171",
+   "ayah_last": "4:175",
+   "verses": 5,
+   "surahs": [
+    4
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 139180
+  },
+  {
+   "page": 106,
+   "file": "106.webp",
+   "surah": 4,
+   "surah_name_ar": "النساء",
+   "surah_name_en": "An-Nisa",
+   "juz": 6,
+   "ayah_first": "4:176",
+   "ayah_last": "5:2",
+   "verses": 3,
+   "surahs": [
+    4,
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 151302
+  },
+  {
+   "page": 107,
+   "file": "107.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:3",
+   "ayah_last": "5:5",
+   "verses": 3,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 149372
+  },
+  {
+   "page": 108,
+   "file": "108.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:6",
+   "ayah_last": "5:9",
+   "verses": 4,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 138498
+  },
+  {
+   "page": 109,
+   "file": "109.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:10",
+   "ayah_last": "5:13",
+   "verses": 4,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 130780
+  },
+  {
+   "page": 110,
+   "file": "110.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:14",
+   "ayah_last": "5:17",
+   "verses": 4,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 124388
+  },
+  {
+   "page": 111,
+   "file": "111.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:18",
+   "ayah_last": "5:23",
+   "verses": 6,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 147062
+  },
+  {
+   "page": 112,
+   "file": "112.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:24",
+   "ayah_last": "5:31",
+   "verses": 8,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 143726
+  },
+  {
+   "page": 113,
+   "file": "113.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:32",
+   "ayah_last": "5:36",
+   "verses": 5,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 134448
+  },
+  {
+   "page": 114,
+   "file": "114.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:37",
+   "ayah_last": "5:41",
+   "verses": 5,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 141468
+  },
+  {
+   "page": 115,
+   "file": "115.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:42",
+   "ayah_last": "5:45",
+   "verses": 4,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 137976
+  },
+  {
+   "page": 116,
+   "file": "116.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:46",
+   "ayah_last": "5:50",
+   "verses": 5,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 143926
+  },
+  {
+   "page": 117,
+   "file": "117.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:51",
+   "ayah_last": "5:57",
+   "verses": 7,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 154982
+  },
+  {
+   "page": 118,
+   "file": "118.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:58",
+   "ayah_last": "5:64",
+   "verses": 7,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 154184
+  },
+  {
+   "page": 119,
+   "file": "119.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:65",
+   "ayah_last": "5:70",
+   "verses": 6,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 145180
+  },
+  {
+   "page": 120,
+   "file": "120.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:71",
+   "ayah_last": "5:76",
+   "verses": 6,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6
+   ],
+   "bytes": 133568
+  },
+  {
+   "page": 121,
+   "file": "121.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 6,
+   "ayah_first": "5:77",
+   "ayah_last": "5:82",
+   "verses": 6,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    6,
+    7
+   ],
+   "bytes": 130362
+  },
+  {
+   "page": 122,
+   "file": "122.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 7,
+   "ayah_first": "5:83",
+   "ayah_last": "5:89",
+   "verses": 7,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 147306
+  },
+  {
+   "page": 123,
+   "file": "123.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 7,
+   "ayah_first": "5:90",
+   "ayah_last": "5:95",
+   "verses": 6,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 150726
+  },
+  {
+   "page": 124,
+   "file": "124.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 7,
+   "ayah_first": "5:96",
+   "ayah_last": "5:103",
+   "verses": 8,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 147500
+  },
+  {
+   "page": 125,
+   "file": "125.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 7,
+   "ayah_first": "5:104",
+   "ayah_last": "5:108",
+   "verses": 5,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 147770
+  },
+  {
+   "page": 126,
+   "file": "126.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 7,
+   "ayah_first": "5:109",
+   "ayah_last": "5:113",
+   "verses": 5,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 138068
+  },
+  {
+   "page": 127,
+   "file": "127.webp",
+   "surah": 5,
+   "surah_name_ar": "المائدة",
+   "surah_name_en": "Al-Ma'idah",
+   "juz": 7,
+   "ayah_first": "5:114",
+   "ayah_last": "5:120",
+   "verses": 7,
+   "surahs": [
+    5
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 152044
+  },
+  {
+   "page": 128,
+   "file": "128.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:1",
+   "ayah_last": "6:8",
+   "verses": 8,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 146806
+  },
+  {
+   "page": 129,
+   "file": "129.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:9",
+   "ayah_last": "6:18",
+   "verses": 10,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 140098
+  },
+  {
+   "page": 130,
+   "file": "130.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:19",
+   "ayah_last": "6:27",
+   "verses": 9,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 159422
+  },
+  {
+   "page": 131,
+   "file": "131.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:28",
+   "ayah_last": "6:35",
+   "verses": 8,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 153678
+  },
+  {
+   "page": 132,
+   "file": "132.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:36",
+   "ayah_last": "6:44",
+   "verses": 9,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 150762
+  },
+  {
+   "page": 133,
+   "file": "133.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:45",
+   "ayah_last": "6:52",
+   "verses": 8,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 146784
+  },
+  {
+   "page": 134,
+   "file": "134.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:53",
+   "ayah_last": "6:59",
+   "verses": 7,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 143606
+  },
+  {
+   "page": 135,
+   "file": "135.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:60",
+   "ayah_last": "6:68",
+   "verses": 9,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 153856
+  },
+  {
+   "page": 136,
+   "file": "136.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:69",
+   "ayah_last": "6:73",
+   "verses": 5,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 138230
+  },
+  {
+   "page": 137,
+   "file": "137.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:74",
+   "ayah_last": "6:81",
+   "verses": 8,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 145680
+  },
+  {
+   "page": 138,
+   "file": "138.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:82",
+   "ayah_last": "6:90",
+   "verses": 9,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 146508
+  },
+  {
+   "page": 139,
+   "file": "139.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:91",
+   "ayah_last": "6:94",
+   "verses": 4,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 152380
+  },
+  {
+   "page": 140,
+   "file": "140.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:95",
+   "ayah_last": "6:101",
+   "verses": 7,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 151276
+  },
+  {
+   "page": 141,
+   "file": "141.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 7,
+   "ayah_first": "6:102",
+   "ayah_last": "6:110",
+   "verses": 9,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    7
+   ],
+   "bytes": 151042
+  },
+  {
+   "page": 142,
+   "file": "142.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:111",
+   "ayah_last": "6:118",
+   "verses": 8,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 152078
+  },
+  {
+   "page": 143,
+   "file": "143.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:119",
+   "ayah_last": "6:124",
+   "verses": 6,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 144598
+  },
+  {
+   "page": 144,
+   "file": "144.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:125",
+   "ayah_last": "6:131",
+   "verses": 7,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 148982
+  },
+  {
+   "page": 145,
+   "file": "145.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:132",
+   "ayah_last": "6:137",
+   "verses": 6,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 128100
+  },
+  {
+   "page": 146,
+   "file": "146.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:138",
+   "ayah_last": "6:142",
+   "verses": 5,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 140288
+  },
+  {
+   "page": 147,
+   "file": "147.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:143",
+   "ayah_last": "6:146",
+   "verses": 4,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 137776
+  },
+  {
+   "page": 148,
+   "file": "148.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:147",
+   "ayah_last": "6:151",
+   "verses": 5,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 141786
+  },
+  {
+   "page": 149,
+   "file": "149.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:152",
+   "ayah_last": "6:157",
+   "verses": 6,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 144408
+  },
+  {
+   "page": 150,
+   "file": "150.webp",
+   "surah": 6,
+   "surah_name_ar": "الأنعام",
+   "surah_name_en": "Al-An'am",
+   "juz": 8,
+   "ayah_first": "6:158",
+   "ayah_last": "6:165",
+   "verses": 8,
+   "surahs": [
+    6
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 155316
+  },
+  {
+   "page": 151,
+   "file": "151.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:1",
+   "ayah_last": "7:11",
+   "verses": 11,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 150948
+  },
+  {
+   "page": 152,
+   "file": "152.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:12",
+   "ayah_last": "7:22",
+   "verses": 11,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 153066
+  },
+  {
+   "page": 153,
+   "file": "153.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:23",
+   "ayah_last": "7:30",
+   "verses": 8,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 151580
+  },
+  {
+   "page": 154,
+   "file": "154.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:31",
+   "ayah_last": "7:37",
+   "verses": 7,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 155704
+  },
+  {
+   "page": 155,
+   "file": "155.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:38",
+   "ayah_last": "7:43",
+   "verses": 6,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 146098
+  },
+  {
+   "page": 156,
+   "file": "156.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:44",
+   "ayah_last": "7:51",
+   "verses": 8,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 147644
+  },
+  {
+   "page": 157,
+   "file": "157.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:52",
+   "ayah_last": "7:57",
+   "verses": 6,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 144526
+  },
+  {
+   "page": 158,
+   "file": "158.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:58",
+   "ayah_last": "7:67",
+   "verses": 10,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 150336
+  },
+  {
+   "page": 159,
+   "file": "159.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:68",
+   "ayah_last": "7:73",
+   "verses": 6,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 139476
+  },
+  {
+   "page": 160,
+   "file": "160.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:74",
+   "ayah_last": "7:81",
+   "verses": 8,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 137824
+  },
+  {
+   "page": 161,
+   "file": "161.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 8,
+   "ayah_first": "7:82",
+   "ayah_last": "7:87",
+   "verses": 6,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    8
+   ],
+   "bytes": 136886
+  },
+  {
+   "page": 162,
+   "file": "162.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:88",
+   "ayah_last": "7:95",
+   "verses": 8,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 153700
+  },
+  {
+   "page": 163,
+   "file": "163.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:96",
+   "ayah_last": "7:104",
+   "verses": 9,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 144762
+  },
+  {
+   "page": 164,
+   "file": "164.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:105",
+   "ayah_last": "7:120",
+   "verses": 16,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 152584
+  },
+  {
+   "page": 165,
+   "file": "165.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:121",
+   "ayah_last": "7:130",
+   "verses": 10,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 147686
+  },
+  {
+   "page": 166,
+   "file": "166.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:131",
+   "ayah_last": "7:137",
+   "verses": 7,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 140620
+  },
+  {
+   "page": 167,
+   "file": "167.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:138",
+   "ayah_last": "7:143",
+   "verses": 6,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 141464
+  },
+  {
+   "page": 168,
+   "file": "168.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:144",
+   "ayah_last": "7:149",
+   "verses": 6,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 138532
+  },
+  {
+   "page": 169,
+   "file": "169.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:150",
+   "ayah_last": "7:155",
+   "verses": 6,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 147610
+  },
+  {
+   "page": 170,
+   "file": "170.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:156",
+   "ayah_last": "7:159",
+   "verses": 4,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 139440
+  },
+  {
+   "page": 171,
+   "file": "171.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:160",
+   "ayah_last": "7:163",
+   "verses": 4,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 131462
+  },
+  {
+   "page": 172,
+   "file": "172.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:164",
+   "ayah_last": "7:170",
+   "verses": 7,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 147906
+  },
+  {
+   "page": 173,
+   "file": "173.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:171",
+   "ayah_last": "7:178",
+   "verses": 8,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 149748
+  },
+  {
+   "page": 174,
+   "file": "174.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:179",
+   "ayah_last": "7:187",
+   "verses": 9,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 158400
+  },
+  {
+   "page": 175,
+   "file": "175.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:188",
+   "ayah_last": "7:195",
+   "verses": 8,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 146916
+  },
+  {
+   "page": 176,
+   "file": "176.webp",
+   "surah": 7,
+   "surah_name_ar": "الأعراف",
+   "surah_name_en": "Al-A'raf",
+   "juz": 9,
+   "ayah_first": "7:196",
+   "ayah_last": "7:206",
+   "verses": 11,
+   "surahs": [
+    7
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 150680
+  },
+  {
+   "page": 177,
+   "file": "177.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 9,
+   "ayah_first": "8:1",
+   "ayah_last": "8:8",
+   "verses": 8,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 151758
+  },
+  {
+   "page": 178,
+   "file": "178.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 9,
+   "ayah_first": "8:9",
+   "ayah_last": "8:16",
+   "verses": 8,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 145212
+  },
+  {
+   "page": 179,
+   "file": "179.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 9,
+   "ayah_first": "8:17",
+   "ayah_last": "8:25",
+   "verses": 9,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 145390
+  },
+  {
+   "page": 180,
+   "file": "180.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 9,
+   "ayah_first": "8:26",
+   "ayah_last": "8:33",
+   "verses": 8,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 145064
+  },
+  {
+   "page": 181,
+   "file": "181.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 9,
+   "ayah_first": "8:34",
+   "ayah_last": "8:40",
+   "verses": 7,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    9
+   ],
+   "bytes": 137122
+  },
+  {
+   "page": 182,
+   "file": "182.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 10,
+   "ayah_first": "8:41",
+   "ayah_last": "8:45",
+   "verses": 5,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 140636
+  },
+  {
+   "page": 183,
+   "file": "183.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 10,
+   "ayah_first": "8:46",
+   "ayah_last": "8:52",
+   "verses": 7,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 141128
+  },
+  {
+   "page": 184,
+   "file": "184.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 10,
+   "ayah_first": "8:53",
+   "ayah_last": "8:61",
+   "verses": 9,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 145194
+  },
+  {
+   "page": 185,
+   "file": "185.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 10,
+   "ayah_first": "8:62",
+   "ayah_last": "8:69",
+   "verses": 8,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 147814
+  },
+  {
+   "page": 186,
+   "file": "186.webp",
+   "surah": 8,
+   "surah_name_ar": "الأنفال",
+   "surah_name_en": "Al-Anfal",
+   "juz": 10,
+   "ayah_first": "8:70",
+   "ayah_last": "8:75",
+   "verses": 6,
+   "surahs": [
+    8
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 150894
+  },
+  {
+   "page": 187,
+   "file": "187.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:1",
+   "ayah_last": "9:6",
+   "verses": 6,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 157546
+  },
+  {
+   "page": 188,
+   "file": "188.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:7",
+   "ayah_last": "9:13",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 140094
+  },
+  {
+   "page": 189,
+   "file": "189.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:14",
+   "ayah_last": "9:20",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 145810
+  },
+  {
+   "page": 190,
+   "file": "190.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:21",
+   "ayah_last": "9:26",
+   "verses": 6,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 139848
+  },
+  {
+   "page": 191,
+   "file": "191.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:27",
+   "ayah_last": "9:31",
+   "verses": 5,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 132582
+  },
+  {
+   "page": 192,
+   "file": "192.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:32",
+   "ayah_last": "9:36",
+   "verses": 5,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 137924
+  },
+  {
+   "page": 193,
+   "file": "193.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:37",
+   "ayah_last": "9:40",
+   "verses": 4,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 134520
+  },
+  {
+   "page": 194,
+   "file": "194.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:41",
+   "ayah_last": "9:47",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 143280
+  },
+  {
+   "page": 195,
+   "file": "195.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:48",
+   "ayah_last": "9:54",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 136916
+  },
+  {
+   "page": 196,
+   "file": "196.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:55",
+   "ayah_last": "9:61",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 144650
+  },
+  {
+   "page": 197,
+   "file": "197.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:62",
+   "ayah_last": "9:68",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 138774
+  },
+  {
+   "page": 198,
+   "file": "198.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:69",
+   "ayah_last": "9:72",
+   "verses": 4,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 140496
+  },
+  {
+   "page": 199,
+   "file": "199.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:73",
+   "ayah_last": "9:79",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 142466
+  },
+  {
+   "page": 200,
+   "file": "200.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:80",
+   "ayah_last": "9:86",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10
+   ],
+   "bytes": 150002
+  },
+  {
+   "page": 201,
+   "file": "201.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 10,
+   "ayah_first": "9:87",
+   "ayah_last": "9:93",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    10,
+    11
+   ],
+   "bytes": 144212
+  },
+  {
+   "page": 202,
+   "file": "202.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 11,
+   "ayah_first": "9:94",
+   "ayah_last": "9:99",
+   "verses": 6,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 142552
+  },
+  {
+   "page": 203,
+   "file": "203.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 11,
+   "ayah_first": "9:100",
+   "ayah_last": "9:106",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 145298
+  },
+  {
+   "page": 204,
+   "file": "204.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 11,
+   "ayah_first": "9:107",
+   "ayah_last": "9:111",
+   "verses": 5,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 140914
+  },
+  {
+   "page": 205,
+   "file": "205.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 11,
+   "ayah_first": "9:112",
+   "ayah_last": "9:117",
+   "verses": 6,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 131698
+  },
+  {
+   "page": 206,
+   "file": "206.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 11,
+   "ayah_first": "9:118",
+   "ayah_last": "9:122",
+   "verses": 5,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 141402
+  },
+  {
+   "page": 207,
+   "file": "207.webp",
+   "surah": 9,
+   "surah_name_ar": "التوبة",
+   "surah_name_en": "At-Tawbah",
+   "juz": 11,
+   "ayah_first": "9:123",
+   "ayah_last": "9:129",
+   "verses": 7,
+   "surahs": [
+    9
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 141822
+  },
+  {
+   "page": 208,
+   "file": "208.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:1",
+   "ayah_last": "10:6",
+   "verses": 6,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 135610
+  },
+  {
+   "page": 209,
+   "file": "209.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:7",
+   "ayah_last": "10:14",
+   "verses": 8,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 143954
+  },
+  {
+   "page": 210,
+   "file": "210.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:15",
+   "ayah_last": "10:20",
+   "verses": 6,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 139944
+  },
+  {
+   "page": 211,
+   "file": "211.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:21",
+   "ayah_last": "10:25",
+   "verses": 5,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 145918
+  },
+  {
+   "page": 212,
+   "file": "212.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:26",
+   "ayah_last": "10:33",
+   "verses": 8,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 153486
+  },
+  {
+   "page": 213,
+   "file": "213.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:34",
+   "ayah_last": "10:42",
+   "verses": 9,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 157258
+  },
+  {
+   "page": 214,
+   "file": "214.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:43",
+   "ayah_last": "10:53",
+   "verses": 11,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 153468
+  },
+  {
+   "page": 215,
+   "file": "215.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:54",
+   "ayah_last": "10:61",
+   "verses": 8,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 146330
+  },
+  {
+   "page": 216,
+   "file": "216.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:62",
+   "ayah_last": "10:70",
+   "verses": 9,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 138118
+  },
+  {
+   "page": 217,
+   "file": "217.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:71",
+   "ayah_last": "10:78",
+   "verses": 8,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 151400
+  },
+  {
+   "page": 218,
+   "file": "218.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:79",
+   "ayah_last": "10:88",
+   "verses": 10,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 147732
+  },
+  {
+   "page": 219,
+   "file": "219.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:89",
+   "ayah_last": "10:97",
+   "verses": 9,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 143364
+  },
+  {
+   "page": 220,
+   "file": "220.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:98",
+   "ayah_last": "10:106",
+   "verses": 9,
+   "surahs": [
+    10
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 146666
+  },
+  {
+   "page": 221,
+   "file": "221.webp",
+   "surah": 10,
+   "surah_name_ar": "يونس",
+   "surah_name_en": "Yunus",
+   "juz": 11,
+   "ayah_first": "10:107",
+   "ayah_last": "11:5",
+   "verses": 8,
+   "surahs": [
+    10,
+    11
+   ],
+   "juzs": [
+    11
+   ],
+   "bytes": 150464
+  },
+  {
+   "page": 222,
+   "file": "222.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:6",
+   "ayah_last": "11:12",
+   "verses": 7,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 139940
+  },
+  {
+   "page": 223,
+   "file": "223.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:13",
+   "ayah_last": "11:19",
+   "verses": 7,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 144664
+  },
+  {
+   "page": 224,
+   "file": "224.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:20",
+   "ayah_last": "11:28",
+   "verses": 9,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 147328
+  },
+  {
+   "page": 225,
+   "file": "225.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:29",
+   "ayah_last": "11:37",
+   "verses": 9,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 149782
+  },
+  {
+   "page": 226,
+   "file": "226.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:38",
+   "ayah_last": "11:45",
+   "verses": 8,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 144396
+  },
+  {
+   "page": 227,
+   "file": "227.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:46",
+   "ayah_last": "11:53",
+   "verses": 8,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 143214
+  },
+  {
+   "page": 228,
+   "file": "228.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:54",
+   "ayah_last": "11:62",
+   "verses": 9,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 153874
+  },
+  {
+   "page": 229,
+   "file": "229.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:63",
+   "ayah_last": "11:71",
+   "verses": 9,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 139928
+  },
+  {
+   "page": 230,
+   "file": "230.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:72",
+   "ayah_last": "11:81",
+   "verses": 10,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 148902
+  },
+  {
+   "page": 231,
+   "file": "231.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:82",
+   "ayah_last": "11:88",
+   "verses": 7,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 136416
+  },
+  {
+   "page": 232,
+   "file": "232.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:89",
+   "ayah_last": "11:97",
+   "verses": 9,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 141028
+  },
+  {
+   "page": 233,
+   "file": "233.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:98",
+   "ayah_last": "11:108",
+   "verses": 11,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 148468
+  },
+  {
+   "page": 234,
+   "file": "234.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:109",
+   "ayah_last": "11:117",
+   "verses": 9,
+   "surahs": [
+    11
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 147102
+  },
+  {
+   "page": 235,
+   "file": "235.webp",
+   "surah": 11,
+   "surah_name_ar": "هود",
+   "surah_name_en": "Hud",
+   "juz": 12,
+   "ayah_first": "11:118",
+   "ayah_last": "12:4",
+   "verses": 10,
+   "surahs": [
+    11,
+    12
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 147082
+  },
+  {
+   "page": 236,
+   "file": "236.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 12,
+   "ayah_first": "12:5",
+   "ayah_last": "12:14",
+   "verses": 10,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 145472
+  },
+  {
+   "page": 237,
+   "file": "237.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 12,
+   "ayah_first": "12:15",
+   "ayah_last": "12:22",
+   "verses": 8,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 139088
+  },
+  {
+   "page": 238,
+   "file": "238.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 12,
+   "ayah_first": "12:23",
+   "ayah_last": "12:30",
+   "verses": 8,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 140918
+  },
+  {
+   "page": 239,
+   "file": "239.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 12,
+   "ayah_first": "12:31",
+   "ayah_last": "12:37",
+   "verses": 7,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 152638
+  },
+  {
+   "page": 240,
+   "file": "240.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 12,
+   "ayah_first": "12:38",
+   "ayah_last": "12:43",
+   "verses": 6,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 140378
+  },
+  {
+   "page": 241,
+   "file": "241.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 12,
+   "ayah_first": "12:44",
+   "ayah_last": "12:52",
+   "verses": 9,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    12
+   ],
+   "bytes": 151554
+  },
+  {
+   "page": 242,
+   "file": "242.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 13,
+   "ayah_first": "12:53",
+   "ayah_last": "12:63",
+   "verses": 11,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 151896
+  },
+  {
+   "page": 243,
+   "file": "243.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 13,
+   "ayah_first": "12:64",
+   "ayah_last": "12:69",
+   "verses": 6,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 143314
+  },
+  {
+   "page": 244,
+   "file": "244.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 13,
+   "ayah_first": "12:70",
+   "ayah_last": "12:78",
+   "verses": 9,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 139690
+  },
+  {
+   "page": 245,
+   "file": "245.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 13,
+   "ayah_first": "12:79",
+   "ayah_last": "12:86",
+   "verses": 8,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 140058
+  },
+  {
+   "page": 246,
+   "file": "246.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 13,
+   "ayah_first": "12:87",
+   "ayah_last": "12:95",
+   "verses": 9,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 140448
+  },
+  {
+   "page": 247,
+   "file": "247.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 13,
+   "ayah_first": "12:96",
+   "ayah_last": "12:103",
+   "verses": 8,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 145638
+  },
+  {
+   "page": 248,
+   "file": "248.webp",
+   "surah": 12,
+   "surah_name_ar": "يوسف",
+   "surah_name_en": "Yusuf",
+   "juz": 13,
+   "ayah_first": "12:104",
+   "ayah_last": "12:111",
+   "verses": 8,
+   "surahs": [
+    12
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 146074
+  },
+  {
+   "page": 249,
+   "file": "249.webp",
+   "surah": 13,
+   "surah_name_ar": "الرعد",
+   "surah_name_en": "Ar-Ra'd",
+   "juz": 13,
+   "ayah_first": "13:1",
+   "ayah_last": "13:5",
+   "verses": 5,
+   "surahs": [
+    13
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 153450
+  },
+  {
+   "page": 250,
+   "file": "250.webp",
+   "surah": 13,
+   "surah_name_ar": "الرعد",
+   "surah_name_en": "Ar-Ra'd",
+   "juz": 13,
+   "ayah_first": "13:6",
+   "ayah_last": "13:13",
+   "verses": 8,
+   "surahs": [
+    13
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 145340
+  },
+  {
+   "page": 251,
+   "file": "251.webp",
+   "surah": 13,
+   "surah_name_ar": "الرعد",
+   "surah_name_en": "Ar-Ra'd",
+   "juz": 13,
+   "ayah_first": "13:14",
+   "ayah_last": "13:18",
+   "verses": 5,
+   "surahs": [
+    13
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 153248
+  },
+  {
+   "page": 252,
+   "file": "252.webp",
+   "surah": 13,
+   "surah_name_ar": "الرعد",
+   "surah_name_en": "Ar-Ra'd",
+   "juz": 13,
+   "ayah_first": "13:19",
+   "ayah_last": "13:28",
+   "verses": 10,
+   "surahs": [
+    13
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 159198
+  },
+  {
+   "page": 253,
+   "file": "253.webp",
+   "surah": 13,
+   "surah_name_ar": "الرعد",
+   "surah_name_en": "Ar-Ra'd",
+   "juz": 13,
+   "ayah_first": "13:29",
+   "ayah_last": "13:34",
+   "verses": 6,
+   "surahs": [
+    13
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 153116
+  },
+  {
+   "page": 254,
+   "file": "254.webp",
+   "surah": 13,
+   "surah_name_ar": "الرعد",
+   "surah_name_en": "Ar-Ra'd",
+   "juz": 13,
+   "ayah_first": "13:35",
+   "ayah_last": "13:42",
+   "verses": 8,
+   "surahs": [
+    13
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 152220
+  },
+  {
+   "page": 255,
+   "file": "255.webp",
+   "surah": 13,
+   "surah_name_ar": "الرعد",
+   "surah_name_en": "Ar-Ra'd",
+   "juz": 13,
+   "ayah_first": "13:43",
+   "ayah_last": "14:5",
+   "verses": 6,
+   "surahs": [
+    13,
+    14
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 137508
+  },
+  {
+   "page": 256,
+   "file": "256.webp",
+   "surah": 14,
+   "surah_name_ar": "ابراهيم",
+   "surah_name_en": "Ibrahim",
+   "juz": 13,
+   "ayah_first": "14:6",
+   "ayah_last": "14:10",
+   "verses": 5,
+   "surahs": [
+    14
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 140976
+  },
+  {
+   "page": 257,
+   "file": "257.webp",
+   "surah": 14,
+   "surah_name_ar": "ابراهيم",
+   "surah_name_en": "Ibrahim",
+   "juz": 13,
+   "ayah_first": "14:11",
+   "ayah_last": "14:18",
+   "verses": 8,
+   "surahs": [
+    14
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 143640
+  },
+  {
+   "page": 258,
+   "file": "258.webp",
+   "surah": 14,
+   "surah_name_ar": "ابراهيم",
+   "surah_name_en": "Ibrahim",
+   "juz": 13,
+   "ayah_first": "14:19",
+   "ayah_last": "14:24",
+   "verses": 6,
+   "surahs": [
+    14
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 144278
+  },
+  {
+   "page": 259,
+   "file": "259.webp",
+   "surah": 14,
+   "surah_name_ar": "ابراهيم",
+   "surah_name_en": "Ibrahim",
+   "juz": 13,
+   "ayah_first": "14:25",
+   "ayah_last": "14:33",
+   "verses": 9,
+   "surahs": [
+    14
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 146374
+  },
+  {
+   "page": 260,
+   "file": "260.webp",
+   "surah": 14,
+   "surah_name_ar": "ابراهيم",
+   "surah_name_en": "Ibrahim",
+   "juz": 13,
+   "ayah_first": "14:34",
+   "ayah_last": "14:42",
+   "verses": 9,
+   "surahs": [
+    14
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 146462
+  },
+  {
+   "page": 261,
+   "file": "261.webp",
+   "surah": 14,
+   "surah_name_ar": "ابراهيم",
+   "surah_name_en": "Ibrahim",
+   "juz": 13,
+   "ayah_first": "14:43",
+   "ayah_last": "14:52",
+   "verses": 10,
+   "surahs": [
+    14
+   ],
+   "juzs": [
+    13
+   ],
+   "bytes": 145308
+  },
+  {
+   "page": 262,
+   "file": "262.webp",
+   "surah": 15,
+   "surah_name_ar": "الحجر",
+   "surah_name_en": "Al-Hijr",
+   "juz": 14,
+   "ayah_first": "15:1",
+   "ayah_last": "15:15",
+   "verses": 15,
+   "surahs": [
+    15
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 154882
+  },
+  {
+   "page": 263,
+   "file": "263.webp",
+   "surah": 15,
+   "surah_name_ar": "الحجر",
+   "surah_name_en": "Al-Hijr",
+   "juz": 14,
+   "ayah_first": "15:16",
+   "ayah_last": "15:31",
+   "verses": 16,
+   "surahs": [
+    15
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 152362
+  },
+  {
+   "page": 264,
+   "file": "264.webp",
+   "surah": 15,
+   "surah_name_ar": "الحجر",
+   "surah_name_en": "Al-Hijr",
+   "juz": 14,
+   "ayah_first": "15:32",
+   "ayah_last": "15:51",
+   "verses": 20,
+   "surahs": [
+    15
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 147704
+  },
+  {
+   "page": 265,
+   "file": "265.webp",
+   "surah": 15,
+   "surah_name_ar": "الحجر",
+   "surah_name_en": "Al-Hijr",
+   "juz": 14,
+   "ayah_first": "15:52",
+   "ayah_last": "15:70",
+   "verses": 19,
+   "surahs": [
+    15
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 156144
+  },
+  {
+   "page": 266,
+   "file": "266.webp",
+   "surah": 15,
+   "surah_name_ar": "الحجر",
+   "surah_name_en": "Al-Hijr",
+   "juz": 14,
+   "ayah_first": "15:71",
+   "ayah_last": "15:90",
+   "verses": 20,
+   "surahs": [
+    15
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 157144
+  },
+  {
+   "page": 267,
+   "file": "267.webp",
+   "surah": 15,
+   "surah_name_ar": "الحجر",
+   "surah_name_en": "Al-Hijr",
+   "juz": 14,
+   "ayah_first": "15:91",
+   "ayah_last": "16:6",
+   "verses": 15,
+   "surahs": [
+    15,
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 152626
+  },
+  {
+   "page": 268,
+   "file": "268.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:7",
+   "ayah_last": "16:14",
+   "verses": 8,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 140480
+  },
+  {
+   "page": 269,
+   "file": "269.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:15",
+   "ayah_last": "16:26",
+   "verses": 12,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 146804
+  },
+  {
+   "page": 270,
+   "file": "270.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:27",
+   "ayah_last": "16:34",
+   "verses": 8,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 139682
+  },
+  {
+   "page": 271,
+   "file": "271.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:35",
+   "ayah_last": "16:42",
+   "verses": 8,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 145716
+  },
+  {
+   "page": 272,
+   "file": "272.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:43",
+   "ayah_last": "16:54",
+   "verses": 12,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 156216
+  },
+  {
+   "page": 273,
+   "file": "273.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:55",
+   "ayah_last": "16:64",
+   "verses": 10,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 152106
+  },
+  {
+   "page": 274,
+   "file": "274.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:65",
+   "ayah_last": "16:72",
+   "verses": 8,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 151448
+  },
+  {
+   "page": 275,
+   "file": "275.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:73",
+   "ayah_last": "16:79",
+   "verses": 7,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 143874
+  },
+  {
+   "page": 276,
+   "file": "276.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:80",
+   "ayah_last": "16:87",
+   "verses": 8,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 144674
+  },
+  {
+   "page": 277,
+   "file": "277.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:88",
+   "ayah_last": "16:93",
+   "verses": 6,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 140564
+  },
+  {
+   "page": 278,
+   "file": "278.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:94",
+   "ayah_last": "16:102",
+   "verses": 9,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 141610
+  },
+  {
+   "page": 279,
+   "file": "279.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:103",
+   "ayah_last": "16:110",
+   "verses": 8,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 135104
+  },
+  {
+   "page": 280,
+   "file": "280.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:111",
+   "ayah_last": "16:118",
+   "verses": 8,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 142874
+  },
+  {
+   "page": 281,
+   "file": "281.webp",
+   "surah": 16,
+   "surah_name_ar": "النحل",
+   "surah_name_en": "An-Nahl",
+   "juz": 14,
+   "ayah_first": "16:119",
+   "ayah_last": "16:128",
+   "verses": 10,
+   "surahs": [
+    16
+   ],
+   "juzs": [
+    14
+   ],
+   "bytes": 144352
+  },
+  {
+   "page": 282,
+   "file": "282.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:1",
+   "ayah_last": "17:7",
+   "verses": 7,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 142914
+  },
+  {
+   "page": 283,
+   "file": "283.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:8",
+   "ayah_last": "17:17",
+   "verses": 10,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 151232
+  },
+  {
+   "page": 284,
+   "file": "284.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:18",
+   "ayah_last": "17:27",
+   "verses": 10,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 149452
+  },
+  {
+   "page": 285,
+   "file": "285.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:28",
+   "ayah_last": "17:38",
+   "verses": 11,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 156290
+  },
+  {
+   "page": 286,
+   "file": "286.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:39",
+   "ayah_last": "17:49",
+   "verses": 11,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 157570
+  },
+  {
+   "page": 287,
+   "file": "287.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:50",
+   "ayah_last": "17:58",
+   "verses": 9,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 152722
+  },
+  {
+   "page": 288,
+   "file": "288.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:59",
+   "ayah_last": "17:66",
+   "verses": 8,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 141138
+  },
+  {
+   "page": 289,
+   "file": "289.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:67",
+   "ayah_last": "17:75",
+   "verses": 9,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 142156
+  },
+  {
+   "page": 290,
+   "file": "290.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:76",
+   "ayah_last": "17:86",
+   "verses": 11,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 144724
+  },
+  {
+   "page": 291,
+   "file": "291.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:87",
+   "ayah_last": "17:96",
+   "verses": 10,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 143360
+  },
+  {
+   "page": 292,
+   "file": "292.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:97",
+   "ayah_last": "17:104",
+   "verses": 8,
+   "surahs": [
+    17
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 150280
+  },
+  {
+   "page": 293,
+   "file": "293.webp",
+   "surah": 17,
+   "surah_name_ar": "الإسراء",
+   "surah_name_en": "Al-Isra",
+   "juz": 15,
+   "ayah_first": "17:105",
+   "ayah_last": "18:4",
+   "verses": 11,
+   "surahs": [
+    17,
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 157690
+  },
+  {
+   "page": 294,
+   "file": "294.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 15,
+   "ayah_first": "18:5",
+   "ayah_last": "18:15",
+   "verses": 11,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 144132
+  },
+  {
+   "page": 295,
+   "file": "295.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 15,
+   "ayah_first": "18:16",
+   "ayah_last": "18:20",
+   "verses": 5,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 141234
+  },
+  {
+   "page": 296,
+   "file": "296.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 15,
+   "ayah_first": "18:21",
+   "ayah_last": "18:27",
+   "verses": 7,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 142246
+  },
+  {
+   "page": 297,
+   "file": "297.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 15,
+   "ayah_first": "18:28",
+   "ayah_last": "18:34",
+   "verses": 7,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 149396
+  },
+  {
+   "page": 298,
+   "file": "298.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 15,
+   "ayah_first": "18:35",
+   "ayah_last": "18:45",
+   "verses": 11,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 152712
+  },
+  {
+   "page": 299,
+   "file": "299.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 15,
+   "ayah_first": "18:46",
+   "ayah_last": "18:53",
+   "verses": 8,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 145796
+  },
+  {
+   "page": 300,
+   "file": "300.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 15,
+   "ayah_first": "18:54",
+   "ayah_last": "18:61",
+   "verses": 8,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 144202
+  },
+  {
+   "page": 301,
+   "file": "301.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 15,
+   "ayah_first": "18:62",
+   "ayah_last": "18:74",
+   "verses": 13,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    15
+   ],
+   "bytes": 147406
+  },
+  {
+   "page": 302,
+   "file": "302.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 16,
+   "ayah_first": "18:75",
+   "ayah_last": "18:83",
+   "verses": 9,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 148144
+  },
+  {
+   "page": 303,
+   "file": "303.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 16,
+   "ayah_first": "18:84",
+   "ayah_last": "18:97",
+   "verses": 14,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 150836
+  },
+  {
+   "page": 304,
+   "file": "304.webp",
+   "surah": 18,
+   "surah_name_ar": "الكهف",
+   "surah_name_en": "Al-Kahf",
+   "juz": 16,
+   "ayah_first": "18:98",
+   "ayah_last": "18:110",
+   "verses": 13,
+   "surahs": [
+    18
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 152890
+  },
+  {
+   "page": 305,
+   "file": "305.webp",
+   "surah": 19,
+   "surah_name_ar": "مريم",
+   "surah_name_en": "Maryam",
+   "juz": 16,
+   "ayah_first": "19:1",
+   "ayah_last": "19:11",
+   "verses": 11,
+   "surahs": [
+    19
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 136888
+  },
+  {
+   "page": 306,
+   "file": "306.webp",
+   "surah": 19,
+   "surah_name_ar": "مريم",
+   "surah_name_en": "Maryam",
+   "juz": 16,
+   "ayah_first": "19:12",
+   "ayah_last": "19:25",
+   "verses": 14,
+   "surahs": [
+    19
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 139068
+  },
+  {
+   "page": 307,
+   "file": "307.webp",
+   "surah": 19,
+   "surah_name_ar": "مريم",
+   "surah_name_en": "Maryam",
+   "juz": 16,
+   "ayah_first": "19:26",
+   "ayah_last": "19:38",
+   "verses": 13,
+   "surahs": [
+    19
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 144706
+  },
+  {
+   "page": 308,
+   "file": "308.webp",
+   "surah": 19,
+   "surah_name_ar": "مريم",
+   "surah_name_en": "Maryam",
+   "juz": 16,
+   "ayah_first": "19:39",
+   "ayah_last": "19:51",
+   "verses": 13,
+   "surahs": [
+    19
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 146970
+  },
+  {
+   "page": 309,
+   "file": "309.webp",
+   "surah": 19,
+   "surah_name_ar": "مريم",
+   "surah_name_en": "Maryam",
+   "juz": 16,
+   "ayah_first": "19:52",
+   "ayah_last": "19:64",
+   "verses": 13,
+   "surahs": [
+    19
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 151082
+  },
+  {
+   "page": 310,
+   "file": "310.webp",
+   "surah": 19,
+   "surah_name_ar": "مريم",
+   "surah_name_en": "Maryam",
+   "juz": 16,
+   "ayah_first": "19:65",
+   "ayah_last": "19:76",
+   "verses": 12,
+   "surahs": [
+    19
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 146300
+  },
+  {
+   "page": 311,
+   "file": "311.webp",
+   "surah": 19,
+   "surah_name_ar": "مريم",
+   "surah_name_en": "Maryam",
+   "juz": 16,
+   "ayah_first": "19:77",
+   "ayah_last": "19:95",
+   "verses": 19,
+   "surahs": [
+    19
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 149618
+  },
+  {
+   "page": 312,
+   "file": "312.webp",
+   "surah": 19,
+   "surah_name_ar": "مريم",
+   "surah_name_en": "Maryam",
+   "juz": 16,
+   "ayah_first": "19:96",
+   "ayah_last": "20:12",
+   "verses": 15,
+   "surahs": [
+    19,
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 147834
+  },
+  {
+   "page": 313,
+   "file": "313.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:13",
+   "ayah_last": "20:37",
+   "verses": 25,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 153416
+  },
+  {
+   "page": 314,
+   "file": "314.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:38",
+   "ayah_last": "20:51",
+   "verses": 14,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 156168
+  },
+  {
+   "page": 315,
+   "file": "315.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:52",
+   "ayah_last": "20:64",
+   "verses": 13,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 148750
+  },
+  {
+   "page": 316,
+   "file": "316.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:65",
+   "ayah_last": "20:76",
+   "verses": 12,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 148558
+  },
+  {
+   "page": 317,
+   "file": "317.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:77",
+   "ayah_last": "20:87",
+   "verses": 11,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 152944
+  },
+  {
+   "page": 318,
+   "file": "318.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:88",
+   "ayah_last": "20:98",
+   "verses": 11,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 149012
+  },
+  {
+   "page": 319,
+   "file": "319.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:99",
+   "ayah_last": "20:113",
+   "verses": 15,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 154936
+  },
+  {
+   "page": 320,
+   "file": "320.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:114",
+   "ayah_last": "20:125",
+   "verses": 12,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 151502
+  },
+  {
+   "page": 321,
+   "file": "321.webp",
+   "surah": 20,
+   "surah_name_ar": "طه",
+   "surah_name_en": "Taha",
+   "juz": 16,
+   "ayah_first": "20:126",
+   "ayah_last": "20:135",
+   "verses": 10,
+   "surahs": [
+    20
+   ],
+   "juzs": [
+    16
+   ],
+   "bytes": 158236
+  },
+  {
+   "page": 322,
+   "file": "322.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:1",
+   "ayah_last": "21:10",
+   "verses": 10,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 150798
+  },
+  {
+   "page": 323,
+   "file": "323.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:11",
+   "ayah_last": "21:24",
+   "verses": 14,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 158068
+  },
+  {
+   "page": 324,
+   "file": "324.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:25",
+   "ayah_last": "21:35",
+   "verses": 11,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 150212
+  },
+  {
+   "page": 325,
+   "file": "325.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:36",
+   "ayah_last": "21:44",
+   "verses": 9,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 141004
+  },
+  {
+   "page": 326,
+   "file": "326.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:45",
+   "ayah_last": "21:57",
+   "verses": 13,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 154562
+  },
+  {
+   "page": 327,
+   "file": "327.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:58",
+   "ayah_last": "21:72",
+   "verses": 15,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 152770
+  },
+  {
+   "page": 328,
+   "file": "328.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:73",
+   "ayah_last": "21:81",
+   "verses": 9,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 148916
+  },
+  {
+   "page": 329,
+   "file": "329.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:82",
+   "ayah_last": "21:90",
+   "verses": 9,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 139660
+  },
+  {
+   "page": 330,
+   "file": "330.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:91",
+   "ayah_last": "21:101",
+   "verses": 11,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 141324
+  },
+  {
+   "page": 331,
+   "file": "331.webp",
+   "surah": 21,
+   "surah_name_ar": "الأنبياء",
+   "surah_name_en": "Al-Anbya",
+   "juz": 17,
+   "ayah_first": "21:102",
+   "ayah_last": "21:112",
+   "verses": 11,
+   "surahs": [
+    21
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 152764
+  },
+  {
+   "page": 332,
+   "file": "332.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:1",
+   "ayah_last": "22:5",
+   "verses": 5,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 140168
+  },
+  {
+   "page": 333,
+   "file": "333.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:6",
+   "ayah_last": "22:15",
+   "verses": 10,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 156012
+  },
+  {
+   "page": 334,
+   "file": "334.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:16",
+   "ayah_last": "22:23",
+   "verses": 8,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 149402
+  },
+  {
+   "page": 335,
+   "file": "335.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:24",
+   "ayah_last": "22:30",
+   "verses": 7,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 144314
+  },
+  {
+   "page": 336,
+   "file": "336.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:31",
+   "ayah_last": "22:38",
+   "verses": 8,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 160374
+  },
+  {
+   "page": 337,
+   "file": "337.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:39",
+   "ayah_last": "22:46",
+   "verses": 8,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 150884
+  },
+  {
+   "page": 338,
+   "file": "338.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:47",
+   "ayah_last": "22:55",
+   "verses": 9,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 157764
+  },
+  {
+   "page": 339,
+   "file": "339.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:56",
+   "ayah_last": "22:64",
+   "verses": 9,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 146862
+  },
+  {
+   "page": 340,
+   "file": "340.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:65",
+   "ayah_last": "22:72",
+   "verses": 8,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 150464
+  },
+  {
+   "page": 341,
+   "file": "341.webp",
+   "surah": 22,
+   "surah_name_ar": "الحج",
+   "surah_name_en": "Al-Hajj",
+   "juz": 17,
+   "ayah_first": "22:73",
+   "ayah_last": "22:78",
+   "verses": 6,
+   "surahs": [
+    22
+   ],
+   "juzs": [
+    17
+   ],
+   "bytes": 159108
+  },
+  {
+   "page": 342,
+   "file": "342.webp",
+   "surah": 23,
+   "surah_name_ar": "المؤمنون",
+   "surah_name_en": "Al-Mu'minun",
+   "juz": 18,
+   "ayah_first": "23:1",
+   "ayah_last": "23:17",
+   "verses": 17,
+   "surahs": [
+    23
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 151592
+  },
+  {
+   "page": 343,
+   "file": "343.webp",
+   "surah": 23,
+   "surah_name_ar": "المؤمنون",
+   "surah_name_en": "Al-Mu'minun",
+   "juz": 18,
+   "ayah_first": "23:18",
+   "ayah_last": "23:27",
+   "verses": 10,
+   "surahs": [
+    23
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 161698
+  },
+  {
+   "page": 344,
+   "file": "344.webp",
+   "surah": 23,
+   "surah_name_ar": "المؤمنون",
+   "surah_name_en": "Al-Mu'minun",
+   "juz": 18,
+   "ayah_first": "23:28",
+   "ayah_last": "23:42",
+   "verses": 15,
+   "surahs": [
+    23
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 162752
+  },
+  {
+   "page": 345,
+   "file": "345.webp",
+   "surah": 23,
+   "surah_name_ar": "المؤمنون",
+   "surah_name_en": "Al-Mu'minun",
+   "juz": 18,
+   "ayah_first": "23:43",
+   "ayah_last": "23:59",
+   "verses": 17,
+   "surahs": [
+    23
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 164480
+  },
+  {
+   "page": 346,
+   "file": "346.webp",
+   "surah": 23,
+   "surah_name_ar": "المؤمنون",
+   "surah_name_en": "Al-Mu'minun",
+   "juz": 18,
+   "ayah_first": "23:60",
+   "ayah_last": "23:74",
+   "verses": 15,
+   "surahs": [
+    23
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 166846
+  },
+  {
+   "page": 347,
+   "file": "347.webp",
+   "surah": 23,
+   "surah_name_ar": "المؤمنون",
+   "surah_name_en": "Al-Mu'minun",
+   "juz": 18,
+   "ayah_first": "23:75",
+   "ayah_last": "23:89",
+   "verses": 15,
+   "surahs": [
+    23
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 157956
+  },
+  {
+   "page": 348,
+   "file": "348.webp",
+   "surah": 23,
+   "surah_name_ar": "المؤمنون",
+   "surah_name_en": "Al-Mu'minun",
+   "juz": 18,
+   "ayah_first": "23:90",
+   "ayah_last": "23:104",
+   "verses": 15,
+   "surahs": [
+    23
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 157424
+  },
+  {
+   "page": 349,
+   "file": "349.webp",
+   "surah": 23,
+   "surah_name_ar": "المؤمنون",
+   "surah_name_en": "Al-Mu'minun",
+   "juz": 18,
+   "ayah_first": "23:105",
+   "ayah_last": "23:118",
+   "verses": 14,
+   "surahs": [
+    23
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 166508
+  },
+  {
+   "page": 350,
+   "file": "350.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:1",
+   "ayah_last": "24:10",
+   "verses": 10,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 157002
+  },
+  {
+   "page": 351,
+   "file": "351.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:11",
+   "ayah_last": "24:20",
+   "verses": 10,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 161028
+  },
+  {
+   "page": 352,
+   "file": "352.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:21",
+   "ayah_last": "24:27",
+   "verses": 7,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 156008
+  },
+  {
+   "page": 353,
+   "file": "353.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:28",
+   "ayah_last": "24:31",
+   "verses": 4,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 153738
+  },
+  {
+   "page": 354,
+   "file": "354.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:32",
+   "ayah_last": "24:36",
+   "verses": 5,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 160838
+  },
+  {
+   "page": 355,
+   "file": "355.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:37",
+   "ayah_last": "24:43",
+   "verses": 7,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 159014
+  },
+  {
+   "page": 356,
+   "file": "356.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:44",
+   "ayah_last": "24:53",
+   "verses": 10,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 162118
+  },
+  {
+   "page": 357,
+   "file": "357.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:54",
+   "ayah_last": "24:58",
+   "verses": 5,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 155960
+  },
+  {
+   "page": 358,
+   "file": "358.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:59",
+   "ayah_last": "24:61",
+   "verses": 3,
+   "surahs": [
+    24
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 136304
+  },
+  {
+   "page": 359,
+   "file": "359.webp",
+   "surah": 24,
+   "surah_name_ar": "النور",
+   "surah_name_en": "An-Nur",
+   "juz": 18,
+   "ayah_first": "24:62",
+   "ayah_last": "25:2",
+   "verses": 5,
+   "surahs": [
+    24,
+    25
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 152470
+  },
+  {
+   "page": 360,
+   "file": "360.webp",
+   "surah": 25,
+   "surah_name_ar": "الفرقان",
+   "surah_name_en": "Al-Furqan",
+   "juz": 18,
+   "ayah_first": "25:3",
+   "ayah_last": "25:11",
+   "verses": 9,
+   "surahs": [
+    25
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 145276
+  },
+  {
+   "page": 361,
+   "file": "361.webp",
+   "surah": 25,
+   "surah_name_ar": "الفرقان",
+   "surah_name_en": "Al-Furqan",
+   "juz": 18,
+   "ayah_first": "25:12",
+   "ayah_last": "25:20",
+   "verses": 9,
+   "surahs": [
+    25
+   ],
+   "juzs": [
+    18
+   ],
+   "bytes": 142364
+  },
+  {
+   "page": 362,
+   "file": "362.webp",
+   "surah": 25,
+   "surah_name_ar": "الفرقان",
+   "surah_name_en": "Al-Furqan",
+   "juz": 19,
+   "ayah_first": "25:21",
+   "ayah_last": "25:32",
+   "verses": 12,
+   "surahs": [
+    25
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 153072
+  },
+  {
+   "page": 363,
+   "file": "363.webp",
+   "surah": 25,
+   "surah_name_ar": "الفرقان",
+   "surah_name_en": "Al-Furqan",
+   "juz": 19,
+   "ayah_first": "25:33",
+   "ayah_last": "25:43",
+   "verses": 11,
+   "surahs": [
+    25
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 145868
+  },
+  {
+   "page": 364,
+   "file": "364.webp",
+   "surah": 25,
+   "surah_name_ar": "الفرقان",
+   "surah_name_en": "Al-Furqan",
+   "juz": 19,
+   "ayah_first": "25:44",
+   "ayah_last": "25:55",
+   "verses": 12,
+   "surahs": [
+    25
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 151560
+  },
+  {
+   "page": 365,
+   "file": "365.webp",
+   "surah": 25,
+   "surah_name_ar": "الفرقان",
+   "surah_name_en": "Al-Furqan",
+   "juz": 19,
+   "ayah_first": "25:56",
+   "ayah_last": "25:67",
+   "verses": 12,
+   "surahs": [
+    25
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 147768
+  },
+  {
+   "page": 366,
+   "file": "366.webp",
+   "surah": 25,
+   "surah_name_ar": "الفرقان",
+   "surah_name_en": "Al-Furqan",
+   "juz": 19,
+   "ayah_first": "25:68",
+   "ayah_last": "25:77",
+   "verses": 10,
+   "surahs": [
+    25
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 148622
+  },
+  {
+   "page": 367,
+   "file": "367.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:1",
+   "ayah_last": "26:19",
+   "verses": 19,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 148910
+  },
+  {
+   "page": 368,
+   "file": "368.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:20",
+   "ayah_last": "26:39",
+   "verses": 20,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 154672
+  },
+  {
+   "page": 369,
+   "file": "369.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:40",
+   "ayah_last": "26:60",
+   "verses": 21,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 161916
+  },
+  {
+   "page": 370,
+   "file": "370.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:61",
+   "ayah_last": "26:83",
+   "verses": 23,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 153618
+  },
+  {
+   "page": 371,
+   "file": "371.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:84",
+   "ayah_last": "26:111",
+   "verses": 28,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 169780
+  },
+  {
+   "page": 372,
+   "file": "372.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:112",
+   "ayah_last": "26:136",
+   "verses": 25,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 165366
+  },
+  {
+   "page": 373,
+   "file": "373.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:137",
+   "ayah_last": "26:159",
+   "verses": 23,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 161200
+  },
+  {
+   "page": 374,
+   "file": "374.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:160",
+   "ayah_last": "26:183",
+   "verses": 24,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 170962
+  },
+  {
+   "page": 375,
+   "file": "375.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:184",
+   "ayah_last": "26:206",
+   "verses": 23,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 163942
+  },
+  {
+   "page": 376,
+   "file": "376.webp",
+   "surah": 26,
+   "surah_name_ar": "الشعراء",
+   "surah_name_en": "Ash-Shu'ara",
+   "juz": 19,
+   "ayah_first": "26:207",
+   "ayah_last": "26:227",
+   "verses": 21,
+   "surahs": [
+    26
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 166636
+  },
+  {
+   "page": 377,
+   "file": "377.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 19,
+   "ayah_first": "27:1",
+   "ayah_last": "27:13",
+   "verses": 13,
+   "surahs": [
+    27
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 151194
+  },
+  {
+   "page": 378,
+   "file": "378.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 19,
+   "ayah_first": "27:14",
+   "ayah_last": "27:22",
+   "verses": 9,
+   "surahs": [
+    27
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 147166
+  },
+  {
+   "page": 379,
+   "file": "379.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 19,
+   "ayah_first": "27:23",
+   "ayah_last": "27:35",
+   "verses": 13,
+   "surahs": [
+    27
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 154402
+  },
+  {
+   "page": 380,
+   "file": "380.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 19,
+   "ayah_first": "27:36",
+   "ayah_last": "27:44",
+   "verses": 9,
+   "surahs": [
+    27
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 155170
+  },
+  {
+   "page": 381,
+   "file": "381.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 19,
+   "ayah_first": "27:45",
+   "ayah_last": "27:55",
+   "verses": 11,
+   "surahs": [
+    27
+   ],
+   "juzs": [
+    19
+   ],
+   "bytes": 142730
+  },
+  {
+   "page": 382,
+   "file": "382.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 20,
+   "ayah_first": "27:56",
+   "ayah_last": "27:63",
+   "verses": 8,
+   "surahs": [
+    27
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 142102
+  },
+  {
+   "page": 383,
+   "file": "383.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 20,
+   "ayah_first": "27:64",
+   "ayah_last": "27:76",
+   "verses": 13,
+   "surahs": [
+    27
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 151768
+  },
+  {
+   "page": 384,
+   "file": "384.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 20,
+   "ayah_first": "27:77",
+   "ayah_last": "27:88",
+   "verses": 12,
+   "surahs": [
+    27
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 153316
+  },
+  {
+   "page": 385,
+   "file": "385.webp",
+   "surah": 27,
+   "surah_name_ar": "النمل",
+   "surah_name_en": "An-Naml",
+   "juz": 20,
+   "ayah_first": "27:89",
+   "ayah_last": "28:5",
+   "verses": 10,
+   "surahs": [
+    27,
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 149348
+  },
+  {
+   "page": 386,
+   "file": "386.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:6",
+   "ayah_last": "28:13",
+   "verses": 8,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 141884
+  },
+  {
+   "page": 387,
+   "file": "387.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:14",
+   "ayah_last": "28:21",
+   "verses": 8,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 150346
+  },
+  {
+   "page": 388,
+   "file": "388.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:22",
+   "ayah_last": "28:28",
+   "verses": 7,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 141432
+  },
+  {
+   "page": 389,
+   "file": "389.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:29",
+   "ayah_last": "28:35",
+   "verses": 7,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 141922
+  },
+  {
+   "page": 390,
+   "file": "390.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:36",
+   "ayah_last": "28:43",
+   "verses": 8,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 139874
+  },
+  {
+   "page": 391,
+   "file": "391.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:44",
+   "ayah_last": "28:50",
+   "verses": 7,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 142466
+  },
+  {
+   "page": 392,
+   "file": "392.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:51",
+   "ayah_last": "28:59",
+   "verses": 9,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 146278
+  },
+  {
+   "page": 393,
+   "file": "393.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:60",
+   "ayah_last": "28:70",
+   "verses": 11,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 148584
+  },
+  {
+   "page": 394,
+   "file": "394.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:71",
+   "ayah_last": "28:77",
+   "verses": 7,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 139400
+  },
+  {
+   "page": 395,
+   "file": "395.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:78",
+   "ayah_last": "28:84",
+   "verses": 7,
+   "surahs": [
+    28
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 144538
+  },
+  {
+   "page": 396,
+   "file": "396.webp",
+   "surah": 28,
+   "surah_name_ar": "القصص",
+   "surah_name_en": "Al-Qasas",
+   "juz": 20,
+   "ayah_first": "28:85",
+   "ayah_last": "29:6",
+   "verses": 10,
+   "surahs": [
+    28,
+    29
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 146722
+  },
+  {
+   "page": 397,
+   "file": "397.webp",
+   "surah": 29,
+   "surah_name_ar": "العنكبوت",
+   "surah_name_en": "Al-'Ankabut",
+   "juz": 20,
+   "ayah_first": "29:7",
+   "ayah_last": "29:14",
+   "verses": 8,
+   "surahs": [
+    29
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 142672
+  },
+  {
+   "page": 398,
+   "file": "398.webp",
+   "surah": 29,
+   "surah_name_ar": "العنكبوت",
+   "surah_name_en": "Al-'Ankabut",
+   "juz": 20,
+   "ayah_first": "29:15",
+   "ayah_last": "29:23",
+   "verses": 9,
+   "surahs": [
+    29
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 141618
+  },
+  {
+   "page": 399,
+   "file": "399.webp",
+   "surah": 29,
+   "surah_name_ar": "العنكبوت",
+   "surah_name_en": "Al-'Ankabut",
+   "juz": 20,
+   "ayah_first": "29:24",
+   "ayah_last": "29:30",
+   "verses": 7,
+   "surahs": [
+    29
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 137586
+  },
+  {
+   "page": 400,
+   "file": "400.webp",
+   "surah": 29,
+   "surah_name_ar": "العنكبوت",
+   "surah_name_en": "Al-'Ankabut",
+   "juz": 20,
+   "ayah_first": "29:31",
+   "ayah_last": "29:38",
+   "verses": 8,
+   "surahs": [
+    29
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 133528
+  },
+  {
+   "page": 401,
+   "file": "401.webp",
+   "surah": 29,
+   "surah_name_ar": "العنكبوت",
+   "surah_name_en": "Al-'Ankabut",
+   "juz": 20,
+   "ayah_first": "29:39",
+   "ayah_last": "29:45",
+   "verses": 7,
+   "surahs": [
+    29
+   ],
+   "juzs": [
+    20
+   ],
+   "bytes": 135928
+  },
+  {
+   "page": 402,
+   "file": "402.webp",
+   "surah": 29,
+   "surah_name_ar": "العنكبوت",
+   "surah_name_en": "Al-'Ankabut",
+   "juz": 21,
+   "ayah_first": "29:46",
+   "ayah_last": "29:52",
+   "verses": 7,
+   "surahs": [
+    29
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 137130
+  },
+  {
+   "page": 403,
+   "file": "403.webp",
+   "surah": 29,
+   "surah_name_ar": "العنكبوت",
+   "surah_name_en": "Al-'Ankabut",
+   "juz": 21,
+   "ayah_first": "29:53",
+   "ayah_last": "29:63",
+   "verses": 11,
+   "surahs": [
+    29
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 152266
+  },
+  {
+   "page": 404,
+   "file": "404.webp",
+   "surah": 29,
+   "surah_name_ar": "العنكبوت",
+   "surah_name_en": "Al-'Ankabut",
+   "juz": 21,
+   "ayah_first": "29:64",
+   "ayah_last": "30:5",
+   "verses": 11,
+   "surahs": [
+    29,
+    30
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 147298
+  },
+  {
+   "page": 405,
+   "file": "405.webp",
+   "surah": 30,
+   "surah_name_ar": "الروم",
+   "surah_name_en": "Ar-Rum",
+   "juz": 21,
+   "ayah_first": "30:6",
+   "ayah_last": "30:15",
+   "verses": 10,
+   "surahs": [
+    30
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 148026
+  },
+  {
+   "page": 406,
+   "file": "406.webp",
+   "surah": 30,
+   "surah_name_ar": "الروم",
+   "surah_name_en": "Ar-Rum",
+   "juz": 21,
+   "ayah_first": "30:16",
+   "ayah_last": "30:24",
+   "verses": 9,
+   "surahs": [
+    30
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 138040
+  },
+  {
+   "page": 407,
+   "file": "407.webp",
+   "surah": 30,
+   "surah_name_ar": "الروم",
+   "surah_name_en": "Ar-Rum",
+   "juz": 21,
+   "ayah_first": "30:25",
+   "ayah_last": "30:32",
+   "verses": 8,
+   "surahs": [
+    30
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 144192
+  },
+  {
+   "page": 408,
+   "file": "408.webp",
+   "surah": 30,
+   "surah_name_ar": "الروم",
+   "surah_name_en": "Ar-Rum",
+   "juz": 21,
+   "ayah_first": "30:33",
+   "ayah_last": "30:41",
+   "verses": 9,
+   "surahs": [
+    30
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 151660
+  },
+  {
+   "page": 409,
+   "file": "409.webp",
+   "surah": 30,
+   "surah_name_ar": "الروم",
+   "surah_name_en": "Ar-Rum",
+   "juz": 21,
+   "ayah_first": "30:42",
+   "ayah_last": "30:50",
+   "verses": 9,
+   "surahs": [
+    30
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 147354
+  },
+  {
+   "page": 410,
+   "file": "410.webp",
+   "surah": 30,
+   "surah_name_ar": "الروم",
+   "surah_name_en": "Ar-Rum",
+   "juz": 21,
+   "ayah_first": "30:51",
+   "ayah_last": "30:60",
+   "verses": 10,
+   "surahs": [
+    30
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 145526
+  },
+  {
+   "page": 411,
+   "file": "411.webp",
+   "surah": 31,
+   "surah_name_ar": "لقمان",
+   "surah_name_en": "Luqman",
+   "juz": 21,
+   "ayah_first": "31:1",
+   "ayah_last": "31:11",
+   "verses": 11,
+   "surahs": [
+    31
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 150642
+  },
+  {
+   "page": 412,
+   "file": "412.webp",
+   "surah": 31,
+   "surah_name_ar": "لقمان",
+   "surah_name_en": "Luqman",
+   "juz": 21,
+   "ayah_first": "31:12",
+   "ayah_last": "31:19",
+   "verses": 8,
+   "surahs": [
+    31
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 148180
+  },
+  {
+   "page": 413,
+   "file": "413.webp",
+   "surah": 31,
+   "surah_name_ar": "لقمان",
+   "surah_name_en": "Luqman",
+   "juz": 21,
+   "ayah_first": "31:20",
+   "ayah_last": "31:28",
+   "verses": 9,
+   "surahs": [
+    31
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 149266
+  },
+  {
+   "page": 414,
+   "file": "414.webp",
+   "surah": 31,
+   "surah_name_ar": "لقمان",
+   "surah_name_en": "Luqman",
+   "juz": 21,
+   "ayah_first": "31:29",
+   "ayah_last": "31:34",
+   "verses": 6,
+   "surahs": [
+    31
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 159090
+  },
+  {
+   "page": 415,
+   "file": "415.webp",
+   "surah": 32,
+   "surah_name_ar": "السجدة",
+   "surah_name_en": "As-Sajdah",
+   "juz": 21,
+   "ayah_first": "32:1",
+   "ayah_last": "32:11",
+   "verses": 11,
+   "surahs": [
+    32
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 146070
+  },
+  {
+   "page": 416,
+   "file": "416.webp",
+   "surah": 32,
+   "surah_name_ar": "السجدة",
+   "surah_name_en": "As-Sajdah",
+   "juz": 21,
+   "ayah_first": "32:12",
+   "ayah_last": "32:20",
+   "verses": 9,
+   "surahs": [
+    32
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 147696
+  },
+  {
+   "page": 417,
+   "file": "417.webp",
+   "surah": 32,
+   "surah_name_ar": "السجدة",
+   "surah_name_en": "As-Sajdah",
+   "juz": 21,
+   "ayah_first": "32:21",
+   "ayah_last": "32:30",
+   "verses": 10,
+   "surahs": [
+    32
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 153992
+  },
+  {
+   "page": 418,
+   "file": "418.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 21,
+   "ayah_first": "33:1",
+   "ayah_last": "33:6",
+   "verses": 6,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 142752
+  },
+  {
+   "page": 419,
+   "file": "419.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 21,
+   "ayah_first": "33:7",
+   "ayah_last": "33:15",
+   "verses": 9,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 157056
+  },
+  {
+   "page": 420,
+   "file": "420.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 21,
+   "ayah_first": "33:16",
+   "ayah_last": "33:22",
+   "verses": 7,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 158514
+  },
+  {
+   "page": 421,
+   "file": "421.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 21,
+   "ayah_first": "33:23",
+   "ayah_last": "33:30",
+   "verses": 8,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    21
+   ],
+   "bytes": 150650
+  },
+  {
+   "page": 422,
+   "file": "422.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 22,
+   "ayah_first": "33:31",
+   "ayah_last": "33:35",
+   "verses": 5,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 144076
+  },
+  {
+   "page": 423,
+   "file": "423.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 22,
+   "ayah_first": "33:36",
+   "ayah_last": "33:43",
+   "verses": 8,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 159414
+  },
+  {
+   "page": 424,
+   "file": "424.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 22,
+   "ayah_first": "33:44",
+   "ayah_last": "33:50",
+   "verses": 7,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 147918
+  },
+  {
+   "page": 425,
+   "file": "425.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 22,
+   "ayah_first": "33:51",
+   "ayah_last": "33:54",
+   "verses": 4,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 144888
+  },
+  {
+   "page": 426,
+   "file": "426.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 22,
+   "ayah_first": "33:55",
+   "ayah_last": "33:62",
+   "verses": 8,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 153354
+  },
+  {
+   "page": 427,
+   "file": "427.webp",
+   "surah": 33,
+   "surah_name_ar": "الأحزاب",
+   "surah_name_en": "Al-Ahzab",
+   "juz": 22,
+   "ayah_first": "33:63",
+   "ayah_last": "33:73",
+   "verses": 11,
+   "surahs": [
+    33
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 155344
+  },
+  {
+   "page": 428,
+   "file": "428.webp",
+   "surah": 34,
+   "surah_name_ar": "سبإ",
+   "surah_name_en": "Saba",
+   "juz": 22,
+   "ayah_first": "34:1",
+   "ayah_last": "34:7",
+   "verses": 7,
+   "surahs": [
+    34
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 149654
+  },
+  {
+   "page": 429,
+   "file": "429.webp",
+   "surah": 34,
+   "surah_name_ar": "سبإ",
+   "surah_name_en": "Saba",
+   "juz": 22,
+   "ayah_first": "34:8",
+   "ayah_last": "34:14",
+   "verses": 7,
+   "surahs": [
+    34
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 149242
+  },
+  {
+   "page": 430,
+   "file": "430.webp",
+   "surah": 34,
+   "surah_name_ar": "سبإ",
+   "surah_name_en": "Saba",
+   "juz": 22,
+   "ayah_first": "34:15",
+   "ayah_last": "34:22",
+   "verses": 8,
+   "surahs": [
+    34
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 146962
+  },
+  {
+   "page": 431,
+   "file": "431.webp",
+   "surah": 34,
+   "surah_name_ar": "سبإ",
+   "surah_name_en": "Saba",
+   "juz": 22,
+   "ayah_first": "34:23",
+   "ayah_last": "34:31",
+   "verses": 9,
+   "surahs": [
+    34
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 143880
+  },
+  {
+   "page": 432,
+   "file": "432.webp",
+   "surah": 34,
+   "surah_name_ar": "سبإ",
+   "surah_name_en": "Saba",
+   "juz": 22,
+   "ayah_first": "34:32",
+   "ayah_last": "34:39",
+   "verses": 8,
+   "surahs": [
+    34
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 151478
+  },
+  {
+   "page": 433,
+   "file": "433.webp",
+   "surah": 34,
+   "surah_name_ar": "سبإ",
+   "surah_name_en": "Saba",
+   "juz": 22,
+   "ayah_first": "34:40",
+   "ayah_last": "34:48",
+   "verses": 9,
+   "surahs": [
+    34
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 157540
+  },
+  {
+   "page": 434,
+   "file": "434.webp",
+   "surah": 34,
+   "surah_name_ar": "سبإ",
+   "surah_name_en": "Saba",
+   "juz": 22,
+   "ayah_first": "34:49",
+   "ayah_last": "35:3",
+   "verses": 9,
+   "surahs": [
+    34,
+    35
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 154098
+  },
+  {
+   "page": 435,
+   "file": "435.webp",
+   "surah": 35,
+   "surah_name_ar": "فاطر",
+   "surah_name_en": "Fatir",
+   "juz": 22,
+   "ayah_first": "35:4",
+   "ayah_last": "35:11",
+   "verses": 8,
+   "surahs": [
+    35
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 159024
+  },
+  {
+   "page": 436,
+   "file": "436.webp",
+   "surah": 35,
+   "surah_name_ar": "فاطر",
+   "surah_name_en": "Fatir",
+   "juz": 22,
+   "ayah_first": "35:12",
+   "ayah_last": "35:18",
+   "verses": 7,
+   "surahs": [
+    35
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 146790
+  },
+  {
+   "page": 437,
+   "file": "437.webp",
+   "surah": 35,
+   "surah_name_ar": "فاطر",
+   "surah_name_en": "Fatir",
+   "juz": 22,
+   "ayah_first": "35:19",
+   "ayah_last": "35:30",
+   "verses": 12,
+   "surahs": [
+    35
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 151154
+  },
+  {
+   "page": 438,
+   "file": "438.webp",
+   "surah": 35,
+   "surah_name_ar": "فاطر",
+   "surah_name_en": "Fatir",
+   "juz": 22,
+   "ayah_first": "35:31",
+   "ayah_last": "35:38",
+   "verses": 8,
+   "surahs": [
+    35
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 144308
+  },
+  {
+   "page": 439,
+   "file": "439.webp",
+   "surah": 35,
+   "surah_name_ar": "فاطر",
+   "surah_name_en": "Fatir",
+   "juz": 22,
+   "ayah_first": "35:39",
+   "ayah_last": "35:44",
+   "verses": 6,
+   "surahs": [
+    35
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 151514
+  },
+  {
+   "page": 440,
+   "file": "440.webp",
+   "surah": 35,
+   "surah_name_ar": "فاطر",
+   "surah_name_en": "Fatir",
+   "juz": 22,
+   "ayah_first": "35:45",
+   "ayah_last": "36:12",
+   "verses": 13,
+   "surahs": [
+    35,
+    36
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 148020
+  },
+  {
+   "page": 441,
+   "file": "441.webp",
+   "surah": 36,
+   "surah_name_ar": "يس",
+   "surah_name_en": "Ya-Sin",
+   "juz": 22,
+   "ayah_first": "36:13",
+   "ayah_last": "36:27",
+   "verses": 15,
+   "surahs": [
+    36
+   ],
+   "juzs": [
+    22
+   ],
+   "bytes": 151164
+  },
+  {
+   "page": 442,
+   "file": "442.webp",
+   "surah": 36,
+   "surah_name_ar": "يس",
+   "surah_name_en": "Ya-Sin",
+   "juz": 23,
+   "ayah_first": "36:28",
+   "ayah_last": "36:40",
+   "verses": 13,
+   "surahs": [
+    36
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 149042
+  },
+  {
+   "page": 443,
+   "file": "443.webp",
+   "surah": 36,
+   "surah_name_ar": "يس",
+   "surah_name_en": "Ya-Sin",
+   "juz": 23,
+   "ayah_first": "36:41",
+   "ayah_last": "36:54",
+   "verses": 14,
+   "surahs": [
+    36
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 152178
+  },
+  {
+   "page": 444,
+   "file": "444.webp",
+   "surah": 36,
+   "surah_name_ar": "يس",
+   "surah_name_en": "Ya-Sin",
+   "juz": 23,
+   "ayah_first": "36:55",
+   "ayah_last": "36:70",
+   "verses": 16,
+   "surahs": [
+    36
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 148292
+  },
+  {
+   "page": 445,
+   "file": "445.webp",
+   "surah": 36,
+   "surah_name_ar": "يس",
+   "surah_name_en": "Ya-Sin",
+   "juz": 23,
+   "ayah_first": "36:71",
+   "ayah_last": "36:83",
+   "verses": 13,
+   "surahs": [
+    36
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 153782
+  },
+  {
+   "page": 446,
+   "file": "446.webp",
+   "surah": 37,
+   "surah_name_ar": "الصافات",
+   "surah_name_en": "As-Saffat",
+   "juz": 23,
+   "ayah_first": "37:1",
+   "ayah_last": "37:24",
+   "verses": 24,
+   "surahs": [
+    37
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 154638
+  },
+  {
+   "page": 447,
+   "file": "447.webp",
+   "surah": 37,
+   "surah_name_ar": "الصافات",
+   "surah_name_en": "As-Saffat",
+   "juz": 23,
+   "ayah_first": "37:25",
+   "ayah_last": "37:51",
+   "verses": 27,
+   "surahs": [
+    37
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 162016
+  },
+  {
+   "page": 448,
+   "file": "448.webp",
+   "surah": 37,
+   "surah_name_ar": "الصافات",
+   "surah_name_en": "As-Saffat",
+   "juz": 23,
+   "ayah_first": "37:52",
+   "ayah_last": "37:76",
+   "verses": 25,
+   "surahs": [
+    37
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 155252
+  },
+  {
+   "page": 449,
+   "file": "449.webp",
+   "surah": 37,
+   "surah_name_ar": "الصافات",
+   "surah_name_en": "As-Saffat",
+   "juz": 23,
+   "ayah_first": "37:77",
+   "ayah_last": "37:102",
+   "verses": 26,
+   "surahs": [
+    37
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 159448
+  },
+  {
+   "page": 450,
+   "file": "450.webp",
+   "surah": 37,
+   "surah_name_ar": "الصافات",
+   "surah_name_en": "As-Saffat",
+   "juz": 23,
+   "ayah_first": "37:103",
+   "ayah_last": "37:126",
+   "verses": 24,
+   "surahs": [
+    37
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 150172
+  },
+  {
+   "page": 451,
+   "file": "451.webp",
+   "surah": 37,
+   "surah_name_ar": "الصافات",
+   "surah_name_en": "As-Saffat",
+   "juz": 23,
+   "ayah_first": "37:127",
+   "ayah_last": "37:153",
+   "verses": 27,
+   "surahs": [
+    37
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 158384
+  },
+  {
+   "page": 452,
+   "file": "452.webp",
+   "surah": 37,
+   "surah_name_ar": "الصافات",
+   "surah_name_en": "As-Saffat",
+   "juz": 23,
+   "ayah_first": "37:154",
+   "ayah_last": "37:182",
+   "verses": 29,
+   "surahs": [
+    37
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 170130
+  },
+  {
+   "page": 453,
+   "file": "453.webp",
+   "surah": 38,
+   "surah_name_ar": "ص",
+   "surah_name_en": "Sad",
+   "juz": 23,
+   "ayah_first": "38:1",
+   "ayah_last": "38:16",
+   "verses": 16,
+   "surahs": [
+    38
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 150992
+  },
+  {
+   "page": 454,
+   "file": "454.webp",
+   "surah": 38,
+   "surah_name_ar": "ص",
+   "surah_name_en": "Sad",
+   "juz": 23,
+   "ayah_first": "38:17",
+   "ayah_last": "38:26",
+   "verses": 10,
+   "surahs": [
+    38
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 151886
+  },
+  {
+   "page": 455,
+   "file": "455.webp",
+   "surah": 38,
+   "surah_name_ar": "ص",
+   "surah_name_en": "Sad",
+   "juz": 23,
+   "ayah_first": "38:27",
+   "ayah_last": "38:42",
+   "verses": 16,
+   "surahs": [
+    38
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 157720
+  },
+  {
+   "page": 456,
+   "file": "456.webp",
+   "surah": 38,
+   "surah_name_ar": "ص",
+   "surah_name_en": "Sad",
+   "juz": 23,
+   "ayah_first": "38:43",
+   "ayah_last": "38:61",
+   "verses": 19,
+   "surahs": [
+    38
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 154094
+  },
+  {
+   "page": 457,
+   "file": "457.webp",
+   "surah": 38,
+   "surah_name_ar": "ص",
+   "surah_name_en": "Sad",
+   "juz": 23,
+   "ayah_first": "38:62",
+   "ayah_last": "38:83",
+   "verses": 22,
+   "surahs": [
+    38
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 163858
+  },
+  {
+   "page": 458,
+   "file": "458.webp",
+   "surah": 38,
+   "surah_name_ar": "ص",
+   "surah_name_en": "Sad",
+   "juz": 23,
+   "ayah_first": "38:84",
+   "ayah_last": "39:5",
+   "verses": 10,
+   "surahs": [
+    38,
+    39
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 150044
+  },
+  {
+   "page": 459,
+   "file": "459.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 23,
+   "ayah_first": "39:6",
+   "ayah_last": "39:10",
+   "verses": 5,
+   "surahs": [
+    39
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 149650
+  },
+  {
+   "page": 460,
+   "file": "460.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 23,
+   "ayah_first": "39:11",
+   "ayah_last": "39:21",
+   "verses": 11,
+   "surahs": [
+    39
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 154674
+  },
+  {
+   "page": 461,
+   "file": "461.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 23,
+   "ayah_first": "39:22",
+   "ayah_last": "39:31",
+   "verses": 10,
+   "surahs": [
+    39
+   ],
+   "juzs": [
+    23
+   ],
+   "bytes": 149424
+  },
+  {
+   "page": 462,
+   "file": "462.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 24,
+   "ayah_first": "39:32",
+   "ayah_last": "39:40",
+   "verses": 9,
+   "surahs": [
+    39
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 143956
+  },
+  {
+   "page": 463,
+   "file": "463.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 24,
+   "ayah_first": "39:41",
+   "ayah_last": "39:47",
+   "verses": 7,
+   "surahs": [
+    39
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 142750
+  },
+  {
+   "page": 464,
+   "file": "464.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 24,
+   "ayah_first": "39:48",
+   "ayah_last": "39:56",
+   "verses": 9,
+   "surahs": [
+    39
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 146106
+  },
+  {
+   "page": 465,
+   "file": "465.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 24,
+   "ayah_first": "39:57",
+   "ayah_last": "39:67",
+   "verses": 11,
+   "surahs": [
+    39
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 144976
+  },
+  {
+   "page": 466,
+   "file": "466.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 24,
+   "ayah_first": "39:68",
+   "ayah_last": "39:74",
+   "verses": 7,
+   "surahs": [
+    39
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 144352
+  },
+  {
+   "page": 467,
+   "file": "467.webp",
+   "surah": 39,
+   "surah_name_ar": "الزمر",
+   "surah_name_en": "Az-Zumar",
+   "juz": 24,
+   "ayah_first": "39:75",
+   "ayah_last": "40:7",
+   "verses": 8,
+   "surahs": [
+    39,
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 148712
+  },
+  {
+   "page": 468,
+   "file": "468.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:8",
+   "ayah_last": "40:16",
+   "verses": 9,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 146298
+  },
+  {
+   "page": 469,
+   "file": "469.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:17",
+   "ayah_last": "40:25",
+   "verses": 9,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 145014
+  },
+  {
+   "page": 470,
+   "file": "470.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:26",
+   "ayah_last": "40:33",
+   "verses": 8,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 147562
+  },
+  {
+   "page": 471,
+   "file": "471.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:34",
+   "ayah_last": "40:40",
+   "verses": 7,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 140076
+  },
+  {
+   "page": 472,
+   "file": "472.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:41",
+   "ayah_last": "40:49",
+   "verses": 9,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 142326
+  },
+  {
+   "page": 473,
+   "file": "473.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:50",
+   "ayah_last": "40:58",
+   "verses": 9,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 136816
+  },
+  {
+   "page": 474,
+   "file": "474.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:59",
+   "ayah_last": "40:66",
+   "verses": 8,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 139580
+  },
+  {
+   "page": 475,
+   "file": "475.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:67",
+   "ayah_last": "40:77",
+   "verses": 11,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 149748
+  },
+  {
+   "page": 476,
+   "file": "476.webp",
+   "surah": 40,
+   "surah_name_ar": "غافر",
+   "surah_name_en": "Ghafir",
+   "juz": 24,
+   "ayah_first": "40:78",
+   "ayah_last": "40:85",
+   "verses": 8,
+   "surahs": [
+    40
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 143570
+  },
+  {
+   "page": 477,
+   "file": "477.webp",
+   "surah": 41,
+   "surah_name_ar": "فصلت",
+   "surah_name_en": "Fussilat",
+   "juz": 24,
+   "ayah_first": "41:1",
+   "ayah_last": "41:11",
+   "verses": 11,
+   "surahs": [
+    41
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 156800
+  },
+  {
+   "page": 478,
+   "file": "478.webp",
+   "surah": 41,
+   "surah_name_ar": "فصلت",
+   "surah_name_en": "Fussilat",
+   "juz": 24,
+   "ayah_first": "41:12",
+   "ayah_last": "41:20",
+   "verses": 9,
+   "surahs": [
+    41
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 151542
+  },
+  {
+   "page": 479,
+   "file": "479.webp",
+   "surah": 41,
+   "surah_name_ar": "فصلت",
+   "surah_name_en": "Fussilat",
+   "juz": 24,
+   "ayah_first": "41:21",
+   "ayah_last": "41:29",
+   "verses": 9,
+   "surahs": [
+    41
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 153966
+  },
+  {
+   "page": 480,
+   "file": "480.webp",
+   "surah": 41,
+   "surah_name_ar": "فصلت",
+   "surah_name_en": "Fussilat",
+   "juz": 24,
+   "ayah_first": "41:30",
+   "ayah_last": "41:38",
+   "verses": 9,
+   "surahs": [
+    41
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 147386
+  },
+  {
+   "page": 481,
+   "file": "481.webp",
+   "surah": 41,
+   "surah_name_ar": "فصلت",
+   "surah_name_en": "Fussilat",
+   "juz": 24,
+   "ayah_first": "41:39",
+   "ayah_last": "41:46",
+   "verses": 8,
+   "surahs": [
+    41
+   ],
+   "juzs": [
+    24
+   ],
+   "bytes": 149696
+  },
+  {
+   "page": 482,
+   "file": "482.webp",
+   "surah": 41,
+   "surah_name_ar": "فصلت",
+   "surah_name_en": "Fussilat",
+   "juz": 25,
+   "ayah_first": "41:47",
+   "ayah_last": "41:54",
+   "verses": 8,
+   "surahs": [
+    41
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 143880
+  },
+  {
+   "page": 483,
+   "file": "483.webp",
+   "surah": 42,
+   "surah_name_ar": "الشورى",
+   "surah_name_en": "Ash-Shuraa",
+   "juz": 25,
+   "ayah_first": "42:1",
+   "ayah_last": "42:10",
+   "verses": 10,
+   "surahs": [
+    42
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 154412
+  },
+  {
+   "page": 484,
+   "file": "484.webp",
+   "surah": 42,
+   "surah_name_ar": "الشورى",
+   "surah_name_en": "Ash-Shuraa",
+   "juz": 25,
+   "ayah_first": "42:11",
+   "ayah_last": "42:15",
+   "verses": 5,
+   "surahs": [
+    42
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 146980
+  },
+  {
+   "page": 485,
+   "file": "485.webp",
+   "surah": 42,
+   "surah_name_ar": "الشورى",
+   "surah_name_en": "Ash-Shuraa",
+   "juz": 25,
+   "ayah_first": "42:16",
+   "ayah_last": "42:22",
+   "verses": 7,
+   "surahs": [
+    42
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 137714
+  },
+  {
+   "page": 486,
+   "file": "486.webp",
+   "surah": 42,
+   "surah_name_ar": "الشورى",
+   "surah_name_en": "Ash-Shuraa",
+   "juz": 25,
+   "ayah_first": "42:23",
+   "ayah_last": "42:31",
+   "verses": 9,
+   "surahs": [
+    42
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 148414
+  },
+  {
+   "page": 487,
+   "file": "487.webp",
+   "surah": 42,
+   "surah_name_ar": "الشورى",
+   "surah_name_en": "Ash-Shuraa",
+   "juz": 25,
+   "ayah_first": "42:32",
+   "ayah_last": "42:44",
+   "verses": 13,
+   "surahs": [
+    42
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 160890
+  },
+  {
+   "page": 488,
+   "file": "488.webp",
+   "surah": 42,
+   "surah_name_ar": "الشورى",
+   "surah_name_en": "Ash-Shuraa",
+   "juz": 25,
+   "ayah_first": "42:45",
+   "ayah_last": "42:51",
+   "verses": 7,
+   "surahs": [
+    42
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 152040
+  },
+  {
+   "page": 489,
+   "file": "489.webp",
+   "surah": 42,
+   "surah_name_ar": "الشورى",
+   "surah_name_en": "Ash-Shuraa",
+   "juz": 25,
+   "ayah_first": "42:52",
+   "ayah_last": "43:10",
+   "verses": 12,
+   "surahs": [
+    42,
+    43
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 146038
+  },
+  {
+   "page": 490,
+   "file": "490.webp",
+   "surah": 43,
+   "surah_name_ar": "الزخرف",
+   "surah_name_en": "Az-Zukhruf",
+   "juz": 25,
+   "ayah_first": "43:11",
+   "ayah_last": "43:22",
+   "verses": 12,
+   "surahs": [
+    43
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 148526
+  },
+  {
+   "page": 491,
+   "file": "491.webp",
+   "surah": 43,
+   "surah_name_ar": "الزخرف",
+   "surah_name_en": "Az-Zukhruf",
+   "juz": 25,
+   "ayah_first": "43:23",
+   "ayah_last": "43:33",
+   "verses": 11,
+   "surahs": [
+    43
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 153594
+  },
+  {
+   "page": 492,
+   "file": "492.webp",
+   "surah": 43,
+   "surah_name_ar": "الزخرف",
+   "surah_name_en": "Az-Zukhruf",
+   "juz": 25,
+   "ayah_first": "43:34",
+   "ayah_last": "43:47",
+   "verses": 14,
+   "surahs": [
+    43
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 154298
+  },
+  {
+   "page": 493,
+   "file": "493.webp",
+   "surah": 43,
+   "surah_name_ar": "الزخرف",
+   "surah_name_en": "Az-Zukhruf",
+   "juz": 25,
+   "ayah_first": "43:48",
+   "ayah_last": "43:60",
+   "verses": 13,
+   "surahs": [
+    43
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 147386
+  },
+  {
+   "page": 494,
+   "file": "494.webp",
+   "surah": 43,
+   "surah_name_ar": "الزخرف",
+   "surah_name_en": "Az-Zukhruf",
+   "juz": 25,
+   "ayah_first": "43:61",
+   "ayah_last": "43:73",
+   "verses": 13,
+   "surahs": [
+    43
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 149550
+  },
+  {
+   "page": 495,
+   "file": "495.webp",
+   "surah": 43,
+   "surah_name_ar": "الزخرف",
+   "surah_name_en": "Az-Zukhruf",
+   "juz": 25,
+   "ayah_first": "43:74",
+   "ayah_last": "43:89",
+   "verses": 16,
+   "surahs": [
+    43
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 153732
+  },
+  {
+   "page": 496,
+   "file": "496.webp",
+   "surah": 44,
+   "surah_name_ar": "الدخان",
+   "surah_name_en": "Ad-Dukhan",
+   "juz": 25,
+   "ayah_first": "44:1",
+   "ayah_last": "44:18",
+   "verses": 18,
+   "surahs": [
+    44
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 155366
+  },
+  {
+   "page": 497,
+   "file": "497.webp",
+   "surah": 44,
+   "surah_name_ar": "الدخان",
+   "surah_name_en": "Ad-Dukhan",
+   "juz": 25,
+   "ayah_first": "44:19",
+   "ayah_last": "44:39",
+   "verses": 21,
+   "surahs": [
+    44
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 161510
+  },
+  {
+   "page": 498,
+   "file": "498.webp",
+   "surah": 44,
+   "surah_name_ar": "الدخان",
+   "surah_name_en": "Ad-Dukhan",
+   "juz": 25,
+   "ayah_first": "44:40",
+   "ayah_last": "44:59",
+   "verses": 20,
+   "surahs": [
+    44
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 151920
+  },
+  {
+   "page": 499,
+   "file": "499.webp",
+   "surah": 45,
+   "surah_name_ar": "الجاثية",
+   "surah_name_en": "Al-Jathiyah",
+   "juz": 25,
+   "ayah_first": "45:1",
+   "ayah_last": "45:13",
+   "verses": 13,
+   "surahs": [
+    45
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 150458
+  },
+  {
+   "page": 500,
+   "file": "500.webp",
+   "surah": 45,
+   "surah_name_ar": "الجاثية",
+   "surah_name_en": "Al-Jathiyah",
+   "juz": 25,
+   "ayah_first": "45:14",
+   "ayah_last": "45:22",
+   "verses": 9,
+   "surahs": [
+    45
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 147400
+  },
+  {
+   "page": 501,
+   "file": "501.webp",
+   "surah": 45,
+   "surah_name_ar": "الجاثية",
+   "surah_name_en": "Al-Jathiyah",
+   "juz": 25,
+   "ayah_first": "45:23",
+   "ayah_last": "45:32",
+   "verses": 10,
+   "surahs": [
+    45
+   ],
+   "juzs": [
+    25
+   ],
+   "bytes": 157384
+  },
+  {
+   "page": 502,
+   "file": "502.webp",
+   "surah": 45,
+   "surah_name_ar": "الجاثية",
+   "surah_name_en": "Al-Jathiyah",
+   "juz": 25,
+   "ayah_first": "45:33",
+   "ayah_last": "46:5",
+   "verses": 10,
+   "surahs": [
+    45,
+    46
+   ],
+   "juzs": [
+    25,
+    26
+   ],
+   "bytes": 150328
+  },
+  {
+   "page": 503,
+   "file": "503.webp",
+   "surah": 46,
+   "surah_name_ar": "الأحقاف",
+   "surah_name_en": "Al-Ahqaf",
+   "juz": 26,
+   "ayah_first": "46:6",
+   "ayah_last": "46:14",
+   "verses": 9,
+   "surahs": [
+    46
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 152828
+  },
+  {
+   "page": 504,
+   "file": "504.webp",
+   "surah": 46,
+   "surah_name_ar": "الأحقاف",
+   "surah_name_en": "Al-Ahqaf",
+   "juz": 26,
+   "ayah_first": "46:15",
+   "ayah_last": "46:20",
+   "verses": 6,
+   "surahs": [
+    46
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 157206
+  },
+  {
+   "page": 505,
+   "file": "505.webp",
+   "surah": 46,
+   "surah_name_ar": "الأحقاف",
+   "surah_name_en": "Al-Ahqaf",
+   "juz": 26,
+   "ayah_first": "46:21",
+   "ayah_last": "46:28",
+   "verses": 8,
+   "surahs": [
+    46
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 150960
+  },
+  {
+   "page": 506,
+   "file": "506.webp",
+   "surah": 46,
+   "surah_name_ar": "الأحقاف",
+   "surah_name_en": "Al-Ahqaf",
+   "juz": 26,
+   "ayah_first": "46:29",
+   "ayah_last": "46:35",
+   "verses": 7,
+   "surahs": [
+    46
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 156924
+  },
+  {
+   "page": 507,
+   "file": "507.webp",
+   "surah": 47,
+   "surah_name_ar": "محمد",
+   "surah_name_en": "Muhammad",
+   "juz": 26,
+   "ayah_first": "47:1",
+   "ayah_last": "47:11",
+   "verses": 11,
+   "surahs": [
+    47
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 159060
+  },
+  {
+   "page": 508,
+   "file": "508.webp",
+   "surah": 47,
+   "surah_name_ar": "محمد",
+   "surah_name_en": "Muhammad",
+   "juz": 26,
+   "ayah_first": "47:12",
+   "ayah_last": "47:19",
+   "verses": 8,
+   "surahs": [
+    47
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 162402
+  },
+  {
+   "page": 509,
+   "file": "509.webp",
+   "surah": 47,
+   "surah_name_ar": "محمد",
+   "surah_name_en": "Muhammad",
+   "juz": 26,
+   "ayah_first": "47:20",
+   "ayah_last": "47:29",
+   "verses": 10,
+   "surahs": [
+    47
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 148662
+  },
+  {
+   "page": 510,
+   "file": "510.webp",
+   "surah": 47,
+   "surah_name_ar": "محمد",
+   "surah_name_en": "Muhammad",
+   "juz": 26,
+   "ayah_first": "47:30",
+   "ayah_last": "47:38",
+   "verses": 9,
+   "surahs": [
+    47
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 154300
+  },
+  {
+   "page": 511,
+   "file": "511.webp",
+   "surah": 48,
+   "surah_name_ar": "الفتح",
+   "surah_name_en": "Al-Fath",
+   "juz": 26,
+   "ayah_first": "48:1",
+   "ayah_last": "48:9",
+   "verses": 9,
+   "surahs": [
+    48
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 148374
+  },
+  {
+   "page": 512,
+   "file": "512.webp",
+   "surah": 48,
+   "surah_name_ar": "الفتح",
+   "surah_name_en": "Al-Fath",
+   "juz": 26,
+   "ayah_first": "48:10",
+   "ayah_last": "48:15",
+   "verses": 6,
+   "surahs": [
+    48
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 146280
+  },
+  {
+   "page": 513,
+   "file": "513.webp",
+   "surah": 48,
+   "surah_name_ar": "الفتح",
+   "surah_name_en": "Al-Fath",
+   "juz": 26,
+   "ayah_first": "48:16",
+   "ayah_last": "48:23",
+   "verses": 8,
+   "surahs": [
+    48
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 150088
+  },
+  {
+   "page": 514,
+   "file": "514.webp",
+   "surah": 48,
+   "surah_name_ar": "الفتح",
+   "surah_name_en": "Al-Fath",
+   "juz": 26,
+   "ayah_first": "48:24",
+   "ayah_last": "48:28",
+   "verses": 5,
+   "surahs": [
+    48
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 145262
+  },
+  {
+   "page": 515,
+   "file": "515.webp",
+   "surah": 48,
+   "surah_name_ar": "الفتح",
+   "surah_name_en": "Al-Fath",
+   "juz": 26,
+   "ayah_first": "48:29",
+   "ayah_last": "49:4",
+   "verses": 5,
+   "surahs": [
+    48,
+    49
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 152076
+  },
+  {
+   "page": 516,
+   "file": "516.webp",
+   "surah": 49,
+   "surah_name_ar": "الحجرات",
+   "surah_name_en": "Al-Hujurat",
+   "juz": 26,
+   "ayah_first": "49:5",
+   "ayah_last": "49:11",
+   "verses": 7,
+   "surahs": [
+    49
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 157600
+  },
+  {
+   "page": 517,
+   "file": "517.webp",
+   "surah": 49,
+   "surah_name_ar": "الحجرات",
+   "surah_name_en": "Al-Hujurat",
+   "juz": 26,
+   "ayah_first": "49:12",
+   "ayah_last": "49:18",
+   "verses": 7,
+   "surahs": [
+    49
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 151436
+  },
+  {
+   "page": 518,
+   "file": "518.webp",
+   "surah": 50,
+   "surah_name_ar": "ق",
+   "surah_name_en": "Qaf",
+   "juz": 26,
+   "ayah_first": "50:1",
+   "ayah_last": "50:15",
+   "verses": 15,
+   "surahs": [
+    50
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 154906
+  },
+  {
+   "page": 519,
+   "file": "519.webp",
+   "surah": 50,
+   "surah_name_ar": "ق",
+   "surah_name_en": "Qaf",
+   "juz": 26,
+   "ayah_first": "50:16",
+   "ayah_last": "50:35",
+   "verses": 20,
+   "surahs": [
+    50
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 160486
+  },
+  {
+   "page": 520,
+   "file": "520.webp",
+   "surah": 50,
+   "surah_name_ar": "ق",
+   "surah_name_en": "Qaf",
+   "juz": 26,
+   "ayah_first": "50:36",
+   "ayah_last": "51:6",
+   "verses": 16,
+   "surahs": [
+    50,
+    51
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 149456
+  },
+  {
+   "page": 521,
+   "file": "521.webp",
+   "surah": 51,
+   "surah_name_ar": "الذاريات",
+   "surah_name_en": "Adh-Dhariyat",
+   "juz": 26,
+   "ayah_first": "51:7",
+   "ayah_last": "51:30",
+   "verses": 24,
+   "surahs": [
+    51
+   ],
+   "juzs": [
+    26
+   ],
+   "bytes": 163932
+  },
+  {
+   "page": 522,
+   "file": "522.webp",
+   "surah": 51,
+   "surah_name_ar": "الذاريات",
+   "surah_name_en": "Adh-Dhariyat",
+   "juz": 27,
+   "ayah_first": "51:31",
+   "ayah_last": "51:51",
+   "verses": 21,
+   "surahs": [
+    51
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 163298
+  },
+  {
+   "page": 523,
+   "file": "523.webp",
+   "surah": 51,
+   "surah_name_ar": "الذاريات",
+   "surah_name_en": "Adh-Dhariyat",
+   "juz": 27,
+   "ayah_first": "51:52",
+   "ayah_last": "52:14",
+   "verses": 23,
+   "surahs": [
+    51,
+    52
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 157276
+  },
+  {
+   "page": 524,
+   "file": "524.webp",
+   "surah": 52,
+   "surah_name_ar": "الطور",
+   "surah_name_en": "At-Tur",
+   "juz": 27,
+   "ayah_first": "52:15",
+   "ayah_last": "52:31",
+   "verses": 17,
+   "surahs": [
+    52
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 153196
+  },
+  {
+   "page": 525,
+   "file": "525.webp",
+   "surah": 52,
+   "surah_name_ar": "الطور",
+   "surah_name_en": "At-Tur",
+   "juz": 27,
+   "ayah_first": "52:32",
+   "ayah_last": "52:49",
+   "verses": 18,
+   "surahs": [
+    52
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 165276
+  },
+  {
+   "page": 526,
+   "file": "526.webp",
+   "surah": 53,
+   "surah_name_ar": "النجم",
+   "surah_name_en": "An-Najm",
+   "juz": 27,
+   "ayah_first": "53:1",
+   "ayah_last": "53:26",
+   "verses": 26,
+   "surahs": [
+    53
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 158938
+  },
+  {
+   "page": 527,
+   "file": "527.webp",
+   "surah": 53,
+   "surah_name_ar": "النجم",
+   "surah_name_en": "An-Najm",
+   "juz": 27,
+   "ayah_first": "53:27",
+   "ayah_last": "53:44",
+   "verses": 18,
+   "surahs": [
+    53
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 164148
+  },
+  {
+   "page": 528,
+   "file": "528.webp",
+   "surah": 53,
+   "surah_name_ar": "النجم",
+   "surah_name_en": "An-Najm",
+   "juz": 27,
+   "ayah_first": "53:45",
+   "ayah_last": "54:6",
+   "verses": 24,
+   "surahs": [
+    53,
+    54
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 163560
+  },
+  {
+   "page": 529,
+   "file": "529.webp",
+   "surah": 54,
+   "surah_name_ar": "القمر",
+   "surah_name_en": "Al-Qamar",
+   "juz": 27,
+   "ayah_first": "54:7",
+   "ayah_last": "54:27",
+   "verses": 21,
+   "surahs": [
+    54
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 162468
+  },
+  {
+   "page": 530,
+   "file": "530.webp",
+   "surah": 54,
+   "surah_name_ar": "القمر",
+   "surah_name_en": "Al-Qamar",
+   "juz": 27,
+   "ayah_first": "54:28",
+   "ayah_last": "54:49",
+   "verses": 22,
+   "surahs": [
+    54
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 162582
+  },
+  {
+   "page": 531,
+   "file": "531.webp",
+   "surah": 54,
+   "surah_name_ar": "القمر",
+   "surah_name_en": "Al-Qamar",
+   "juz": 27,
+   "ayah_first": "54:50",
+   "ayah_last": "55:16",
+   "verses": 22,
+   "surahs": [
+    54,
+    55
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 151854
+  },
+  {
+   "page": 532,
+   "file": "532.webp",
+   "surah": 55,
+   "surah_name_ar": "الرحمن",
+   "surah_name_en": "Ar-Rahman",
+   "juz": 27,
+   "ayah_first": "55:17",
+   "ayah_last": "55:40",
+   "verses": 24,
+   "surahs": [
+    55
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 161252
+  },
+  {
+   "page": 533,
+   "file": "533.webp",
+   "surah": 55,
+   "surah_name_ar": "الرحمن",
+   "surah_name_en": "Ar-Rahman",
+   "juz": 27,
+   "ayah_first": "55:41",
+   "ayah_last": "55:67",
+   "verses": 27,
+   "surahs": [
+    55
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 161778
+  },
+  {
+   "page": 534,
+   "file": "534.webp",
+   "surah": 55,
+   "surah_name_ar": "الرحمن",
+   "surah_name_en": "Ar-Rahman",
+   "juz": 27,
+   "ayah_first": "55:68",
+   "ayah_last": "56:16",
+   "verses": 27,
+   "surahs": [
+    55,
+    56
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 164226
+  },
+  {
+   "page": 535,
+   "file": "535.webp",
+   "surah": 56,
+   "surah_name_ar": "الواقعة",
+   "surah_name_en": "Al-Waqi'ah",
+   "juz": 27,
+   "ayah_first": "56:17",
+   "ayah_last": "56:50",
+   "verses": 34,
+   "surahs": [
+    56
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 165808
+  },
+  {
+   "page": 536,
+   "file": "536.webp",
+   "surah": 56,
+   "surah_name_ar": "الواقعة",
+   "surah_name_en": "Al-Waqi'ah",
+   "juz": 27,
+   "ayah_first": "56:51",
+   "ayah_last": "56:76",
+   "verses": 26,
+   "surahs": [
+    56
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 164236
+  },
+  {
+   "page": 537,
+   "file": "537.webp",
+   "surah": 56,
+   "surah_name_ar": "الواقعة",
+   "surah_name_en": "Al-Waqi'ah",
+   "juz": 27,
+   "ayah_first": "56:77",
+   "ayah_last": "57:3",
+   "verses": 23,
+   "surahs": [
+    56,
+    57
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 164082
+  },
+  {
+   "page": 538,
+   "file": "538.webp",
+   "surah": 57,
+   "surah_name_ar": "الحديد",
+   "surah_name_en": "Al-Hadid",
+   "juz": 27,
+   "ayah_first": "57:4",
+   "ayah_last": "57:11",
+   "verses": 8,
+   "surahs": [
+    57
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 152796
+  },
+  {
+   "page": 539,
+   "file": "539.webp",
+   "surah": 57,
+   "surah_name_ar": "الحديد",
+   "surah_name_en": "Al-Hadid",
+   "juz": 27,
+   "ayah_first": "57:12",
+   "ayah_last": "57:18",
+   "verses": 7,
+   "surahs": [
+    57
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 152412
+  },
+  {
+   "page": 540,
+   "file": "540.webp",
+   "surah": 57,
+   "surah_name_ar": "الحديد",
+   "surah_name_en": "Al-Hadid",
+   "juz": 27,
+   "ayah_first": "57:19",
+   "ayah_last": "57:24",
+   "verses": 6,
+   "surahs": [
+    57
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 148250
+  },
+  {
+   "page": 541,
+   "file": "541.webp",
+   "surah": 57,
+   "surah_name_ar": "الحديد",
+   "surah_name_en": "Al-Hadid",
+   "juz": 27,
+   "ayah_first": "57:25",
+   "ayah_last": "57:29",
+   "verses": 5,
+   "surahs": [
+    57
+   ],
+   "juzs": [
+    27
+   ],
+   "bytes": 143344
+  },
+  {
+   "page": 542,
+   "file": "542.webp",
+   "surah": 58,
+   "surah_name_ar": "المجادلة",
+   "surah_name_en": "Al-Mujadila",
+   "juz": 28,
+   "ayah_first": "58:1",
+   "ayah_last": "58:6",
+   "verses": 6,
+   "surahs": [
+    58
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 150324
+  },
+  {
+   "page": 543,
+   "file": "543.webp",
+   "surah": 58,
+   "surah_name_ar": "المجادلة",
+   "surah_name_en": "Al-Mujadila",
+   "juz": 28,
+   "ayah_first": "58:7",
+   "ayah_last": "58:11",
+   "verses": 5,
+   "surahs": [
+    58
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 149146
+  },
+  {
+   "page": 544,
+   "file": "544.webp",
+   "surah": 58,
+   "surah_name_ar": "المجادلة",
+   "surah_name_en": "Al-Mujadila",
+   "juz": 28,
+   "ayah_first": "58:12",
+   "ayah_last": "58:21",
+   "verses": 10,
+   "surahs": [
+    58
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 158938
+  },
+  {
+   "page": 545,
+   "file": "545.webp",
+   "surah": 58,
+   "surah_name_ar": "المجادلة",
+   "surah_name_en": "Al-Mujadila",
+   "juz": 28,
+   "ayah_first": "58:22",
+   "ayah_last": "59:3",
+   "verses": 4,
+   "surahs": [
+    58,
+    59
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 143624
+  },
+  {
+   "page": 546,
+   "file": "546.webp",
+   "surah": 59,
+   "surah_name_ar": "الحشر",
+   "surah_name_en": "Al-Hashr",
+   "juz": 28,
+   "ayah_first": "59:4",
+   "ayah_last": "59:9",
+   "verses": 6,
+   "surahs": [
+    59
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 148688
+  },
+  {
+   "page": 547,
+   "file": "547.webp",
+   "surah": 59,
+   "surah_name_ar": "الحشر",
+   "surah_name_en": "Al-Hashr",
+   "juz": 28,
+   "ayah_first": "59:10",
+   "ayah_last": "59:16",
+   "verses": 7,
+   "surahs": [
+    59
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 144954
+  },
+  {
+   "page": 548,
+   "file": "548.webp",
+   "surah": 59,
+   "surah_name_ar": "الحشر",
+   "surah_name_en": "Al-Hashr",
+   "juz": 28,
+   "ayah_first": "59:17",
+   "ayah_last": "59:24",
+   "verses": 8,
+   "surahs": [
+    59
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 148662
+  },
+  {
+   "page": 549,
+   "file": "549.webp",
+   "surah": 60,
+   "surah_name_ar": "الممتحنة",
+   "surah_name_en": "Al-Mumtahanah",
+   "juz": 28,
+   "ayah_first": "60:1",
+   "ayah_last": "60:5",
+   "verses": 5,
+   "surahs": [
+    60
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 149608
+  },
+  {
+   "page": 550,
+   "file": "550.webp",
+   "surah": 60,
+   "surah_name_ar": "الممتحنة",
+   "surah_name_en": "Al-Mumtahanah",
+   "juz": 28,
+   "ayah_first": "60:6",
+   "ayah_last": "60:11",
+   "verses": 6,
+   "surahs": [
+    60
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 159230
+  },
+  {
+   "page": 551,
+   "file": "551.webp",
+   "surah": 60,
+   "surah_name_ar": "الممتحنة",
+   "surah_name_en": "Al-Mumtahanah",
+   "juz": 28,
+   "ayah_first": "60:12",
+   "ayah_last": "61:5",
+   "verses": 7,
+   "surahs": [
+    60,
+    61
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 150752
+  },
+  {
+   "page": 552,
+   "file": "552.webp",
+   "surah": 61,
+   "surah_name_ar": "الصف",
+   "surah_name_en": "As-Saf",
+   "juz": 28,
+   "ayah_first": "61:6",
+   "ayah_last": "61:14",
+   "verses": 9,
+   "surahs": [
+    61
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 166228
+  },
+  {
+   "page": 553,
+   "file": "553.webp",
+   "surah": 62,
+   "surah_name_ar": "الجمعة",
+   "surah_name_en": "Al-Jumu'ah",
+   "juz": 28,
+   "ayah_first": "62:1",
+   "ayah_last": "62:8",
+   "verses": 8,
+   "surahs": [
+    62
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 150020
+  },
+  {
+   "page": 554,
+   "file": "554.webp",
+   "surah": 62,
+   "surah_name_ar": "الجمعة",
+   "surah_name_en": "Al-Jumu'ah",
+   "juz": 28,
+   "ayah_first": "62:9",
+   "ayah_last": "63:4",
+   "verses": 7,
+   "surahs": [
+    62,
+    63
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 159510
+  },
+  {
+   "page": 555,
+   "file": "555.webp",
+   "surah": 63,
+   "surah_name_ar": "المنافقون",
+   "surah_name_en": "Al-Munafiqun",
+   "juz": 28,
+   "ayah_first": "63:5",
+   "ayah_last": "63:11",
+   "verses": 7,
+   "surahs": [
+    63
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 156970
+  },
+  {
+   "page": 556,
+   "file": "556.webp",
+   "surah": 64,
+   "surah_name_ar": "التغابن",
+   "surah_name_en": "At-Taghabun",
+   "juz": 28,
+   "ayah_first": "64:1",
+   "ayah_last": "64:9",
+   "verses": 9,
+   "surahs": [
+    64
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 155496
+  },
+  {
+   "page": 557,
+   "file": "557.webp",
+   "surah": 64,
+   "surah_name_ar": "التغابن",
+   "surah_name_en": "At-Taghabun",
+   "juz": 28,
+   "ayah_first": "64:10",
+   "ayah_last": "64:18",
+   "verses": 9,
+   "surahs": [
+    64
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 152018
+  },
+  {
+   "page": 558,
+   "file": "558.webp",
+   "surah": 65,
+   "surah_name_ar": "الطلاق",
+   "surah_name_en": "At-Talaq",
+   "juz": 28,
+   "ayah_first": "65:1",
+   "ayah_last": "65:5",
+   "verses": 5,
+   "surahs": [
+    65
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 149500
+  },
+  {
+   "page": 559,
+   "file": "559.webp",
+   "surah": 65,
+   "surah_name_ar": "الطلاق",
+   "surah_name_en": "At-Talaq",
+   "juz": 28,
+   "ayah_first": "65:6",
+   "ayah_last": "65:12",
+   "verses": 7,
+   "surahs": [
+    65
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 161546
+  },
+  {
+   "page": 560,
+   "file": "560.webp",
+   "surah": 66,
+   "surah_name_ar": "التحريم",
+   "surah_name_en": "At-Tahrim",
+   "juz": 28,
+   "ayah_first": "66:1",
+   "ayah_last": "66:7",
+   "verses": 7,
+   "surahs": [
+    66
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 157406
+  },
+  {
+   "page": 561,
+   "file": "561.webp",
+   "surah": 66,
+   "surah_name_ar": "التحريم",
+   "surah_name_en": "At-Tahrim",
+   "juz": 28,
+   "ayah_first": "66:8",
+   "ayah_last": "66:12",
+   "verses": 5,
+   "surahs": [
+    66
+   ],
+   "juzs": [
+    28
+   ],
+   "bytes": 139842
+  },
+  {
+   "page": 562,
+   "file": "562.webp",
+   "surah": 67,
+   "surah_name_ar": "الملك",
+   "surah_name_en": "Al-Mulk",
+   "juz": 29,
+   "ayah_first": "67:1",
+   "ayah_last": "67:12",
+   "verses": 12,
+   "surahs": [
+    67
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 159860
+  },
+  {
+   "page": 563,
+   "file": "563.webp",
+   "surah": 67,
+   "surah_name_ar": "الملك",
+   "surah_name_en": "Al-Mulk",
+   "juz": 29,
+   "ayah_first": "67:13",
+   "ayah_last": "67:26",
+   "verses": 14,
+   "surahs": [
+    67
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 155436
+  },
+  {
+   "page": 564,
+   "file": "564.webp",
+   "surah": 67,
+   "surah_name_ar": "الملك",
+   "surah_name_en": "Al-Mulk",
+   "juz": 29,
+   "ayah_first": "67:27",
+   "ayah_last": "68:15",
+   "verses": 19,
+   "surahs": [
+    67,
+    68
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 151466
+  },
+  {
+   "page": 565,
+   "file": "565.webp",
+   "surah": 68,
+   "surah_name_ar": "القلم",
+   "surah_name_en": "Al-Qalam",
+   "juz": 29,
+   "ayah_first": "68:16",
+   "ayah_last": "68:42",
+   "verses": 27,
+   "surahs": [
+    68
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 168784
+  },
+  {
+   "page": 566,
+   "file": "566.webp",
+   "surah": 68,
+   "surah_name_ar": "القلم",
+   "surah_name_en": "Al-Qalam",
+   "juz": 29,
+   "ayah_first": "68:43",
+   "ayah_last": "69:8",
+   "verses": 18,
+   "surahs": [
+    68,
+    69
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 157190
+  },
+  {
+   "page": 567,
+   "file": "567.webp",
+   "surah": 69,
+   "surah_name_ar": "الحاقة",
+   "surah_name_en": "Al-Haqqah",
+   "juz": 29,
+   "ayah_first": "69:9",
+   "ayah_last": "69:34",
+   "verses": 26,
+   "surahs": [
+    69
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 157510
+  },
+  {
+   "page": 568,
+   "file": "568.webp",
+   "surah": 69,
+   "surah_name_ar": "الحاقة",
+   "surah_name_en": "Al-Haqqah",
+   "juz": 29,
+   "ayah_first": "69:35",
+   "ayah_last": "70:10",
+   "verses": 28,
+   "surahs": [
+    69,
+    70
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 164732
+  },
+  {
+   "page": 569,
+   "file": "569.webp",
+   "surah": 70,
+   "surah_name_ar": "المعارج",
+   "surah_name_en": "Al-Ma'arij",
+   "juz": 29,
+   "ayah_first": "70:11",
+   "ayah_last": "70:39",
+   "verses": 29,
+   "surahs": [
+    70
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 167580
+  },
+  {
+   "page": 570,
+   "file": "570.webp",
+   "surah": 70,
+   "surah_name_ar": "المعارج",
+   "surah_name_en": "Al-Ma'arij",
+   "juz": 29,
+   "ayah_first": "70:40",
+   "ayah_last": "71:10",
+   "verses": 15,
+   "surahs": [
+    70,
+    71
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 157696
+  },
+  {
+   "page": 571,
+   "file": "571.webp",
+   "surah": 71,
+   "surah_name_ar": "نوح",
+   "surah_name_en": "Nuh",
+   "juz": 29,
+   "ayah_first": "71:11",
+   "ayah_last": "71:28",
+   "verses": 18,
+   "surahs": [
+    71
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 156610
+  },
+  {
+   "page": 572,
+   "file": "572.webp",
+   "surah": 72,
+   "surah_name_ar": "الجن",
+   "surah_name_en": "Al-Jinn",
+   "juz": 29,
+   "ayah_first": "72:1",
+   "ayah_last": "72:13",
+   "verses": 13,
+   "surahs": [
+    72
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 153164
+  },
+  {
+   "page": 573,
+   "file": "573.webp",
+   "surah": 72,
+   "surah_name_ar": "الجن",
+   "surah_name_en": "Al-Jinn",
+   "juz": 29,
+   "ayah_first": "72:14",
+   "ayah_last": "72:28",
+   "verses": 15,
+   "surahs": [
+    72
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 155652
+  },
+  {
+   "page": 574,
+   "file": "574.webp",
+   "surah": 73,
+   "surah_name_ar": "المزمل",
+   "surah_name_en": "Al-Muzzammil",
+   "juz": 29,
+   "ayah_first": "73:1",
+   "ayah_last": "73:19",
+   "verses": 19,
+   "surahs": [
+    73
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 160254
+  },
+  {
+   "page": 575,
+   "file": "575.webp",
+   "surah": 73,
+   "surah_name_ar": "المزمل",
+   "surah_name_en": "Al-Muzzammil",
+   "juz": 29,
+   "ayah_first": "73:20",
+   "ayah_last": "74:17",
+   "verses": 18,
+   "surahs": [
+    73,
+    74
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 162698
+  },
+  {
+   "page": 576,
+   "file": "576.webp",
+   "surah": 74,
+   "surah_name_ar": "المدثر",
+   "surah_name_en": "Al-Muddaththir",
+   "juz": 29,
+   "ayah_first": "74:18",
+   "ayah_last": "74:47",
+   "verses": 30,
+   "surahs": [
+    74
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 167626
+  },
+  {
+   "page": 577,
+   "file": "577.webp",
+   "surah": 74,
+   "surah_name_ar": "المدثر",
+   "surah_name_en": "Al-Muddaththir",
+   "juz": 29,
+   "ayah_first": "74:48",
+   "ayah_last": "75:19",
+   "verses": 28,
+   "surahs": [
+    74,
+    75
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 167308
+  },
+  {
+   "page": 578,
+   "file": "578.webp",
+   "surah": 75,
+   "surah_name_ar": "القيامة",
+   "surah_name_en": "Al-Qiyamah",
+   "juz": 29,
+   "ayah_first": "75:20",
+   "ayah_last": "76:5",
+   "verses": 26,
+   "surahs": [
+    75,
+    76
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 165804
+  },
+  {
+   "page": 579,
+   "file": "579.webp",
+   "surah": 76,
+   "surah_name_ar": "الانسان",
+   "surah_name_en": "Al-Insan",
+   "juz": 29,
+   "ayah_first": "76:6",
+   "ayah_last": "76:25",
+   "verses": 20,
+   "surahs": [
+    76
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 162566
+  },
+  {
+   "page": 580,
+   "file": "580.webp",
+   "surah": 76,
+   "surah_name_ar": "الانسان",
+   "surah_name_en": "Al-Insan",
+   "juz": 29,
+   "ayah_first": "76:26",
+   "ayah_last": "77:19",
+   "verses": 25,
+   "surahs": [
+    76,
+    77
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 159652
+  },
+  {
+   "page": 581,
+   "file": "581.webp",
+   "surah": 77,
+   "surah_name_ar": "المرسلات",
+   "surah_name_en": "Al-Mursalat",
+   "juz": 29,
+   "ayah_first": "77:20",
+   "ayah_last": "77:50",
+   "verses": 31,
+   "surahs": [
+    77
+   ],
+   "juzs": [
+    29
+   ],
+   "bytes": 170010
+  },
+  {
+   "page": 582,
+   "file": "582.webp",
+   "surah": 78,
+   "surah_name_ar": "النبإ",
+   "surah_name_en": "An-Naba",
+   "juz": 30,
+   "ayah_first": "78:1",
+   "ayah_last": "78:30",
+   "verses": 30,
+   "surahs": [
+    78
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 157342
+  },
+  {
+   "page": 583,
+   "file": "583.webp",
+   "surah": 78,
+   "surah_name_ar": "النبإ",
+   "surah_name_en": "An-Naba",
+   "juz": 30,
+   "ayah_first": "78:31",
+   "ayah_last": "79:15",
+   "verses": 25,
+   "surahs": [
+    78,
+    79
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 159264
+  },
+  {
+   "page": 584,
+   "file": "584.webp",
+   "surah": 79,
+   "surah_name_ar": "النازعات",
+   "surah_name_en": "An-Nazi'at",
+   "juz": 30,
+   "ayah_first": "79:16",
+   "ayah_last": "79:46",
+   "verses": 31,
+   "surahs": [
+    79
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 176152
+  },
+  {
+   "page": 585,
+   "file": "585.webp",
+   "surah": 80,
+   "surah_name_ar": "عبس",
+   "surah_name_en": "'Abasa",
+   "juz": 30,
+   "ayah_first": "80:1",
+   "ayah_last": "80:42",
+   "verses": 42,
+   "surahs": [
+    80
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 169366
+  },
+  {
+   "page": 586,
+   "file": "586.webp",
+   "surah": 81,
+   "surah_name_ar": "التكوير",
+   "surah_name_en": "At-Takwir",
+   "juz": 30,
+   "ayah_first": "81:1",
+   "ayah_last": "81:29",
+   "verses": 29,
+   "surahs": [
+    81
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 167422
+  },
+  {
+   "page": 587,
+   "file": "587.webp",
+   "surah": 82,
+   "surah_name_ar": "الإنفطار",
+   "surah_name_en": "Al-Infitar",
+   "juz": 30,
+   "ayah_first": "82:1",
+   "ayah_last": "83:6",
+   "verses": 25,
+   "surahs": [
+    82,
+    83
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 155332
+  },
+  {
+   "page": 588,
+   "file": "588.webp",
+   "surah": 83,
+   "surah_name_ar": "المطففين",
+   "surah_name_en": "Al-Mutaffifin",
+   "juz": 30,
+   "ayah_first": "83:7",
+   "ayah_last": "83:34",
+   "verses": 28,
+   "surahs": [
+    83
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 165562
+  },
+  {
+   "page": 589,
+   "file": "589.webp",
+   "surah": 83,
+   "surah_name_ar": "المطففين",
+   "surah_name_en": "Al-Mutaffifin",
+   "juz": 30,
+   "ayah_first": "83:35",
+   "ayah_last": "84:25",
+   "verses": 27,
+   "surahs": [
+    83,
+    84
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 162874
+  },
+  {
+   "page": 590,
+   "file": "590.webp",
+   "surah": 85,
+   "surah_name_ar": "البروج",
+   "surah_name_en": "Al-Buruj",
+   "juz": 30,
+   "ayah_first": "85:1",
+   "ayah_last": "85:22",
+   "verses": 22,
+   "surahs": [
+    85
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 167122
+  },
+  {
+   "page": 591,
+   "file": "591.webp",
+   "surah": 86,
+   "surah_name_ar": "الطارق",
+   "surah_name_en": "At-Tariq",
+   "juz": 30,
+   "ayah_first": "86:1",
+   "ayah_last": "87:15",
+   "verses": 32,
+   "surahs": [
+    86,
+    87
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 166458
+  },
+  {
+   "page": 592,
+   "file": "592.webp",
+   "surah": 87,
+   "surah_name_ar": "الأعلى",
+   "surah_name_en": "Al-A'la",
+   "juz": 30,
+   "ayah_first": "87:16",
+   "ayah_last": "88:26",
+   "verses": 30,
+   "surahs": [
+    87,
+    88
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 162932
+  },
+  {
+   "page": 593,
+   "file": "593.webp",
+   "surah": 89,
+   "surah_name_ar": "الفجر",
+   "surah_name_en": "Al-Fajr",
+   "juz": 30,
+   "ayah_first": "89:1",
+   "ayah_last": "89:23",
+   "verses": 23,
+   "surahs": [
+    89
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 156228
+  },
+  {
+   "page": 594,
+   "file": "594.webp",
+   "surah": 89,
+   "surah_name_ar": "الفجر",
+   "surah_name_en": "Al-Fajr",
+   "juz": 30,
+   "ayah_first": "89:24",
+   "ayah_last": "90:20",
+   "verses": 27,
+   "surahs": [
+    89,
+    90
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 169458
+  },
+  {
+   "page": 595,
+   "file": "595.webp",
+   "surah": 91,
+   "surah_name_ar": "الشمس",
+   "surah_name_en": "Ash-Shams",
+   "juz": 30,
+   "ayah_first": "91:1",
+   "ayah_last": "92:14",
+   "verses": 29,
+   "surahs": [
+    91,
+    92
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 156982
+  },
+  {
+   "page": 596,
+   "file": "596.webp",
+   "surah": 92,
+   "surah_name_ar": "الليل",
+   "surah_name_en": "Al-Layl",
+   "juz": 30,
+   "ayah_first": "92:15",
+   "ayah_last": "94:8",
+   "verses": 26,
+   "surahs": [
+    92,
+    93,
+    94
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 158708
+  },
+  {
+   "page": 597,
+   "file": "597.webp",
+   "surah": 95,
+   "surah_name_ar": "التين",
+   "surah_name_en": "At-Tin",
+   "juz": 30,
+   "ayah_first": "95:1",
+   "ayah_last": "96:19",
+   "verses": 27,
+   "surahs": [
+    95,
+    96
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 161788
+  },
+  {
+   "page": 598,
+   "file": "598.webp",
+   "surah": 97,
+   "surah_name_ar": "القدر",
+   "surah_name_en": "Al-Qadr",
+   "juz": 30,
+   "ayah_first": "97:1",
+   "ayah_last": "98:7",
+   "verses": 12,
+   "surahs": [
+    97,
+    98
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 153048
+  },
+  {
+   "page": 599,
+   "file": "599.webp",
+   "surah": 98,
+   "surah_name_ar": "البينة",
+   "surah_name_en": "Al-Bayyinah",
+   "juz": 30,
+   "ayah_first": "98:8",
+   "ayah_last": "100:9",
+   "verses": 18,
+   "surahs": [
+    98,
+    99,
+    100
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 149898
+  },
+  {
+   "page": 600,
+   "file": "600.webp",
+   "surah": 100,
+   "surah_name_ar": "العاديات",
+   "surah_name_en": "Al-'Adiyat",
+   "juz": 30,
+   "ayah_first": "100:10",
+   "ayah_last": "102:8",
+   "verses": 21,
+   "surahs": [
+    100,
+    101,
+    102
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 146736
+  },
+  {
+   "page": 601,
+   "file": "601.webp",
+   "surah": 103,
+   "surah_name_ar": "العصر",
+   "surah_name_en": "Al-'Asr",
+   "juz": 30,
+   "ayah_first": "103:1",
+   "ayah_last": "105:5",
+   "verses": 17,
+   "surahs": [
+    103,
+    104,
+    105
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 152210
+  },
+  {
+   "page": 602,
+   "file": "602.webp",
+   "surah": 106,
+   "surah_name_ar": "قريش",
+   "surah_name_en": "Quraysh",
+   "juz": 30,
+   "ayah_first": "106:1",
+   "ayah_last": "108:3",
+   "verses": 14,
+   "surahs": [
+    106,
+    107,
+    108
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 137912
+  },
+  {
+   "page": 603,
+   "file": "603.webp",
+   "surah": 109,
+   "surah_name_ar": "الكافرون",
+   "surah_name_en": "Al-Kafirun",
+   "juz": 30,
+   "ayah_first": "109:1",
+   "ayah_last": "111:5",
+   "verses": 14,
+   "surahs": [
+    109,
+    110,
+    111
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 143306
+  },
+  {
+   "page": 604,
+   "file": "604.webp",
+   "surah": 112,
+   "surah_name_ar": "الإخلاص",
+   "surah_name_en": "Al-Ikhlas",
+   "juz": 30,
+   "ayah_first": "112:1",
+   "ayah_last": "114:6",
+   "verses": 15,
+   "surahs": [
+    112,
+    113,
+    114
+   ],
+   "juzs": [
+    30
+   ],
+   "bytes": 133340
+  }
+ ]
+}
