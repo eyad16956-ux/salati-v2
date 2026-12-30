@@ -2,7 +2,7 @@
 //
 // الموقع على GitHub Pages تحت مسار فرعي (/salati-v2/)، فكل رابط بيتحسب
 // بالنسبة لـ scope التسجيل.
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL_CACHE = `salati-shell-${VERSION}`;
 const ASSET_CACHE = `salati-assets-${VERSION}`;
 
@@ -29,6 +29,8 @@ const CORE = [
   "icon-192-maskable.png",
   "badge-96.png",
   "athan.mp3",
+  "quran.json",
+  "fonts/amiri-quran.woff2",
 ];
 
 self.addEventListener("install", (event) => {
