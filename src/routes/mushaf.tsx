@@ -90,16 +90,16 @@ function MushafPage() {
   const [manifest, setManifest] = useState<Record<number, { surah: string; juz: number }> | null>(null);
   const [imgOk, setImgOk] = useState(false);
   const [sheetBox, setSheetBox] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
-  const navRef = useRef<HTMLDivElement | null>(null);
 
-  /* ===== ملء الشاشة + سبريد صفحتين (v17) ===== */
-  const [fs, setFs] = useState(false);              // وضع ملء الشاشة
-  const [uiHidden, setUiHidden] = useState(false);  // الأدوات مخفية
+  /* ===== وضع القراءة (v18): الصفحة على الشاشة كلها، والأدوات طبقة بتظهر بالدوس ===== */
+  const [tools, setTools] = useState(false);        // أدوات وضع القراءة ظاهرة؟
+  const [reading, setReading] = useState(false);    // وضع القراءة الكبير (اختياري بزر)
   const [spread, setSpread] = useState(false);      // صفحتين جنب بعض
-  const fsRef = useRef(false);
+  const readingRef = useRef(false);
   const spreadRef = useRef(false);
-  fsRef.current = fs;
+  readingRef.current = reading;
   spreadRef.current = spread;
+  const navRef = useRef<HTMLDivElement | null>(null);
 
   /* ===== التكبير (v15) ===== */
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -112,6 +112,8 @@ function MushafPage() {
   const pinchRef = useRef<{ d: number; z: number; cx: number; cy: number; px: number; py: number } | null>(null);
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const lastTapRef = useRef(0);
+  const tapTimer = useRef<number | null>(null);
+  const clickTimer = useRef<number | null>(null);
   const tapStartRef = useRef<{ x: number; y: number } | null>(null);
   const multiRef = useRef(false);
   zoomRef.current = zoom;
@@ -197,25 +199,11 @@ function MushafPage() {
     dragRef.current = null;
   }, []);
 
-  /* ملء الشاشة: الأساس CSS (100dvh + إخفاء الأدوات) عشان يشتغل على iOS،
-     والـFullscreen API تحسين لو المتصفح بيدعمه. */
-  const exitFs = () => {
-    setFs(false);
-    setUiHidden(false);
-    try {
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    } catch {
-      /* iOS: مفيش API — بنرجع بالـCSS */
-    }
-  };
-
-  const toggleFs = () => {
-    if (fs) {
-      exitFs();
-      return;
-    }
-    setFs(true);
-    setUiHidden(true);
+  /* وضع القراءة: الشكل العادي هو الافتراضي، والزرار بيدخّله ويخرجه.
+     الأساس CSS (الشاشة كلها والأدوات طبقة)، وطلب Fullscreen من المتصفح تحسين لو مدعوم. */
+  const enterReading = () => {
+    setReading(true);
+    setTools(false);
     try {
       const el = document.documentElement as HTMLElement & { requestFullscreen?: () => Promise<void> };
       if (el.requestFullscreen) void el.requestFullscreen().catch(() => {});
@@ -224,13 +212,21 @@ function MushafPage() {
     }
   };
 
+  const exitReading = () => {
+    setReading(false);
+    setTools(false);
+    try {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    } catch {
+      /* iOS: مفيش API */
+    }
+  };
+
   /* لو المستخدم خرج من ملء الشاشة بتاع المتصفح (Esc) نرجّع الأدوات */
   useEffect(() => {
     const onFsChange = () => {
-      if (!document.fullscreenElement) {
-        setFs(false);
-        setUiHidden(false);
-      }
+      /* لو المتصفح خرج من ملء الشاشة (Esc) نرجع للشكل العادي */
+      if (!document.fullscreenElement) setReading(false);
     };
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
@@ -410,9 +406,15 @@ function MushafPage() {
       const now = Date.now();
       if (now - lastTapRef.current < 300) {
         lastTapRef.current = 0;
+        if (tapTimer.current) { window.clearTimeout(tapTimer.current); tapTimer.current = null; }
         toggleZoom();
       } else {
         lastTapRef.current = now;
+        if (tapTimer.current) window.clearTimeout(tapTimer.current);
+        tapTimer.current = window.setTimeout(() => {
+          tapTimer.current = null;
+          setTools((v) => !v);
+        }, 280);
       }
     }
   };
@@ -422,7 +424,10 @@ function MushafPage() {
       const step = spreadRef.current ? 2 : 1;
       if (e.key === "ArrowLeft") go(page + step);
       if (e.key === "ArrowRight") go(page - step);
-      if (e.key === "Escape" && fsRef.current) exitFs();
+      if (e.key === "Escape") {
+        if (readingRef.current) exitReading();
+        else setTools(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -453,11 +458,11 @@ function MushafPage() {
       const cs = window.getComputedStyle(el);
       const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
       const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-      const navH = navRef.current?.offsetHeight ?? 0;
+      const navH = readingRef.current ? 0 : (navRef.current?.offsetHeight ?? 0);
       const availH = el.clientHeight - padY - navH;
       const availW = el.clientWidth - padX;
       if (availH <= 0 || availW <= 0) return;
-      const GAP = 14;
+      const GAP = readingRef.current ? 0 : 14;
       let h = availH;
       let w = h * RATIO;
       if (spreadRef.current) {
@@ -483,7 +488,7 @@ function MushafPage() {
       window.clearTimeout(t);
       window.removeEventListener("resize", fit);
     };
-  }, [spread]);
+  }, [spread, reading]);
 
   /* الصفحات اللي حوالينا بتتحمّل مقدّمًا عشان التقليب يبقى سلس */
   useEffect(() => {
@@ -590,6 +595,23 @@ function MushafPage() {
       ? undefined
       : { transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`, willChange: "transform" as const };
 
+  const pageLabel = spread && leftPage != null ? `${toAr(rightPage)}–${toAr(leftPage)}` : toAr(page);
+
+  /* دوسة على الصفحة في وضع القراءة (ماوس): تفتح/تقفل الأدوات — الدبل تاب بيكبّر وبيكنسل التبديل */
+  const onSheetClick = () => {
+    if (tapTimer.current) return; /* لمس: onFrameTouchEnd بيتصرف */
+    if (clickTimer.current) {
+      window.clearTimeout(clickTimer.current);
+      clickTimer.current = null;
+      return;
+    }
+    clickTimer.current = window.setTimeout(() => {
+      clickTimer.current = null;
+      setTools((v) => !v);
+    }, 260);
+  };
+
+  /* الورقة الافتراضية — إطار إياد زي v17 */
   const sheetFor = (n: number, primary: boolean) => (
     <article key={n} className="mp-sheet" style={sheetBox.w ? { width: sheetBox.w, height: sheetBox.h } : undefined}>
       <div className="mp-sheet-inner">
@@ -623,71 +645,107 @@ function MushafPage() {
     </article>
   );
 
+  /* ورقة وضع القراءة — من غير إطار ولا هوامش */
+  const rSheetFor = (n: number, primary: boolean) => (
+    <article key={n} className="mp-rsheet" style={sheetBox.w ? { width: sheetBox.w, height: sheetBox.h } : undefined}>
+      <div
+        className="mp-rzoom"
+        ref={primary ? frameRef : undefined}
+        style={zoomStyle}
+        onPointerDown={() => { if (zoomRef.current <= 1) startPress(); }}
+        onPointerUp={endPress}
+        onPointerLeave={endPress}
+        onPointerCancel={endPress}
+        onContextMenu={(e) => e.preventDefault()}
+        onTouchStart={onFrameTouchStart}
+        onTouchMove={onFrameTouchMove}
+        onTouchEnd={onFrameTouchEnd}
+        onClick={onSheetClick}
+        onDoubleClick={toggleZoom}
+      >
+        <PageImg
+          n={n}
+          turnDir={turnDir}
+          imgRef={primary ? imgRef : undefined}
+          onReady={() => { setImgOk(true); measure(); }}
+        />
+      </div>
+    </article>
+  );
+
   return (
-    <div className="mp-root flex h-[100dvh] flex-col overflow-hidden">
+    <div className={`mp-root flex h-[100dvh] flex-col overflow-hidden${reading ? " mp-read" : ""}`}>
       <style>{`@font-face{font-family:"UthmanicHafs";src:url("${FONT_URL2}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:"Amiri Quran";src:url("${FONT_URL}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}`}</style>
 
-      {/* الشريط الأخضر العلوي — بيختفي في وضع ملء الشاشة */}
-      {!(fs && uiHidden) && (
-      <header className="mp-top">
-        <div className="mp-top-weave" aria-hidden="true" />
-        <div className="mp-top-actions">
-          <button className="mp-round" onClick={toggleFs} aria-label={fs ? "خروج من ملء الشاشة" : "ملء الشاشة"}>
-            {fs ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-          </button>
-          <button className="mp-round" onClick={markHere} aria-label="احفظ مكاني">
-            <Bookmark className="h-4 w-4" />
-          </button>
-          <button className="mp-round" onClick={() => setListOpen(true)} aria-label="قائمة السور">
-            <Settings className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="mp-brand">
-          <img src={salatiLogo} alt="" className="mp-logo" />
-          <span className="mp-brand-ar">صلاتك</span>
-          <em>Salati</em>
-        </div>
-        <Link to="/" aria-label="رجوع" className="mp-round">
-          <ChevronLeft className="h-5 w-5" />
-        </Link>
-      </header>
+      {/* الشريط الأخضر العلوي — زي v17 بالظبط، وزرار «قراءة» هو مدخل الوضع الكبير */}
+      {!reading && (
+        <header className="mp-top">
+          <div className="mp-top-weave" aria-hidden="true" />
+          <div className="mp-top-actions">
+            <button className="mp-round mp-read-pill" onClick={enterReading} aria-label="وضع القراءة" title="وضع القراءة">
+              <Maximize2 className="h-4 w-4" />
+              <span>قراءة</span>
+            </button>
+            <button className="mp-round" onClick={markHere} aria-label="احفظ مكاني">
+              <Bookmark className="h-4 w-4" />
+            </button>
+            <button className="mp-round" onClick={() => setListOpen(true)} aria-label="قائمة السور">
+              <Settings className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="mp-brand">
+            <img src={salatiLogo} alt="" className="mp-logo" />
+            <span className="mp-brand-ar">صلاتك</span>
+            <em>Salati</em>
+          </div>
+          <Link to="/" aria-label="رجوع" className="mp-round">
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+        </header>
       )}
 
       {/* شريط الجزء | السورة | الصفحة */}
-      <div className="mp-infobar">
-        <span className="mp-ib-side">{`الجزء ${toAr(juzHere)} |`}</span>
-        <div className="mp-medallion">
-          <Ornament />
-          <span>{surahHere}</span>
-          <Ornament flip />
+      {!reading && (
+        <div className="mp-infobar">
+          <span className="mp-ib-side">{`الجزء ${toAr(juzHere)} |`}</span>
+          <div className="mp-medallion">
+            <Ornament />
+            <span>{surahHere}</span>
+            <Ornament flip />
+          </div>
+          <span className="mp-ib-side">
+            {spread && leftPage != null ? `${toAr(rightPage)}–${toAr(leftPage)}` : `الصفحة ${toAr(page)}`}
+          </span>
         </div>
-        <span className="mp-ib-side">
-          {spread && leftPage != null ? `${toAr(rightPage)}–${toAr(leftPage)}` : `الصفحة ${toAr(page)}`}
-        </span>
-      </div>
+      )}
 
-      {restorable && restorable.page !== page && (
+      {!reading && restorable && restorable.page !== page && (
         <button className="mp-resume" onClick={() => { go(restorable.page); setRestorable(null); }}>
           <Bookmark className="h-3.5 w-3.5" />
           أكمل من حيث وقفت — صفحة {toAr(restorable.page)}
         </button>
       )}
 
-      {/* الورقة — صفحة واحدة أو صفحتين في السبريد */}
+      {/* الصفحة — بإطار في الوضع العادي، ومالية الشاشة في وضع القراءة */}
       <main className="mp-stage" ref={stageRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <div
-          className="mp-spread"
-          dir={spread ? "rtl" : "ltr"}
-          onClick={() => { if (fsRef.current) setUiHidden((v) => !v); }}
-        >
-          {failed && <div className="mp-error">النص مش متحمّل. افتح الصفحة والنت شغال مرة واحدة، وبعدها بتشتغل أوفلاين.</div>}
-          {!quran && !failed && <div className="mp-loading">بيتفتح المصحف…</div>}
-          {current && sheetFor(rightPage, true)}
-          {current && leftPage != null && sheetFor(leftPage, false)}
-        </div>
+        {reading ? (
+          <div className="mp-pages" dir={spread ? "rtl" : "ltr"}>
+            {failed && <div className="mp-error">النص مش متحمّل. افتح الصفحة والنت شغال مرة واحدة، وبعدها بتشتغل أوفلاين.</div>}
+            {!quran && !failed && <div className="mp-loading">بيتفتح المصحف…</div>}
+            {current && rSheetFor(rightPage, true)}
+            {current && leftPage != null && rSheetFor(leftPage, false)}
+          </div>
+        ) : (
+          <div className="mp-spread" dir={spread ? "rtl" : "ltr"}>
+            {failed && <div className="mp-error">النص مش متحمّل. افتح الصفحة والنت شغال مرة واحدة، وبعدها بتشتغل أوفلاين.</div>}
+            {!quran && !failed && <div className="mp-loading">بيتفتح المصحف…</div>}
+            {current && sheetFor(rightPage, true)}
+            {current && leftPage != null && sheetFor(leftPage, false)}
+          </div>
+        )}
 
         {/* التنقل — اللي بعدها على الشمال، اللي قبلها على اليمين */}
-        {!(fs && uiHidden) && (
+        {!reading && (
           <div className="mp-nav" ref={navRef}>
             <button className="mp-page-btn" onClick={() => go(page + (spread ? 2 : 1))} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
               <ChevronLeft className="h-4 w-4" />
@@ -718,6 +776,52 @@ function MushafPage() {
         )}
       </main>
 
+      {/* أدوات وضع القراءة: طبقة عايمة فوق الصورة، دوسة على الصفحة تطلّعها وتخفيها */}
+      {reading && tools && (
+        <>
+          <div className="mp-ov mp-ov-top">
+            <button className="mp-ov-btn" onClick={exitReading} aria-label="خروج من وضع القراءة">
+              <Minimize2 className="h-5 w-5" />
+            </button>
+            <span className="mp-ov-label">
+              {surahHere} · {pageLabel}
+            </span>
+            <div className="mp-ov-actions">
+              <button className="mp-ov-btn" onClick={() => applyZoom(zoom - 0.5)} disabled={zoom <= 1.001} aria-label="تصغير الصفحة">
+                <ZoomOut className="h-4 w-4" />
+              </button>
+              <button className="mp-ov-btn" onClick={() => applyZoom(zoom + 0.5)} disabled={zoom >= maxZoom - 0.001} aria-label="تكبير الصفحة">
+                <ZoomIn className="h-4 w-4" />
+              </button>
+              <button className="mp-ov-btn" onClick={markHere} aria-label="احفظ مكاني">
+                <Bookmark className="h-4 w-4" />
+              </button>
+              <button className="mp-ov-btn" onClick={() => setListOpen(true)} aria-label="قائمة السور">
+                <Settings className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mp-ov mp-ov-bottom">
+            <button className="mp-ov-btn" onClick={() => go(page - (spread ? 2 : 1))} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <div className="mp-progress" aria-hidden="true">
+              <i style={{ width: `${(page / 604) * 100}%` }} />
+            </div>
+            <button className="mp-ov-btn" onClick={() => go(page + (spread ? 2 : 1))} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          </div>
+
+          {restorable && restorable.page !== page && (
+            <button className="mp-resume mp-resume-ov" onClick={() => { go(restorable.page); setRestorable(null); }}>
+              <Bookmark className="h-3.5 w-3.5" />
+              أكمل من حيث وقفت — صفحة {toAr(restorable.page)}
+            </button>
+          )}
+        </>
+      )}
 
       {savedFlash && <div className="mp-toast">تم حفظ مكانك — صفحة {toAr(page)}</div>}
 
