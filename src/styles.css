@@ -1398,3 +1398,17 @@ html:not(.ramadan) body {
 
 /* الصفحة ظاهرة بمجرد ما تحمّل — بدون ترانزيشن أوباسيتي ممكن يعلّقها شفافة */
 .mp-page-img { opacity: 0; transition: none; }
+
+/* ===== v17: سبريد صفحتين + ملء الشاشة ===== */
+.mp-spread {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.mp-spread .mp-sheet { flex: 0 0 auto; }
+.mp-stage { grid-template-columns: 1fr; justify-items: stretch; }

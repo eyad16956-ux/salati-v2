@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bookmark, Check, ChevronLeft, ChevronRight, Settings, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Bookmark, Check, ChevronLeft, ChevronRight, Settings, X, ZoomIn, ZoomOut, Maximize2, Minimize2 } from "lucide-react";
 import { assetUrl } from "@/lib/api";
 import { getSettings, setSettings } from "@/lib/storage";
 import salatiLogo from "@/assets/salati-logo.png";
@@ -44,6 +44,43 @@ function readMark(): Mark | null {
   }
 }
 
+/* صورة صفحة واحدة بحالة تحميل مستقلة (الصفحة ممكن تبقى صفحتين في السبريد) */
+function PageImg({
+  n,
+  turnDir,
+  imgRef,
+  onReady,
+}: {
+  n: number;
+  turnDir: string;
+  imgRef?: React.RefObject<HTMLImageElement | null>;
+  onReady: () => void;
+}) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    setOk(false);
+  }, [n]);
+  return (
+    <>
+      <img
+        key={n}
+        ref={imgRef}
+        className={`mp-page-img mp-in-${turnDir}`}
+        style={{ opacity: ok ? 1 : 0 }}
+        src={pageImg(n)}
+        alt={`صفحة ${toAr(n)} من المصحف`}
+        draggable={false}
+        onLoad={() => {
+          setOk(true);
+          onReady();
+        }}
+        onError={() => setOk(false)}
+      />
+      {!ok && <div className="mp-img-wait">بتفتح الصفحة…</div>}
+    </>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /*  الصفحة                                                             */
 /* ------------------------------------------------------------------ */
@@ -54,6 +91,15 @@ function MushafPage() {
   const [imgOk, setImgOk] = useState(false);
   const [sheetBox, setSheetBox] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const navRef = useRef<HTMLDivElement | null>(null);
+
+  /* ===== ملء الشاشة + سبريد صفحتين (v17) ===== */
+  const [fs, setFs] = useState(false);              // وضع ملء الشاشة
+  const [uiHidden, setUiHidden] = useState(false);  // الأدوات مخفية
+  const [spread, setSpread] = useState(false);      // صفحتين جنب بعض
+  const fsRef = useRef(false);
+  const spreadRef = useRef(false);
+  fsRef.current = fs;
+  spreadRef.current = spread;
 
   /* ===== التكبير (v15) ===== */
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -128,8 +174,10 @@ function MushafPage() {
 
   const go = useCallback((next: number) => {
     setImgOk(false);
+    let target = next;
+    if (spreadRef.current && target % 2 === 0) target -= 1; // السبريد بيبدأ بصفحة فردية
     setPage((p) => {
-      const n = Math.min(604, Math.max(1, next));
+      const n = Math.min(604, Math.max(1, target));
       if (n !== p) {
         try {
           const first = quranRef.current?.pages[n - 1]?.first;
@@ -147,6 +195,45 @@ function MushafPage() {
     setPan({ x: 0, y: 0 });
     pinchRef.current = null;
     dragRef.current = null;
+  }, []);
+
+  /* ملء الشاشة: الأساس CSS (100dvh + إخفاء الأدوات) عشان يشتغل على iOS،
+     والـFullscreen API تحسين لو المتصفح بيدعمه. */
+  const exitFs = () => {
+    setFs(false);
+    setUiHidden(false);
+    try {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    } catch {
+      /* iOS: مفيش API — بنرجع بالـCSS */
+    }
+  };
+
+  const toggleFs = () => {
+    if (fs) {
+      exitFs();
+      return;
+    }
+    setFs(true);
+    setUiHidden(true);
+    try {
+      const el = document.documentElement as HTMLElement & { requestFullscreen?: () => Promise<void> };
+      if (el.requestFullscreen) void el.requestFullscreen().catch(() => {});
+    } catch {
+      /* iOS Safari: بنكمل بالـCSS */
+    }
+  };
+
+  /* لو المستخدم خرج من ملء الشاشة بتاع المتصفح (Esc) نرجّع الأدوات */
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement) {
+        setFs(false);
+        setUiHidden(false);
+      }
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
   const toggleDark = () => {
@@ -184,7 +271,8 @@ function MushafPage() {
     const dy = t.clientY - s.y;
     if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
     /* v15: القلب لشمال — السحب لشمال = الصفحة اللي بعدها */
-    go(dx < 0 ? page + 1 : page - 1);
+    const step = spreadRef.current ? 2 : 1;
+    go(dx < 0 ? page + step : page - step);
   };
 
   /* ===== التكبير: pinch + دبل تاب + ctrl+scroll + أزرار ===== */
@@ -331,12 +419,30 @@ function MushafPage() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") go(page + 1);
-      if (e.key === "ArrowRight") go(page - 1);
+      const step = spreadRef.current ? 2 : 1;
+      if (e.key === "ArrowLeft") go(page + step);
+      if (e.key === "ArrowRight") go(page - step);
+      if (e.key === "Escape" && fsRef.current) exitFs();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [go, page]);
+
+  /* سبريد صفحتين: landscape وواسع كفاية (تابلت/ديسكتوب) — الموبايل بالعرض صفحة واحدة */
+  useEffect(() => {
+    const calc = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      setSpread(w >= 900 && h >= 600 && w > h);
+    };
+    calc();
+    window.addEventListener("resize", calc);
+    window.addEventListener("orientationchange", calc);
+    return () => {
+      window.removeEventListener("resize", calc);
+      window.removeEventListener("orientationchange", calc);
+    };
+  }, []);
 
   /* الورقة بمقاس الصفحة نفسها (١٠٨٠:١٧٤٧) — تكبر لحد أطول ارتفاع متاح */
   useEffect(() => {
@@ -351,9 +457,15 @@ function MushafPage() {
       const availH = el.clientHeight - padY - navH;
       const availW = el.clientWidth - padX;
       if (availH <= 0 || availW <= 0) return;
+      const GAP = 14;
       let h = availH;
       let w = h * RATIO;
-      if (w > availW) {
+      if (spreadRef.current) {
+        if (w * 2 + GAP > availW) {
+          w = (availW - GAP) / 2;
+          h = w / RATIO;
+        }
+      } else if (w > availW) {
         w = availW;
         h = w / RATIO;
       }
@@ -371,7 +483,7 @@ function MushafPage() {
       window.clearTimeout(t);
       window.removeEventListener("resize", fit);
     };
-  }, []);
+  }, [spread]);
 
   /* الصفحات اللي حوالينا بتتحمّل مقدّمًا عشان التقليب يبقى سلس */
   useEffect(() => {
@@ -470,14 +582,59 @@ function MushafPage() {
   const surahHere = meta?.surah || (current ? nameOf(current.first[0]) : "");
   const juzHere = meta?.juz || current?.juz || 1;
 
+  const rightPage = spread ? (page % 2 === 0 ? Math.max(1, page - 1) : page) : page;
+  const leftPage = spread && rightPage + 1 <= 604 ? rightPage + 1 : null;
+
+  const zoomStyle =
+    zoom === 1 && pan.x === 0 && pan.y === 0
+      ? undefined
+      : { transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`, willChange: "transform" as const };
+
+  const sheetFor = (n: number, primary: boolean) => (
+    <article key={n} className="mp-sheet" style={sheetBox.w ? { width: sheetBox.w, height: sheetBox.h } : undefined}>
+      <div className="mp-sheet-inner">
+        <i className="mp-corner mp-c1" aria-hidden="true" />
+        <i className="mp-corner mp-c2" aria-hidden="true" />
+        <i className="mp-corner mp-c3" aria-hidden="true" />
+        <i className="mp-corner mp-c4" aria-hidden="true" />
+        <div
+          className="mp-frame"
+          ref={primary ? frameRef : undefined}
+          onPointerDown={() => { if (zoomRef.current <= 1) startPress(); }}
+          onPointerUp={endPress}
+          onPointerLeave={endPress}
+          onPointerCancel={endPress}
+          onContextMenu={(e) => e.preventDefault()}
+          onTouchStart={onFrameTouchStart}
+          onTouchMove={onFrameTouchMove}
+          onTouchEnd={onFrameTouchEnd}
+          onDoubleClick={toggleZoom}
+        >
+          <div className="mp-zoom" style={zoomStyle}>
+            <PageImg
+              n={n}
+              turnDir={turnDir}
+              imgRef={primary ? imgRef : undefined}
+              onReady={() => { setImgOk(true); measure(); }}
+            />
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+
   return (
     <div className="mp-root flex h-[100dvh] flex-col overflow-hidden">
       <style>{`@font-face{font-family:"UthmanicHafs";src:url("${FONT_URL2}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:"Amiri Quran";src:url("${FONT_URL}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}`}</style>
 
-      {/* الشريط الأخضر العلوي */}
+      {/* الشريط الأخضر العلوي — بيختفي في وضع ملء الشاشة */}
+      {!(fs && uiHidden) && (
       <header className="mp-top">
         <div className="mp-top-weave" aria-hidden="true" />
         <div className="mp-top-actions">
+          <button className="mp-round" onClick={toggleFs} aria-label={fs ? "خروج من ملء الشاشة" : "ملء الشاشة"}>
+            {fs ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+          </button>
           <button className="mp-round" onClick={markHere} aria-label="احفظ مكاني">
             <Bookmark className="h-4 w-4" />
           </button>
@@ -494,6 +651,7 @@ function MushafPage() {
           <ChevronLeft className="h-5 w-5" />
         </Link>
       </header>
+      )}
 
       {/* شريط الجزء | السورة | الصفحة */}
       <div className="mp-infobar">
@@ -503,7 +661,9 @@ function MushafPage() {
           <span>{surahHere}</span>
           <Ornament flip />
         </div>
-        <span className="mp-ib-side">الصفحة {toAr(page)}</span>
+        <span className="mp-ib-side">
+          {spread && leftPage != null ? `${toAr(rightPage)}–${toAr(leftPage)}` : `الصفحة ${toAr(page)}`}
+        </span>
       </div>
 
       {restorable && restorable.page !== page && (
@@ -513,88 +673,49 @@ function MushafPage() {
         </button>
       )}
 
-      {/* الورقة */}
+      {/* الورقة — صفحة واحدة أو صفحتين في السبريد */}
       <main className="mp-stage" ref={stageRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {failed && <div className="mp-error">النص مش متحمّل. افتح الصفحة والنت شغال مرة واحدة، وبعدها بتشتغل أوفلاين.</div>}
-        {!quran && !failed && <div className="mp-loading">بيتفتح المصحف…</div>}
-
-        {current && (
-          <article className="mp-sheet" style={sheetBox.w ? { width: sheetBox.w, height: sheetBox.h } : undefined}>
-            <div className="mp-sheet-inner">
-              <i className="mp-corner mp-c1" aria-hidden="true" />
-              <i className="mp-corner mp-c2" aria-hidden="true" />
-              <i className="mp-corner mp-c3" aria-hidden="true" />
-              <i className="mp-corner mp-c4" aria-hidden="true" />
-              <div
-                className="mp-frame"
-                ref={frameRef}
-                onPointerDown={() => { if (zoomRef.current <= 1) startPress(); }}
-                onPointerUp={endPress}
-                onPointerLeave={endPress}
-                onPointerCancel={endPress}
-                onContextMenu={(e) => e.preventDefault()}
-                onTouchStart={onFrameTouchStart}
-                onTouchMove={onFrameTouchMove}
-                onTouchEnd={onFrameTouchEnd}
-                onDoubleClick={toggleZoom}
-              >
-                <div
-                  className="mp-zoom"
-                  style={
-                    zoom === 1 && pan.x === 0 && pan.y === 0
-                      ? undefined
-                      : {
-                          transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
-                          willChange: "transform",
-                        }
-                  }
-                >
-                  <img
-                    key={page}
-                    ref={imgRef}
-                    className={`mp-page-img mp-in-${turnDir}`}
-                    style={{ opacity: imgOk ? 1 : 0 }}
-                    src={pageImg(page)}
-                    alt={`صفحة ${toAr(page)} من المصحف`}
-                    draggable={false}
-                    onLoad={() => { setImgOk(true); measure(); }}
-                    onError={() => setImgOk(false)}
-                  />
-                </div>
-                {!imgOk && <div className="mp-img-wait">بتفتح الصفحة…</div>}
-              </div>
-            </div>
-          </article>
-        )}
-
-        {/* التنقل — الاتجاه الجديد: اللي بعدها على اليمين، اللي قبلها على الشمال */}
-        <div className="mp-nav" ref={navRef}>
-          <button className="mp-page-btn" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <div className="mp-progress" aria-hidden="true">
-            <i style={{ width: `${(page / 604) * 100}%` }} />
-          </div>
-          <button className="mp-page-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
-            <ChevronRight className="h-4 w-4" />
-          </button>
-          <button
-            className="mp-page-btn mp-zoom-btn"
-            onClick={() => applyZoom(zoom - 0.5)}
-            disabled={zoom <= 1.001}
-            aria-label="تصغير الصفحة"
-          >
-            <ZoomOut className="h-4 w-4" />
-          </button>
-          <button
-            className="mp-page-btn mp-zoom-btn"
-            onClick={() => applyZoom(zoom + 0.5)}
-            disabled={zoom >= maxZoom - 0.001}
-            aria-label="تكبير الصفحة"
-          >
-            <ZoomIn className="h-4 w-4" />
-          </button>
+        <div
+          className="mp-spread"
+          dir={spread ? "rtl" : "ltr"}
+          onClick={() => { if (fsRef.current) setUiHidden((v) => !v); }}
+        >
+          {failed && <div className="mp-error">النص مش متحمّل. افتح الصفحة والنت شغال مرة واحدة، وبعدها بتشتغل أوفلاين.</div>}
+          {!quran && !failed && <div className="mp-loading">بيتفتح المصحف…</div>}
+          {current && sheetFor(rightPage, true)}
+          {current && leftPage != null && sheetFor(leftPage, false)}
         </div>
+
+        {/* التنقل — اللي بعدها على الشمال، اللي قبلها على اليمين */}
+        {!(fs && uiHidden) && (
+          <div className="mp-nav" ref={navRef}>
+            <button className="mp-page-btn" onClick={() => go(page + (spread ? 2 : 1))} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <div className="mp-progress" aria-hidden="true">
+              <i style={{ width: `${(page / 604) * 100}%` }} />
+            </div>
+            <button className="mp-page-btn" onClick={() => go(page - (spread ? 2 : 1))} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <button
+              className="mp-page-btn mp-zoom-btn"
+              onClick={() => applyZoom(zoom - 0.5)}
+              disabled={zoom <= 1.001}
+              aria-label="تصغير الصفحة"
+            >
+              <ZoomOut className="h-4 w-4" />
+            </button>
+            <button
+              className="mp-page-btn mp-zoom-btn"
+              onClick={() => applyZoom(zoom + 0.5)}
+              disabled={zoom >= maxZoom - 0.001}
+              aria-label="تكبير الصفحة"
+            >
+              <ZoomIn className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </main>
 
 
