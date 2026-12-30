@@ -1341,3 +1341,35 @@ html:not(.ramadan) body {
 /* منطقة الصفحة عاجية في الوضعين — مفيش فراغ غامق حوالين الورق */
 .mp-stage { background: #F8F2E5; }
 .dark .mp-stage { background: #F8F2E5; }
+
+/* ===== v14: بدون بانل سفلي + الإطار واخد الارتفاع + القلب لليمين ===== */
+.mp-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  align-items: center;
+  padding: 10px 10px 6px;
+}
+.mp-nav {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: 42px;
+  display: flex;
+  direction: ltr;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 4px 2px;
+}
+.mp-page-btn { width: 32px; height: 32px; }
+.mp-progress { background: rgba(9, 46, 35, 0.16); }
+.dark .mp-progress { background: rgba(243, 233, 210, 0.2); }
+
+@keyframes mp-in-next { from { transform: translateX(20px); } to { transform: translateX(0); } }
+@keyframes mp-in-prev { from { transform: translateX(-20px); } to { transform: translateX(0); } }
+.mp-page-img.mp-in-next { animation: mp-in-next 220ms ease-out both; }
+.mp-page-img.mp-in-prev { animation: mp-in-prev 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .mp-page-img.mp-in-next, .mp-page-img.mp-in-prev { animation: none; }
+}

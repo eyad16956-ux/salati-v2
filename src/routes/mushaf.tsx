@@ -53,6 +53,7 @@ function MushafPage() {
   const [manifest, setManifest] = useState<Record<number, { surah: string; juz: number }> | null>(null);
   const [imgOk, setImgOk] = useState(false);
   const [sheetBox, setSheetBox] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+  const navRef = useRef<HTMLDivElement | null>(null);
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(1);
   const [dark, setDarkState] = useState(false);
@@ -104,6 +105,11 @@ function MushafPage() {
     setMark(readMark());
   }, []);
 
+  /* اتجاه القلب: عشان الصفحة الجديدة تطلع من ناحية القلب */
+  const lastPage = useRef(page);
+  const turnDir = page >= lastPage.current ? "next" : "prev";
+  useEffect(() => { lastPage.current = page; }, [page]);
+
   const go = useCallback((next: number) => {
     setImgOk(false);
     setPage((p) => {
@@ -149,13 +155,14 @@ function MushafPage() {
     const dx = t.clientX - s.x;
     const dy = t.clientY - s.y;
     if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
-    go(dx < 0 ? page + 1 : page - 1);
+    /* v14: القلب لليمين — السحب لليمين = الصفحة اللي بعدها */
+    go(dx > 0 ? page + 1 : page - 1);
   };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") go(page + 1);
-      if (e.key === "ArrowRight") go(page - 1);
+      if (e.key === "ArrowRight") go(page + 1);
+      if (e.key === "ArrowLeft") go(page - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -170,7 +177,8 @@ function MushafPage() {
       const cs = window.getComputedStyle(el);
       const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
       const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-      const availH = el.clientHeight - padY;
+      const navH = navRef.current?.offsetHeight ?? 0;
+      const availH = el.clientHeight - padY - navH;
       const availW = el.clientWidth - padX;
       if (availH <= 0 || availW <= 0) return;
       let h = availH;
@@ -358,7 +366,7 @@ function MushafPage() {
               >
                 <img
                   key={page}
-                  className={`mp-page-img ${imgOk ? "is-on" : ""}`}
+                  className={`mp-page-img mp-in-${turnDir} ${imgOk ? "is-on" : ""}`}
                   src={pageImg(page)}
                   alt={`صفحة ${toAr(page)} من المصحف`}
                   draggable={false}
@@ -370,29 +378,21 @@ function MushafPage() {
             </div>
           </article>
         )}
-      </main>
 
-      {/* تلال الجوامع تحت */}
-      <div className="mp-scene" aria-hidden="true">
-        <img
-          className="mp-scene-img"
-          src={assetUrl("mushaf-footer.webp")}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-        />
-        <div className="mp-nav">
-          <button className="mp-page-btn" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
+        {/* التنقل — الاتجاه الجديد: اللي بعدها على اليمين، اللي قبلها على الشمال */}
+        <div className="mp-nav" ref={navRef}>
+          <button className="mp-page-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
             <ChevronLeft className="h-4 w-4" />
           </button>
           <div className="mp-progress" aria-hidden="true">
             <i style={{ width: `${(page / 604) * 100}%` }} />
           </div>
-          <button className="mp-page-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
+          <button className="mp-page-btn" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-      </div>
+      </main>
+
 
       {savedFlash && <div className="mp-toast">تم حفظ مكانك — صفحة {toAr(page)}</div>}
 
