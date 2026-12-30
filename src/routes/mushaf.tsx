@@ -163,12 +163,15 @@ function MushafPage() {
         const wanted = Number(new URLSearchParams(window.location.search).get("page"));
         if (wanted >= 1 && wanted <= 604) {
           setPage(wanted);
+          // الصفحة جت من الرابط: بنسجّلها كآخر صفحة عشان «ابدأ وردي» يبدأ منها
+          setWirdState(notePage(wanted));
           return;
         }
         const saved = readMark();
         if (saved && saved.page >= 1 && saved.page <= 604) {
           setPage(saved.page);
           setRestorable(saved);
+          setWirdState(notePage(saved.page));
         }
       })
       .catch(() => alive && setFailed(true));
@@ -615,7 +618,7 @@ function MushafPage() {
 
   /* ===== وردي: الإعدادات والتنبيه ===== */
   const startWird = (n: number) => {
-    const w = setWirdPerDay(n);
+    const w = setWirdPerDay(n, pageRef.current || page);
     setWirdState(w);
     setWirdEdit(false);
     setWirdOpen(false);

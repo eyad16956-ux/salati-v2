@@ -84,12 +84,18 @@ export function setWird(s: WirdState): WirdState {
   return s;
 }
 
-/** بيحدد الورد: عدد الصفحات، والبداية من الصفحة اللي واقف عندها. */
-export function setWirdPerDay(perDay: number): WirdState {
+/**
+ * بيحدد الورد: عدد الصفحات، والبداية من الصفحة اللي واقف عندها.
+ * fromPage: الصفحة اللي على الشاشة دلوقتي — بتتغلب على lastPage عشان لو الصفحة
+ * جت من ?page= أو من الراوت قبل أي تقليب، الورد ما يبدأش من صفحة ١.
+ */
+export function setWirdPerDay(perDay: number, fromPage?: number): WirdState {
   const s = getWird();
   const n = clamp(Math.round(Number(perDay) || 0), 0, TOTAL_PAGES);
   s.perDay = n;
   if (n > 0) {
+    const here = clamp(Math.round(Number(fromPage) || 0), 0, TOTAL_PAGES);
+    if (here > 0) s.lastPage = here;
     s.start = s.lastPage;
     s.pages = Math.min(s.pages, n);
   }
