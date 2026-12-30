@@ -6,6 +6,7 @@ import {
   endpointId,
   listSubs,
   normalizePrayers,
+  normalizeWird,
   readSub,
   validSubscription,
   writeSub,
@@ -56,6 +57,7 @@ export async function handleSubscribe(request, env, cors) {
     // Kept for parity with the old client payload; the schedule uses `prayers`.
     reminder_minutes: Math.max(0, Math.min(60, num(body.reminder_minutes, existing?.reminder_minutes ?? 0))),
     athan_enabled: body.athan_enabled !== false,
+    wird: normalizeWird(body.wird, existing?.wird),
     last_sent: existing?.last_sent || null,
     created_at: existing?.created_at || new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -97,11 +99,12 @@ export async function handleSettings(request, env, cors) {
   const next = {
     ...existing,
     prayers: normalizePrayers(body.prayers ?? existing.prayers, true),
+    wird: body.wird === undefined ? existing.wird : normalizeWird(body.wird, existing.wird),
     language: body.language === "en" ? "en" : body.language === "ar" ? "ar" : existing.language,
     updated_at: new Date().toISOString(),
   };
   await writeSub(env, id, next);
-  return json({ ok: true, prayers: next.prayers }, cors);
+  return json({ ok: true, prayers: next.prayers, wird: next.wird }, cors);
 }
 
 /** POST /api/public/push/test — send one notification now. */

@@ -114,6 +114,11 @@ async function pushRequest(path: string, body: unknown, method: "POST" | "DELETE
   }
 }
 
+export interface WirdReminder {
+  enabled: boolean;
+  time: string | null;
+}
+
 export async function subscribeToPush(opts: {
   latitude: number;
   longitude: number;
@@ -122,6 +127,8 @@ export async function subscribeToPush(opts: {
   athanEnabled: boolean;
   language: "ar" | "en";
   prayers?: PrayerPrefs;
+  /** تنبيه «وردي» اليومي — بيتبعت للسيرفر عشان يوصل والتطبيق مقفول */
+  wird?: WirdReminder;
 }): Promise<{ ok: boolean; error?: string }> {
   if (!pushSupported()) return { ok: false, error: "unsupported" };
 
@@ -176,6 +183,7 @@ export async function subscribeToPush(opts: {
     athan_enabled: opts.athanEnabled,
     language: opts.language,
     prayers: opts.prayers ?? loadPrayerPrefs(),
+    wird: opts.wird ?? { enabled: false, time: null },
   });
   if (!r.ok) return { ok: false, error: r.json?.error || "server error" };
   return { ok: true };
@@ -188,6 +196,20 @@ export async function updatePushSettings(prefs: PrayerPrefs, language: "ar" | "e
     endpoint: sub.endpoint,
     prayers: prefs,
     language,
+  });
+  return r.ok;
+}
+
+/**
+ * بيحدّث تنبيه «وردي» على السيرفر (وقت + تشغيل/إيقاف) من غير ما يلمس الصلوات.
+ * بيرجع false لو مفيش اشتراك push — ساعتها التنبيه بيشتغل جوه التطبيق بس.
+ */
+export async function updateWirdReminder(wird: WirdReminder): Promise<boolean> {
+  const sub = await getExistingPushSubscription();
+  if (!sub) return false;
+  const r = await pushRequest("/api/public/push/settings", {
+    endpoint: sub.endpoint,
+    wird,
   });
   return r.ok;
 }

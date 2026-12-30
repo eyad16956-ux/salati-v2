@@ -1,5 +1,5 @@
 import { getVapid, sendPush } from "./vapid-store.js";
-import { prayerNotification } from "./notify.js";
+import { prayerNotification, wirdNotification } from "./notify.js";
 import { PRAYERS, getMonthTimings, localParts, toHM, toMinutes } from "./prayer.js";
 import { deleteSub, listSubs, writeSub } from "./subs.js";
 
@@ -26,6 +26,7 @@ async function processSub(env, vapid, id, record, now) {
   const sent = record.last_sent && record.last_sent.dateKey === local.dateKey ? { ...record.last_sent.prayers } : {};
   const newlySent = [];
   let changed = false;
+  let sentWirdAt = null;
 
   for (const prayer of PRAYERS) {
     const cfg = record.prayers?.[prayer] || { enabled: true, offset: 0 };
@@ -61,10 +62,37 @@ async function processSub(env, vapid, id, record, now) {
     }
   }
 
+  // تنبيه «وردي» اليومي في الوقت اللي اختاره
+  const wird = record.wird;
+  if (wird?.enabled && wird.time) {
+    const target = toMinutes(wird.time);
+    const delta = target === null ? -1 : local.minutesOfDay - target;
+    const sentWird =
+      record.last_sent && record.last_sent.dateKey === local.dateKey ? record.last_sent.wird : null;
+    if (delta >= 0 && delta < GRACE_MINUTES && !sentWird) {
+      try {
+        const status = await sendPush(
+          vapid,
+          { endpoint: record.endpoint, keys: record.keys },
+          wirdNotification(env, { language: record.language }),
+        );
+        if (status === 404 || status === 410) {
+          await deleteSub(env, id);
+          return { removed: true, wird: true };
+        }
+        sentWirdAt = toHM(target);
+        changed = true;
+        newlySent.push("wird");
+      } catch (err) {
+        console.error("[cron] wird push failed:", String(err?.message || err).slice(0, 200));
+      }
+    }
+  }
+
   if (changed) {
     await writeSub(env, id, {
       ...record,
-      last_sent: { dateKey: local.dateKey, prayers: sent },
+      last_sent: { dateKey: local.dateKey, prayers: sent, wird: sentWirdAt ?? (record.last_sent?.dateKey === local.dateKey ? record.last_sent.wird : null) },
       updated_at: new Date().toISOString(),
     });
   }

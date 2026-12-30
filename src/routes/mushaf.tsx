@@ -1,8 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bookmark, Check, ChevronLeft, ChevronRight, Settings, X, ZoomIn, ZoomOut, Maximize2, Minimize2 } from "lucide-react";
+import { Bookmark, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, Settings, X, ZoomIn, ZoomOut, Maximize2, Minimize2 } from "lucide-react";
 import { assetUrl } from "@/lib/api";
-import { getSettings, setSettings } from "@/lib/storage";
+import { getSavedLocation, getSettings, setSettings } from "@/lib/storage";
+import {
+  TOTAL_PAGES, daysToKhatma, getWird, khatmaPct, markWirdDone, notePage, noteTurn,
+  pagesLeftToday, setWirdPerDay, setWirdReminder, stopWird, todayPct, wirdDoneToday,
+  type WirdState,
+} from "@/lib/wird";
+import {
+  getExistingPushSubscription, loadPrayerPrefs, subscribeToPush, updateWirdReminder,
+} from "@/lib/push";
+import { notificationPermission } from "@/lib/notify";
 import salatiLogo from "@/assets/salati-logo.png";
 
 export const Route = createFileRoute("/mushaf")({
@@ -131,6 +140,17 @@ function MushafPage() {
   const quranRef = useRef<Quran | null>(null);
   const [savedFlash, setSavedFlash] = useState(false);
 
+  /* ===== وردي (v20): ورد يومي + شريط تقدم + تنبيه ===== */
+  const [wird, setWirdState] = useState<WirdState | null>(null);
+  const [wirdOpen, setWirdOpen] = useState(false);
+  const [wirdEdit, setWirdEdit] = useState(false);
+  const [wirdPick, setWirdPick] = useState("");
+  const [reminderMsg, setReminderMsg] = useState<string | null>(null);
+  const [wirdFlash, setWirdFlash] = useState(false);
+  const wirdRef = useRef<WirdState | null>(null);
+  wirdRef.current = wird;
+  const pageRef = useRef(1);
+
   /* المصحف جوه التطبيق: بيتحمّل مرة واحدة وبيتخزن في الكاش للعمل بلا نت */
   useEffect(() => {
     let alive = true;
@@ -167,31 +187,41 @@ function MushafPage() {
       /* لا شيء */
     }
     setMark(readMark());
+    setWirdState(getWird());
   }, []);
 
   /* اتجاه القلب: عشان الصفحة الجديدة تطلع من ناحية القلب */
   const lastPage = useRef(page);
   const turnDir = page >= lastPage.current ? "next" : "prev";
-  useEffect(() => { lastPage.current = page; }, [page]);
+  useEffect(() => { lastPage.current = page; pageRef.current = page; }, [page]);
 
   const go = useCallback((next: number) => {
     setImgOk(false);
     let target = next;
     if (spreadRef.current && target % 2 === 0) target -= 1; // السبريد بيبدأ بصفحة فردية
-    setPage((p) => {
-      const n = Math.min(604, Math.max(1, target));
-      if (n !== p) {
-        try {
-          const first = quranRef.current?.pages[n - 1]?.first;
-          const data = { page: n, surah: first?.[0] ?? 0, ayah: first?.[1] ?? 0 };
-          localStorage.setItem(MARK_KEY, JSON.stringify(data));
-          setMark(data as Mark);
-        } catch {
-          /* لا شيء */
-        }
+    const from = pageRef.current;
+    const n = Math.min(604, Math.max(1, target));
+    setPage(n);
+    if (n !== from) {
+      try {
+        const first = quranRef.current?.pages[n - 1]?.first;
+        const data = { page: n, surah: first?.[0] ?? 0, ayah: first?.[1] ?? 0 };
+        localStorage.setItem(MARK_KEY, JSON.stringify(data));
+        setMark(data as Mark);
+      } catch {
+        /* لا شيء */
       }
-      return n;
-    });
+      /* وردي: التقليب لقدّام بس هو اللي بيتحسب (خطوة أو خطوتين في السبريد) */
+      const before = wirdRef.current ?? getWird();
+      const step = n - from;
+      if (step > 0 && step <= 2) noteTurn(step);
+      const after = notePage(n);
+      setWirdState(after);
+      if (!wirdDoneToday(before) && wirdDoneToday(after)) {
+        setWirdFlash(true);
+        window.setTimeout(() => setWirdFlash(false), 2200);
+      }
+    }
     setPicked(null);
     setZoom(1);
     setPan({ x: 0, y: 0 });
@@ -583,6 +613,58 @@ function MushafPage() {
     window.setTimeout(() => setSavedFlash(false), 1600);
   };
 
+  /* ===== وردي: الإعدادات والتنبيه ===== */
+  const startWird = (n: number) => {
+    const w = setWirdPerDay(n);
+    setWirdState(w);
+    setWirdEdit(false);
+    setWirdOpen(false);
+    go(w.start);
+  };
+
+  const openWird = () => {
+    const w = wird ?? getWird();
+    setWirdPick(w.perDay ? String(w.perDay) : "");
+    setWirdEdit(!w.perDay);
+    setReminderMsg(null);
+    setWirdOpen(true);
+  };
+
+  const applyReminder = async (on: boolean, at: string | null) => {
+    const w = setWirdReminder(on, at);
+    setWirdState(w);
+    if (!on) {
+      setReminderMsg("التنبيه اتقفل.");
+      void updateWirdReminder({ enabled: false, time: null });
+      return;
+    }
+    try {
+      const existing = await getExistingPushSubscription();
+      if (existing) {
+        const ok = await updateWirdReminder({ enabled: true, time: w.remindAt });
+        setReminderMsg(ok ? "التنبيه متظبط — هيوصلك والتطبيق مقفول." : "التنبيه محفوظ على الجهاز، وهيوصل وانت فاتح التطبيق.");
+        return;
+      }
+      const loc = getSavedLocation() ?? { lat: 30.0444, lon: 31.2357 };
+      const st = getSettings();
+      const r = await subscribeToPush({
+        latitude: loc.lat,
+        longitude: loc.lon,
+        calcMethod: st.method,
+        reminderMinutes: st.reminderMinutes,
+        athanEnabled: st.athanSound,
+        language: st.lang,
+        prayers: loadPrayerPrefs(),
+        wird: { enabled: true, time: w.remindAt },
+      });
+      if (r.ok) setReminderMsg("التنبيه متظبط — هيوصلك والتطبيق مقفول.");
+      else if (notificationPermission() === "denied") setReminderMsg("الإشعارات مقفولة من إعدادات المتصفح — فعّلها عشان التنبيه يوصلك.");
+      else setReminderMsg("التنبيه محفوظ على الجهاز، وهيوصل وانت فاتح التطبيق.");
+    } catch {
+      setReminderMsg("التنبيه محفوظ على الجهاز.");
+    }
+  };
+
   const meta = manifest?.[page];
   const surahHere = meta?.surah || (current ? nameOf(current.first[0]) : "");
   const juzHere = meta?.juz || current?.juz || 1;
@@ -719,6 +801,33 @@ function MushafPage() {
         </div>
       )}
 
+      {/* وردي: الورد اليومي وتقدم الختمة — الشكل الافتراضي زي ما هو، ده سطر زيادة */}
+      {!reading && wird && (
+        <button
+          type="button"
+          className={`mp-wird${wirdDoneToday(wird) ? " is-done" : ""}`}
+          onClick={openWird}
+          aria-label="وردي"
+        >
+          <span className="mp-wird-tag"><BookOpen className="h-3.5 w-3.5" />وردي</span>
+          {wird.perDay > 0 ? (
+            <>
+              <span className="mp-wird-chip">
+                {wirdDoneToday(wird) && <CheckCircle2 className="h-3 w-3" />}
+                {wirdDoneToday(wird) ? "خلصت" : `${toAr(wird.pages)}/${toAr(wird.perDay)}`}
+              </span>
+              <span className="mp-wird-nums">{`${toAr(wird.read)} من ${toAr(TOTAL_PAGES)} · فاضل ${toAr(daysToKhatma(wird))} يوم للختمة`}</span>
+            </>
+          ) : (
+            <span className="mp-wird-nums">حدد وردك اليومي — ٤ أو ٨ أو ٢٠ صفحة</span>
+          )}
+          <ChevronRight className="mp-wird-arrow h-3.5 w-3.5" />
+          {wird.perDay > 0 && (
+            <i className="mp-wird-bar" aria-hidden="true"><b style={{ width: `${khatmaPct(wird)}%` }} /></i>
+          )}
+        </button>
+      )}
+
       {!reading && restorable && restorable.page !== page && (
         <button className="mp-resume" onClick={() => { go(restorable.page); setRestorable(null); }}>
           <Bookmark className="h-3.5 w-3.5" />
@@ -809,6 +918,9 @@ function MushafPage() {
             <div className="mp-progress" aria-hidden="true">
               <i style={{ width: `${(page / 604) * 100}%` }} />
             </div>
+            <button className="mp-ov-btn" onClick={openWird} aria-label="وردي">
+              <BookOpen className="h-4 w-4" />
+            </button>
             <button className="mp-ov-btn" onClick={() => go(page + (spread ? 2 : 1))} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -824,6 +936,126 @@ function MushafPage() {
       )}
 
       {savedFlash && <div className="mp-toast">تم حفظ مكانك — صفحة {toAr(page)}</div>}
+      {wirdFlash && <div className="mp-toast mp-toast-wird">خلصت ورد النهاردة ✓ — ربنا يتقبل</div>}
+
+      {/* ورقة «وردي»: تحديد الورد، التقدم، والتنبيه اليومي */}
+      {wirdOpen && wird && (
+        <div className="mp-sheet-back" onClick={() => setWirdOpen(false)}>
+          <div className="mp-wird-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="mp-sheet-head">
+              <span>وردي</span>
+              <button onClick={() => setWirdOpen(false)} aria-label="إغلاق">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mp-wird-body">
+              {!wird.perDay || wirdEdit ? (
+                <>
+                  <p className="mp-wird-q">كام صفحة في اليوم؟</p>
+                  <div className="mp-wird-presets">
+                    {[4, 8, 20].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={`mp-wird-preset${Number(wirdPick) === n ? " is-on" : ""}`}
+                        onClick={() => setWirdPick(String(n))}
+                      >
+                        <b>{toAr(n)}</b>
+                        <span>صفحات</span>
+                      </button>
+                    ))}
+                  </div>
+                  <label className="mp-wird-free">
+                    <span>أو عدد تاني</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={TOTAL_PAGES}
+                      inputMode="numeric"
+                      value={wirdPick}
+                      onChange={(e) => setWirdPick(e.target.value)}
+                      placeholder="١٢"
+                    />
+                  </label>
+                  <button
+                    className="mp-sheet-btn"
+                    disabled={!(Number(wirdPick) > 0)}
+                    onClick={() => {
+                      const n = Number(wirdPick);
+                      if (n > 0) startWird(n);
+                    }}
+                  >
+                    {wird.perDay > 0 ? "احفظ الورد" : "ابدأ وردي"}
+                  </button>
+                  <p className="mp-hint">
+                    الورد بيبدأ من صفحة {toAr(wird.lastPage)} اللي واقف عندها، وكل صفحة تقلبها لقدّام بتتحسب.
+                  </p>
+                  {wird.perDay > 0 && (
+                    <button className="mp-wird-link" onClick={() => setWirdEdit(false)}>رجوع</button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className={`mp-wird-today${wirdDoneToday(wird) ? " is-done" : ""}`}>
+                    <div className="mp-wird-row">
+                      <span className="mp-wird-k">النهاردة</span>
+                      <span className="mp-wird-v">{toAr(wird.pages)} من {toAr(wird.perDay)} صفحات</span>
+                      {wirdDoneToday(wird) ? (
+                        <span className="mp-wird-ok"><CheckCircle2 className="h-3.5 w-3.5" /> خلصت</span>
+                      ) : (
+                        <span className="mp-wird-left">فاضل {toAr(pagesLeftToday(wird))}</span>
+                      )}
+                    </div>
+                    <i className="mp-wird-track"><b style={{ width: `${todayPct(wird)}%` }} /></i>
+                  </div>
+
+                  <div className="mp-wird-khatma">
+                    <div className="mp-wird-row">
+                      <span className="mp-wird-k">الختمة</span>
+                      <span className="mp-wird-v">{toAr(wird.read)} من {toAr(TOTAL_PAGES)} صفحة</span>
+                      <span className="mp-wird-left">فاضل {toAr(daysToKhatma(wird))} يوم</span>
+                    </div>
+                    <i className="mp-wird-track"><b style={{ width: `${khatmaPct(wird)}%` }} /></i>
+                  </div>
+
+                  <button
+                    className="mp-sheet-btn"
+                    onClick={() => { go(wird.start); setWirdOpen(false); }}
+                  >
+                    {wirdDoneToday(wird) ? `اقرا زيادة من صفحة ${toAr(wird.start)}` : `كمّل وردي من صفحة ${toAr(wird.start)}`}
+                  </button>
+
+                  <div className="mp-wird-actions">
+                    {!wirdDoneToday(wird) && (
+                      <button onClick={() => setWirdState(markWirdDone())}>خلصت وردي</button>
+                    )}
+                    <button onClick={() => { setWirdPick(String(wird.perDay)); setWirdEdit(true); }}>غيّر العدد</button>
+                    <button onClick={() => { setWirdState(stopWird()); setWirdEdit(true); setWirdPick(""); }}>وقف الورد</button>
+                  </div>
+
+                  <div className="mp-wird-remind">
+                    <label className="mp-wird-toggle">
+                      <input
+                        type="checkbox"
+                        checked={wird.remindOn}
+                        onChange={(e) => void applyReminder(e.target.checked, wird.remindAt ?? "20:00")}
+                      />
+                      <span>تنبيه يومي</span>
+                    </label>
+                    <input
+                      type="time"
+                      className="mp-wird-time"
+                      value={wird.remindAt ?? "20:00"}
+                      onChange={(e) => void applyReminder(true, e.target.value)}
+                    />
+                  </div>
+                  <p className="mp-hint">{reminderMsg ?? "التنبيه بيوصلك حتى والتطبيق مقفول."}</p>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ورقة الآية عند الضغط المطوّل */}
       {picked && (

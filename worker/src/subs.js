@@ -1,6 +1,13 @@
 import { PRAYERS } from "./prayer.js";
 
 const SUB_PREFIX = "sub:";
+/**
+ * فهرس الاشتراكات: مصفوفة ids في مفتاح واحد.
+ * الـcron بيشتغل كل دقيقة، وlist() على الخطة المجانية ١٠٠٠ عملية في اليوم —
+ * يعني list() في كل دقيقة كان بيموت بعد ~١٦ ساعة. بنقرأ الفهرس بـget() واحدة
+ * (حدها ١٠٠ ألف قراءة في اليوم)، وبنعمل list() مرة واحدة بس لو الفهرس لسه مش موجود.
+ */
+const INDEX_KEY = "subs:index";
 
 /** Stable id from the endpoint, so re-subscribing overwrites the same record. */
 export async function endpointId(endpoint) {
@@ -31,31 +38,109 @@ export function normalizePrayers(input, fallbackEnabled = true) {
   return out;
 }
 
+/**
+ * تنبيه «وردي» اليومي: {enabled, time:"HH:mm"}. من غير وقت صالح مفيش تنبيه.
+ */
+export function normalizeWird(input, fallback = { enabled: false, time: null }) {
+  const v = input && typeof input === "object" ? input : null;
+  if (!v) return fallback;
+  const raw = typeof v.time === "string" ? v.time.trim() : "";
+  const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(raw) ? raw : fallback.time || null;
+  return { enabled: v.enabled !== false && !!time, time };
+}
+
+/* ----------------------------- فهرس الاشتراكات ----------------------------- */
+
+async function readIndex(env) {
+  try {
+    const raw = await env.SALATI_KV.get(INDEX_KEY, "json");
+    return Array.isArray(raw) ? raw.filter((x) => typeof x === "string" && x) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeIndex(env, ids) {
+  await env.SALATI_KV.put(INDEX_KEY, JSON.stringify([...new Set(ids)]));
+}
+
+/** Migration: list() مرة واحدة لبناء الفهرس، وبعد كده get() بس. */
+async function buildIndex(env) {
+  const ids = [];
+  let cursor;
+  do {
+    const page = await env.SALATI_KV.list({ prefix: SUB_PREFIX, cursor });
+    for (const key of page.keys) ids.push(key.name.slice(SUB_PREFIX.length));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  await writeIndex(env, ids);
+  return [...new Set(ids)];
+}
+
+/** ids الاشتراكات — من الفهرس، وبيتبني مرة واحدة لو مش موجود. */
+export async function listSubIds(env) {
+  const hit = await readIndex(env);
+  if (hit) return hit;
+  return buildIndex(env);
+}
+
+/** عدد الاشتراكات للـ/health — قراءة واحدة، من غير list(). */
+export async function countSubs(env) {
+  const ids = await readIndex(env);
+  return ids ? ids.length : 0;
+}
+
 export async function readSub(env, id) {
   return env.SALATI_KV.get(SUB_PREFIX + id, "json");
 }
 
 export async function writeSub(env, id, record) {
   await env.SALATI_KV.put(SUB_PREFIX + id, JSON.stringify(record));
+  const ids = await readIndex(env);
+  if (!ids) {
+    // أول اشتراك قبل أي cron: بنبني الفهرس مرة واحدة (list واحدة) وخلاص
+    await buildIndex(env);
+    return;
+  }
+  if (!ids.includes(id)) await writeIndex(env, [...ids, id]);
 }
 
 export async function deleteSub(env, id) {
   await env.SALATI_KV.delete(SUB_PREFIX + id);
+  const ids = await readIndex(env);
+  if (ids && ids.includes(id)) await writeIndex(env, ids.filter((x) => x !== id));
 }
 
+/**
+ * كل الاشتراكات: قراءة الفهرس + قراية لكل اشتراك. مفيش list() خالص بعد أول مرة.
+ * الـids اللي سجلها اتمسح بيتشالوا من الفهرس لوحدهم.
+ */
 export async function listSubs(env) {
+  const ids = await listSubIds(env);
   const out = [];
-  let cursor;
-  do {
-    const page = await env.SALATI_KV.list({ prefix: SUB_PREFIX, cursor });
-    for (const key of page.keys) {
-      const record = await env.SALATI_KV.get(key.name, "json");
-      if (record && record.endpoint && record.keys?.p256dh && record.keys?.auth) {
-        out.push({ id: key.name.slice(SUB_PREFIX.length), record });
-      }
+  const stale = [];
+  for (const id of ids) {
+    let record = null;
+    try {
+      record = await env.SALATI_KV.get(SUB_PREFIX + id, "json");
+    } catch {
+      record = null;
     }
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
+    if (!record) {
+      stale.push(id);
+      continue;
+    }
+    if (record.endpoint && record.keys?.p256dh && record.keys?.auth) out.push({ id, record });
+    else stale.push(id);
+  }
+  if (stale.length) {
+    const keep = ids.filter((id) => !stale.includes(id));
+    try {
+      await writeIndex(env, keep);
+    } catch {
+      /* الفهرس هيتنضف في الدورة الجاية */
+    }
+  }
   return out;
 }
 

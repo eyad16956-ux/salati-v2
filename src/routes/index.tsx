@@ -24,6 +24,7 @@ import { InstallCard } from "@/components/InstallCard";
 import { NextPrayerCard } from "@/components/NextPrayerCard";
 import { Crescent, IslamicOrnament, Lantern, RamadanArch } from "@/components/ramadan-art";
 import { ramadanSeason } from "@/lib/ramadan";
+import { daysToKhatma, getWird, todayPct, wirdDoneToday, worshipStreak, type WirdState } from "@/lib/wird";
 
 function GardenHomeCard({ log, lang }: { log: any; lang: "ar" | "en" }) {
   const { stage, pct, next } = stageProgress(growthPoints(log));
@@ -66,7 +67,7 @@ import {
 } from "@/lib/prayer";
 import {
   dayCompleted, getCachedTimes, getLog, getSavedLocation, getSettings,
-  saveLocation, setCachedTimes, setSettings as persistSettings, streak,
+  saveLocation, setCachedTimes, setSettings as persistSettings,
   togglePrayer, type Settings
 } from "@/lib/storage";
 import { DUAS, MOTIVATIONS, pickRandom, xpForLog, levelFromXp, type DuaItem } from "@/lib/motivation";
@@ -88,6 +89,69 @@ import {
 } from "@/lib/push";
 import { syncLog, scheduleLogPush, downloadLogFile, loadSyncMeta, logDayCount } from "@/lib/log-sync";
 import { scheduleStatsPush, pushMyStats } from "@/lib/social-stats";
+
+function WirdHomeCard({ lang }: { lang: "ar" | "en" }) {
+  const [w, setW] = useState<WirdState | null>(null);
+  useEffect(() => {
+    const refresh = () => setW(getWird());
+    refresh();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  if (!w) return null;
+  const ar = lang === "ar";
+  const done = wirdDoneToday(w);
+  const left = Math.max(0, w.perDay - w.pages);
+  return (
+    <Link
+      to="/mushaf"
+      className="relative z-10 mb-4 flex items-center gap-3 rounded-[30px] border border-border bg-card p-4 shadow-[var(--shadow-card)] transition-all hover:bg-accent"
+    >
+      {ar
+        ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        : <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span className="text-[15px] font-black text-foreground">{ar ? "وردي" : "My wird"}</span>
+          {w.perDay > 0 && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black ${
+                done ? "bg-primary text-primary-foreground" : "bg-gold/20 text-gold"
+              }`}
+            >
+              {done && <CheckCircle2 className="h-3 w-3" />}
+              {done ? (ar ? "خلصت" : "Done") : `${w.pages}/${w.perDay}`}
+            </span>
+          )}
+        </span>
+        <span className="mt-2 block h-2 overflow-hidden rounded-full" style={{ background: "var(--track)" }}>
+          <span
+            className="block h-full rounded-full transition-all"
+            style={{ width: `${todayPct(w)}%`, background: done ? "var(--leaf-2)" : "var(--gold)" }}
+          />
+        </span>
+        <span className="mt-1.5 block text-[11px] text-muted-foreground">
+          {w.perDay === 0
+            ? (ar ? "حدد وردك اليومي — ٤ أو ٨ أو ٢٠ صفحة" : "Set your daily portion — 4, 8 or 20 pages")
+            : done
+              ? (ar
+                  ? `خلصت النهاردة · ${w.read} من ٦٠٤ صفحة · فاضل ${daysToKhatma(w)} يوم للختمة`
+                  : `Done today · ${w.read}/604 · ${daysToKhatma(w)} days to finish`)
+              : (ar
+                  ? `باقي ${left} صفحات النهاردة · ${w.read} من ٦٠٤ · فاضل ${daysToKhatma(w)} يوم للختمة`
+                  : `${left} pages left today · ${w.read}/604 · ${daysToKhatma(w)} days to finish`)}
+        </span>
+      </span>
+      <span className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full" style={{ background: "var(--leaf-soft)" }}>
+        <BookOpen className="h-6 w-6 text-primary" />
+      </span>
+    </Link>
+  );
+}
 
 export const Route = createFileRoute("/")({ component: SalahApp });
 
@@ -437,7 +501,8 @@ function SalahApp() {
 
   const today = activeDateKey;
   const todayDone = dayCompleted(log, today);
-  const currentStreak = useMemo(() => streak(log), [log, today]);
+  // السلسلة في الرئيسية بتحسب الورد كمان (صلوات خمسة كاملة أو ورد مخلص)
+  const currentStreak = useMemo(() => worshipStreak(log), [log, today]);
   const xp = useMemo(() => xpForLog(log as any), [log]);
   const lvl = useMemo(() => levelFromXp(xp), [xp]);
 
@@ -516,6 +581,7 @@ function SalahApp() {
 
         {tab === "home" && <div className="px-4"><InstallCard lang={lang} /></div>}
         {tab === "home" && <GardenHomeCard log={log} lang={lang} />}
+        {tab === "home" && <WirdHomeCard lang={lang} />}
         {tab === "home" && (
           <HomeView
             times={times} now={now} lang={lang} log={log} today={today} todayDone={todayDone} loc={loc}

@@ -5,16 +5,19 @@ import { fetchTimes, PRAYER_LABELS, PRAYER_NAMES, todayKey, type PrayerName, typ
 import { getCachedTimes, getSavedLocation, getSettings, type Settings } from "./storage";
 import { notifyNow } from "./notify";
 import { playAthan, unlockAthan } from "./athan";
-import { ensureServiceWorker } from "./push";
+import { ensureServiceWorker, getExistingPushSubscription } from "./push";
+import { getWird, wirdDoneToday } from "./wird";
 
 /** لو المتصفح كان نايم، بنلحق الصلاة لو عدّى عليها أقل من ٣٠ دقيقة. */
 const CATCH_UP_MS = 30 * 60_000;
 
-function sentKey(kind: "athan" | "reminder", date: string, prayer: PrayerName) {
+type SentKind = "athan" | "reminder" | "wird";
+
+function sentKey(kind: SentKind, date: string, prayer: PrayerName | "wird") {
   return `salah:${kind}-sent:${date}:${prayer}`;
 }
 
-function markSent(kind: "athan" | "reminder", date: string, prayer: PrayerName): boolean {
+function markSent(kind: SentKind, date: string, prayer: PrayerName | "wird"): boolean {
   try {
     const key = sentKey(kind, date, prayer);
     if (localStorage.getItem(key)) return false;
@@ -52,6 +55,9 @@ export function usePrayerAlerts() {
     let disposed = false;
     let cachedTimes: Times | null = null;
     let cachedDay = "";
+    // لو فيه اشتراك push، تنبيه «وردي» بييجي من السيرفر — مش بنبعته تاني من هنا
+    let hasPush = false;
+    void getExistingPushSubscription().then((s) => { hasPush = !!s; }).catch(() => {});
 
     // فتح الصوت بأول لمسة — بنفس عنصر الصوت اللي هيشتغل بعدين
     const onGesture = () => { void unlockAthan(); };
@@ -77,6 +83,24 @@ export function usePrayerAlerts() {
       }
       const times = cachedTimes;
       if (!times) return;
+
+      // تنبيه «وردي» اليومي — بيشتغل ولو مفيش اشتراك push
+      const wird = getWird();
+      if (wird.remindOn && wird.remindAt && !wirdDoneToday(wird)) {
+        const at = prayerAt(now, wird.remindAt);
+        const diff = now.getTime() - at.getTime();
+        if (diff >= 0 && diff <= CATCH_UP_MS && markSent("wird", day, "wird")) {
+          if (!hasPush) {
+            void notifyNow({
+              title: settings.lang === "ar" ? "وردك النهاردة 📖" : "Your daily wird 📖",
+              body: settings.lang === "ar"
+                ? `باقي ${Math.max(1, wird.perDay - wird.pages)} صفحات وخلاص وردك`
+                : `${Math.max(1, wird.perDay - wird.pages)} pages left in today's portion`,
+              tag: `salati-wird-${day}`,
+            });
+          }
+        }
+      }
 
       for (const prayer of PRAYER_NAMES) {
         const at = prayerAt(now, times[prayer]);

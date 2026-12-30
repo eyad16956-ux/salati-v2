@@ -3,7 +3,7 @@ import { handleChat } from "./chat.js";
 import { handleSettings, handleSubscribe, handleTest, handleUnsubscribe, handleVapidKey } from "./push.js";
 import { runCron } from "./cron.js";
 import { getVapid } from "./vapid-store.js";
-import { listSubs } from "./subs.js";
+import { countSubs } from "./subs.js";
 
 const clean = (p) => p.replace(/\/+$/, "") || "/";
 
@@ -41,13 +41,14 @@ export default {
 
       if (path === "/api/health") {
         const vapid = await getVapid(env);
-        const subs = await listSubs(env);
+        // قراءة واحدة من الفهرس — من غير list() عشان ميزانية اليوم متخلصش
+        const subs = await countSubs(env);
         return json(
           {
             ok: true,
             model: env.AI_MODEL || null,
             vapidPublicKey: vapid.publicKey,
-            subscriptions: subs.length,
+            subscriptions: subs,
             time: new Date().toISOString(),
           },
           cors,

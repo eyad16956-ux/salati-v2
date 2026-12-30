@@ -47,6 +47,17 @@ export function testNotification(env, language) {
   };
 }
 
+/** تنبيه «وردي» اليومي — بيفتح المصحف على طول. */
+export function wirdNotification(env, { language }) {
+  const ar = language !== "en";
+  return {
+    title: ar ? "وردك النهاردة 📖" : "Your daily wird 📖",
+    body: ar ? "افتح المصحف واقرا وردك — ثواب عندك 🤍" : "Open the Mushaf and read your portion 🤍",
+    url: appUrl(env, "mushaf"),
+    ...shell(env, { tag: "salati-wird", language }),
+  };
+}
+
 /** The cron push for a prayer, at the adhan or at its reminder offset. */
 export function prayerNotification(env, { prayer, offset = 0, language }) {
   const ar = language !== "en";
