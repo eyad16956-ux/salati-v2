@@ -6,7 +6,7 @@ import {
   Menu, Shield, Lock, Users, Send, Activity, LogOut, Home as HomeIcon,
   Star, Trophy, Share2, Heart, Sparkles, Target, Smile, BookOpen, Quote, Lightbulb,
   RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft, ChevronRight,
-  CloudCheck, UserRound, Power, Globe2
+  CloudCheck, UserRound, Power, Globe2, Compass
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
@@ -744,7 +744,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
         )}
       </div>
 
-      {mounted && loc && !ramadan && <QiblaCompass lat={loc.lat} lon={loc.lon} lang={lang} />}
+      {mounted && !ramadan && <QiblaCompass lat={loc?.lat ?? 30.0444} lon={loc?.lon ?? 31.2357} approx={!loc} lang={lang} />}
 
       {/* Next prayer hero — same card, Ramadan dress when the mode is on */}
       <NextPrayerCard times={times} now={now} lang={lang} loading={loading} ramadan={!!ramadan} />
@@ -774,7 +774,7 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
       )}
 
       {/* في رمضان: القبلة بتنزل بعد كارت الصلاة القادمة والأربع كروت */}
-      {mounted && loc && ramadan && <QiblaCompass lat={loc.lat} lon={loc.lon} lang={lang} />}
+      {mounted && ramadan && <QiblaCompass lat={loc?.lat ?? 30.0444} lon={loc?.lon ?? 31.2357} approx={!loc} lang={lang} />}
 
       {/* Quick stats */}
       <div className="grid grid-cols-2 gap-3">
@@ -2081,9 +2081,11 @@ function BackgroundPushRow({ settings, loc }: { settings: Settings; loc: { lat: 
 }
 
 /* ---------------- Qibla Compass ---------------- */
-// Bearing from user (lat1,lon1) to Kaaba (lat2,lon2) in degrees clockwise from North.
+// Bearing from user (lat1,lon1) to Kaaba (lat2,lon2) in degrees clockwise from true North.
+// Initial great-circle bearing: θ = atan2(sinΔλ·cosφ2, cosφ1·sinφ2 − sinφ1·cosφ2·cosΔλ)
+// متأكد: القاهرة (30.0444, 31.2357) → 136.1° (شمال حقيقي).
 function qiblaBearing(lat1: number, lon1: number): number {
-  const lat2 = 21.4225, lon2 = 39.8262;
+  const lat2 = 21.422487, lon2 = 39.826206;
   const toRad = (d: number) => (d * Math.PI) / 180;
   const toDeg = (r: number) => (r * 180) / Math.PI;
   const dLon = toRad(lon2 - lon1);
@@ -2093,7 +2095,72 @@ function qiblaBearing(lat1: number, lon1: number): number {
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
 
-function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar" | "en" }) {
+/* الانحراف المغناطيسي التقريبي (شرق = موجب) لأشهر المناطق — تقريب WMM، خطأه ±٢°.
+   الشمال اللي بيطلع من حساسات أندرويد شمال مغناطيسي، فلازم نضيف الانحراف عشان نوصل للحقيقي.
+   على iOS مفيش داعي: webkitCompassHeading شمال حقيقي أصلًا. */
+const DECL_POINTS: Array<[number, number, number]> = [
+  [30.04, 31.24, 4.5],   // القاهرة
+  [31.20, 29.92, 4.6],   // الإسكندرية
+  [24.71, 46.68, 3.0],   // الرياض
+  [21.49, 39.19, 2.8],   // جدة
+  [25.20, 55.27, 2.3],   // دبي
+  [25.29, 51.53, 2.5],   // الدوحة
+  [29.37, 47.98, 3.4],   // الكويت
+  [33.31, 44.36, 5.0],   // بغداد
+  [31.95, 35.93, 4.4],   // عمّان
+  [33.89, 35.50, 4.5],   // بيروت
+  [41.01, 28.98, 5.5],   // إسطنبول
+  [35.69, 51.39, 5.5],   // طهران
+  [15.50, 32.56, 3.4],   // الخرطوم
+  [33.57, -7.59, -2.6],  // الدار البيضاء
+  [36.75, 3.06, 0.5],    // الجزائر
+  [36.80, 10.18, 1.5],   // تونس
+  [32.89, 13.19, 2.5],   // طرابلس
+  [51.51, -0.13, 0.7],   // لندن
+  [48.86, 2.35, 1.6],    // باريس
+  [52.52, 13.40, 3.0],   // برلين
+  [40.42, -3.70, -1.6],  // مدريد
+  [41.90, 12.50, 3.0],   // روما
+  [55.76, 37.62, 11.5],  // موسكو
+  [40.71, -74.01, -12.5],// نيويورك
+  [43.65, -79.38, -11.0],// تورونتو
+  [41.88, -87.63, -5.0], // شيكاغو
+  [34.05, -118.24, 11.5],// لوس أنجلوس
+  [29.76, -95.37, 4.0],  // هيوستن
+  [-6.21, 106.85, 0.8],  // جاكرتا
+  [3.14, 101.69, 0.3],   // كوالالمبور
+  [24.86, 67.01, 2.5],   // كراتشي
+  [28.61, 77.21, 1.0],   // دلهي
+  [23.81, 90.41, 1.0],   // دكا
+  [6.52, 3.38, -1.5],    // لاجوس
+  [-1.29, 36.82, 0.5],   // نيروبي
+  [-33.87, 151.21, 12.5],// سيدني
+  [-37.81, 144.96, 11.5],// ملبورن
+  [-23.55, -46.63, -20.0],// ساو باولو
+];
+
+function magneticDeclination(lat: number, lon: number): number {
+  let best: number | null = null;
+  let bestD = Infinity;
+  for (const [la, lo, dec] of DECL_POINTS) {
+    const dy = (lat - la) * 111;
+    const dx = (lon - lo) * 111 * Math.cos((lat * Math.PI) / 180);
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) { bestD = d; best = dec; }
+  }
+  return bestD <= 800 && best != null ? best : 0;
+}
+
+/* دوران الشاشة: البوصلة بتتقري من حرف الشاشة الحالي مش من حرف الجهاز */
+function screenAngle(): number {
+  if (typeof window === "undefined") return 0;
+  const so: any = (window as any).screen?.orientation;
+  if (so && typeof so.angle === "number") return so.angle;
+  const o = (window as any).orientation;
+  return typeof o === "number" ? o : 0;
+}
+
+function QiblaCompass({ lat, lon, lang, approx = false }: { lat: number; lon: number; lang: "ar" | "en"; approx?: boolean }) {
   const bearing = useMemo(() => qiblaBearing(lat, lon), [lat, lon]);
   const [heading, setHeading] = useState<number | null>(null);
   const [enabled, setEnabled] = useState(false);
@@ -2104,6 +2171,9 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
   const rafRef = useRef<number | null>(null);
   // Hysteresis, so the «facing the Qibla» chip does not flicker on and off.
   const [aligned, setAligned] = useState(false);
+  const [relative, setRelative] = useState(false);   // بوصلة نسبية (مش شمال مطلق)
+  const [noSensor, setNoSensor] = useState(false);   // الجهاز مش بيبعت قراءة
+  const [calib, setCalib] = useState(false);         // رسالة معايرة ظاهرة
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -2133,23 +2203,47 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
       if (Math.abs(gap) > 0.35) rafRef.current = requestAnimationFrame(tick);
     };
 
-    const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
-      const h = typeof e.webkitCompassHeading === "number"
-        ? e.webkitCompassHeading
-        : (e.alpha != null ? 360 - e.alpha : null);
-      if (h == null) return;
-      targetRef.current = (h + 360) % 360;
+    const decl = magneticDeclination(lat, lon);
+    let sawAbsolute = false;
+
+    const push = (h: number) => {
+      targetRef.current = ((h % 360) + 360) % 360;
       if (rafRef.current == null) rafRef.current = requestAnimationFrame(tick);
+    };
+
+    const handler = (e: DeviceOrientationEvent & { webkitCompassHeading?: number; absolute?: boolean }) => {
+      const isAbs = e.absolute === true || (e.type || "").indexOf("absolute") >= 0;
+      if (isAbs) sawAbsolute = true;
+
+      // iOS: شمال حقيقي جاهز — مفيش انحراف نضيفه
+      if (typeof e.webkitCompassHeading === "number" && !Number.isNaN(e.webkitCompassHeading)) {
+        setRelative(false);
+        push(e.webkitCompassHeading + screenAngle());
+        return;
+      }
+      if (e.alpha == null) return;
+      // alpha بيتقاس عكس عقارب الساعة من الشمال، فالـheading = 360 - alpha
+      let h = 360 - e.alpha;
+      if (isAbs) {
+        // الشمال بتاع الحساسات المغناطيسية → نحوّله لحقيقي
+        h += decl;
+        setRelative(false);
+      } else {
+        setRelative(true);
+      }
+      push(h + screenAngle());
     };
 
     window.addEventListener("deviceorientationabsolute" as any, handler as any, true);
     window.addEventListener("deviceorientation" as any, handler as any, true);
+    const alive = window.setTimeout(() => setNoSensor(targetRef.current == null), 2200);
     return () => {
+      window.clearTimeout(alive);
       window.removeEventListener("deviceorientationabsolute" as any, handler as any, true);
       window.removeEventListener("deviceorientation" as any, handler as any, true);
       if (rafRef.current != null) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
     };
-  }, [enabled]);
+  }, [enabled, lat, lon]);
 
   const enable = async () => {
     try {
@@ -2167,10 +2261,22 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
 
   // Real stop: drop the listeners, cancel the frame, cancel any vibration,
   // and put the needle back to its resting position.
+  const calibrate = () => {
+    easedRef.current = null;
+    targetRef.current = null;
+    setHeading(null);
+    setCalib(true);
+    if (typeof navigator !== "undefined" && (navigator as any).vibrate) (navigator as any).vibrate(10);
+    window.setTimeout(() => setCalib(false), 7000);
+  };
+
   const stop = () => {
     setEnabled(false);
     setHeading(null);
     setAligned(false);
+    setRelative(false);
+    setNoSensor(false);
+    setCalib(false);
     targetRef.current = null;
     easedRef.current = null;
     if (rafRef.current != null) { cancelAnimationFrame(rafRef.current); rafRef.current = null; }
@@ -2192,6 +2298,11 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
     stop: lang === "ar" ? "إيقاف البوصلة" : "Stop compass",
     bearing: lang === "ar" ? "اتجاه القبلة" : "Qibla bearing",
     aligned: lang === "ar" ? "أنت في اتجاه القبلة" : "You're facing the Qibla",
+    calibrate: lang === "ar" ? "ظبّط البوصلة" : "Calibrate compass",
+    calibHint: lang === "ar" ? "لفّ الموبايل على شكل ٨ مرتين وهو في إيدك" : "Move your phone in a figure-8 twice",
+    relative: lang === "ar" ? "بوصلة تقريبية — مفيش شمال مطلق على الجهاز ده" : "Approximate compass — no absolute north on this device",
+    noSensor: lang === "ar" ? "الجهاز مش بيبعت قراءة بوصلة — استخدم السهم فوق" : "No compass sensor reading — use the arrow above",
+    approx: lang === "ar" ? "الزاوية محسوبة من القاهرة (الموقع مش مفعّل)" : "Angle computed from Cairo (location off)",
   };
 
   return (
@@ -2203,6 +2314,7 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
           <div>
             <div className="text-sm font-black text-foreground">{L.title}</div>
             <div className="text-[10px] font-medium text-muted-foreground">Qibla Compass</div>
+            {approx && <div className="text-[9px] font-bold text-amber-600">{L.approx}</div>}
           </div>
         </div>
         {aligned && (
@@ -2253,13 +2365,28 @@ function QiblaCompass({ lat, lon, lang }: { lat: number; lon: number; lang: "ar"
       {enabled ? (
         <div className="relative">
           <p className="text-center text-[11px] text-muted-foreground">{L.bearing}: {Math.round(bearing)}° · {L.hint}</p>
-          <button
-            onClick={stop}
-            className="relative z-10 mx-auto mt-2 flex items-center justify-center gap-2 rounded-full border border-gold/50 bg-background/60 px-4 py-2 text-xs font-bold text-foreground"
-          >
-            <Power className="h-3.5 w-3.5" />
-            {L.stop}
-          </button>
+          {(relative || noSensor) && (
+            <p className="mt-1 text-center text-[10px] font-medium text-amber-600">{noSensor ? L.noSensor : L.relative}</p>
+          )}
+          {calib && (
+            <p className="mt-1 rounded-xl bg-primary/10 px-3 py-1.5 text-center text-[10px] font-bold text-primary">{L.calibHint}</p>
+          )}
+          <div className="relative z-10 mt-2 flex items-center justify-center gap-2">
+            <button
+              onClick={calibrate}
+              className="flex items-center justify-center gap-2 rounded-full border border-gold/50 bg-background/60 px-4 py-2 text-xs font-bold text-foreground"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              {L.calibrate}
+            </button>
+            <button
+              onClick={stop}
+              className="flex items-center justify-center gap-2 rounded-full border border-gold/50 bg-background/60 px-4 py-2 text-xs font-bold text-foreground"
+            >
+              <Power className="h-3.5 w-3.5" />
+              {L.stop}
+            </button>
+          </div>
         </div>
       ) : (
         <button

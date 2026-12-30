@@ -1366,10 +1366,35 @@ html:not(.ramadan) body {
 .mp-progress { background: rgba(9, 46, 35, 0.16); }
 .dark .mp-progress { background: rgba(243, 233, 210, 0.2); }
 
-@keyframes mp-in-next { from { transform: translateX(20px); } to { transform: translateX(0); } }
-@keyframes mp-in-prev { from { transform: translateX(-20px); } to { transform: translateX(0); } }
+@keyframes mp-in-next { from { transform: translateX(-20px); } to { transform: translateX(0); } }
+@keyframes mp-in-prev { from { transform: translateX(20px); } to { transform: translateX(0); } }
 .mp-page-img.mp-in-next { animation: mp-in-next 220ms ease-out both; }
 .mp-page-img.mp-in-prev { animation: mp-in-prev 220ms ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .mp-page-img.mp-in-next, .mp-page-img.mp-in-prev { animation: none; }
 }
+
+/* ===== v15: التكبير + القلب لشمال ===== */
+.mp-frame { touch-action: none; }
+.mp-zoom {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+}
+.mp-nav { gap: 10px; }
+.mp-zoom-btn {
+  width: 30px;
+  height: 30px;
+  color: #14513C;
+  background: rgba(255, 255, 255, 0.55);
+  border-color: color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow: none;
+}
+.mp-zoom-btn:disabled { opacity: 0.3; }
+.dark .mp-zoom-btn { color: #E9E2CF; background: rgba(20, 81, 60, 0.12); }
+
+/* الصفحة ظاهرة بمجرد ما تحمّل — بدون ترانزيشن أوباسيتي ممكن يعلّقها شفافة */
+.mp-page-img { opacity: 0; transition: none; }

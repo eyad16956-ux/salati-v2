@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bookmark, Check, ChevronLeft, ChevronRight, Settings, X } from "lucide-react";
+import { Bookmark, Check, ChevronLeft, ChevronRight, Settings, X, ZoomIn, ZoomOut } from "lucide-react";
 import { assetUrl } from "@/lib/api";
 import { getSettings, setSettings } from "@/lib/storage";
 import salatiLogo from "@/assets/salati-logo.png";
@@ -54,6 +54,22 @@ function MushafPage() {
   const [imgOk, setImgOk] = useState(false);
   const [sheetBox, setSheetBox] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const navRef = useRef<HTMLDivElement | null>(null);
+
+  /* ===== التكبير (v15) ===== */
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [maxZoom, setMaxZoom] = useState(1);
+  const zoomRef = useRef(1);
+  const panRef = useRef({ x: 0, y: 0 });
+  const baseRef = useRef({ w: 0, h: 0, fw: 0, fh: 0, max: 1 });
+  const pinchRef = useRef<{ d: number; z: number; cx: number; cy: number; px: number; py: number } | null>(null);
+  const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const lastTapRef = useRef(0);
+  const tapStartRef = useRef<{ x: number; y: number } | null>(null);
+  const multiRef = useRef(false);
+  zoomRef.current = zoom;
+  panRef.current = pan;
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(1);
   const [dark, setDarkState] = useState(false);
@@ -127,6 +143,10 @@ function MushafPage() {
       return n;
     });
     setPicked(null);
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    pinchRef.current = null;
+    dragRef.current = null;
   }, []);
 
   const toggleDark = () => {
@@ -144,25 +164,175 @@ function MushafPage() {
   /* السحب بين الصفحات + الأسهم */
   const touch = useRef<{ x: number; y: number } | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length > 1) {
+      multiRef.current = true;
+      touch.current = null;
+      return;
+    }
     const t = e.touches[0];
     touch.current = { x: t.clientX, y: t.clientY };
   };
   const onTouchEnd = (e: React.TouchEvent) => {
+    const multi = multiRef.current;
+    multiRef.current = false;
     const s = touch.current;
     touch.current = null;
+    if (multi || zoomRef.current > 1) return;
     if (!s) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - s.x;
     const dy = t.clientY - s.y;
     if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
-    /* v14: القلب لليمين — السحب لليمين = الصفحة اللي بعدها */
-    go(dx > 0 ? page + 1 : page - 1);
+    /* v15: القلب لشمال — السحب لشمال = الصفحة اللي بعدها */
+    go(dx < 0 ? page + 1 : page - 1);
+  };
+
+  /* ===== التكبير: pinch + دبل تاب + ctrl+scroll + أزرار ===== */
+  const measure = useCallback(() => {
+    const im = imgRef.current;
+    const fr = frameRef.current;
+    if (!im || !fr) return;
+    const w = im.offsetWidth;
+    const h = im.offsetHeight;
+    const fw = fr.clientWidth;
+    const fh = fr.clientHeight;
+    if (!w || !h || !fw || !fh) return;
+    const vw = window.innerWidth;
+    const deviceCap = vw < 640 ? 3 : vw < 1024 ? 2 : 1.5;
+    const nativeCap = im.naturalWidth ? im.naturalWidth / w : deviceCap;
+    const max = Math.max(1, Math.min(deviceCap, nativeCap));
+    baseRef.current = { w, h, fw, fh, max };
+    setMaxZoom(Number(max.toFixed(2)));
+  }, []);
+
+  const clampPan = (x: number, y: number, z: number) => {
+    const b = baseRef.current;
+    const mx = Math.max(0, (b.w * z - b.fw) / 2);
+    const my = Math.max(0, (b.h * z - b.fh) / 2);
+    return { x: Math.min(mx, Math.max(-mx, x)), y: Math.min(my, Math.max(-my, y)) };
+  };
+
+  const applyZoom = useCallback((z: number) => {
+    const max = baseRef.current.max || 1;
+    const nz = Math.min(max, Math.max(1, Number(z.toFixed(3))));
+    setZoom(nz);
+    setPan((p) => (nz <= 1.001 ? { x: 0, y: 0 } : clampPan(p.x, p.y, nz)));
+  }, []);
+
+  const resetZoom = useCallback(() => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  }, []);
+
+  const toggleZoom = useCallback(() => {
+    const max = baseRef.current.max || 1;
+    if (zoomRef.current > 1.001) resetZoom();
+    else applyZoom(Math.min(2, max));
+  }, [applyZoom, resetZoom]);
+
+  useEffect(() => {
+    measure();
+  }, [measure, sheetBox, page, imgOk]);
+
+  useEffect(() => {
+    const onResize = () => measure();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [measure]);
+
+  useEffect(() => {
+    if (zoom > maxZoom + 0.001) resetZoom();
+  }, [maxZoom, zoom, resetZoom]);
+
+  /* ctrl + scroll على الكومبيوتر (لازم listener غير passive عشان نمنع زوم المتصفح) */
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      applyZoom(zoomRef.current * (e.deltaY < 0 ? 1.15 : 1 / 1.15));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [applyZoom]);
+
+  const onFrameTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length === 2) {
+      multiRef.current = true;
+      dragRef.current = null;
+      const a = e.touches[0];
+      const b = e.touches[1];
+      const fr = frameRef.current?.getBoundingClientRect();
+      if (!fr) return;
+      pinchRef.current = {
+        d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+        z: zoomRef.current,
+        cx: (a.clientX + b.clientX) / 2 - (fr.left + fr.width / 2),
+        cy: (a.clientY + b.clientY) / 2 - (fr.top + fr.height / 2),
+        px: panRef.current.x,
+        py: panRef.current.y,
+      };
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      tapStartRef.current = { x: t.clientX, y: t.clientY };
+      if (zoomRef.current > 1) {
+        dragRef.current = { x: t.clientX, y: t.clientY, px: panRef.current.x, py: panRef.current.y };
+      }
+    }
+  };
+
+  const onFrameTouchMove = (e: React.TouchEvent) => {
+    const p = pinchRef.current;
+    if (p && e.touches.length === 2) {
+      const a = e.touches[0];
+      const b = e.touches[1];
+      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      const max = baseRef.current.max || 1;
+      const nz = Math.min(max, Math.max(1, p.z * (d / p.d)));
+      const k = nz / p.z;
+      const nx = p.cx - (p.cx - p.px) * k;
+      const ny = p.cy - (p.cy - p.py) * k;
+      setZoom(Number(nz.toFixed(3)));
+      setPan(clampPan(nx, ny, nz));
+      return;
+    }
+    const g = dragRef.current;
+    if (g && e.touches.length === 1 && zoomRef.current > 1) {
+      const t = e.touches[0];
+      setPan(clampPan(g.px + (t.clientX - g.x), g.py + (t.clientY - g.y), zoomRef.current));
+    }
+  };
+
+  const onFrameTouchEnd = (e: React.TouchEvent) => {
+    if (pinchRef.current) {
+      pinchRef.current = null;
+      return;
+    }
+    if (dragRef.current) {
+      dragRef.current = null;
+      return;
+    }
+    if (e.changedTouches.length === 1 && e.touches.length === 0) {
+      const st = tapStartRef.current;
+      tapStartRef.current = null;
+      const ct = e.changedTouches[0];
+      /* مش دبل تاب لو الصباع اتحرك (كان سحب صفحة) */
+      if (st && Math.hypot(ct.clientX - st.x, ct.clientY - st.y) > 12) return;
+      const now = Date.now();
+      if (now - lastTapRef.current < 300) {
+        lastTapRef.current = 0;
+        toggleZoom();
+      } else {
+        lastTapRef.current = now;
+      }
+    }
   };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") go(page + 1);
-      if (e.key === "ArrowLeft") go(page - 1);
+      if (e.key === "ArrowLeft") go(page + 1);
+      if (e.key === "ArrowRight") go(page - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -358,21 +528,39 @@ function MushafPage() {
               <div
                 className="mp-frame"
                 ref={frameRef}
-                onPointerDown={startPress}
+                onPointerDown={() => { if (zoomRef.current <= 1) startPress(); }}
                 onPointerUp={endPress}
                 onPointerLeave={endPress}
                 onPointerCancel={endPress}
                 onContextMenu={(e) => e.preventDefault()}
+                onTouchStart={onFrameTouchStart}
+                onTouchMove={onFrameTouchMove}
+                onTouchEnd={onFrameTouchEnd}
+                onDoubleClick={toggleZoom}
               >
-                <img
-                  key={page}
-                  className={`mp-page-img mp-in-${turnDir} ${imgOk ? "is-on" : ""}`}
-                  src={pageImg(page)}
-                  alt={`صفحة ${toAr(page)} من المصحف`}
-                  draggable={false}
-                  onLoad={() => setImgOk(true)}
-                  onError={() => setImgOk(false)}
-                />
+                <div
+                  className="mp-zoom"
+                  style={
+                    zoom === 1 && pan.x === 0 && pan.y === 0
+                      ? undefined
+                      : {
+                          transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+                          willChange: "transform",
+                        }
+                  }
+                >
+                  <img
+                    key={page}
+                    ref={imgRef}
+                    className={`mp-page-img mp-in-${turnDir}`}
+                    style={{ opacity: imgOk ? 1 : 0 }}
+                    src={pageImg(page)}
+                    alt={`صفحة ${toAr(page)} من المصحف`}
+                    draggable={false}
+                    onLoad={() => { setImgOk(true); measure(); }}
+                    onError={() => setImgOk(false)}
+                  />
+                </div>
                 {!imgOk && <div className="mp-img-wait">بتفتح الصفحة…</div>}
               </div>
             </div>
@@ -381,14 +569,30 @@ function MushafPage() {
 
         {/* التنقل — الاتجاه الجديد: اللي بعدها على اليمين، اللي قبلها على الشمال */}
         <div className="mp-nav" ref={navRef}>
-          <button className="mp-page-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
+          <button className="mp-page-btn" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
             <ChevronLeft className="h-4 w-4" />
           </button>
           <div className="mp-progress" aria-hidden="true">
             <i style={{ width: `${(page / 604) * 100}%` }} />
           </div>
-          <button className="mp-page-btn" onClick={() => go(page + 1)} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
+          <button className="mp-page-btn" onClick={() => go(page - 1)} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
             <ChevronRight className="h-4 w-4" />
+          </button>
+          <button
+            className="mp-page-btn mp-zoom-btn"
+            onClick={() => applyZoom(zoom - 0.5)}
+            disabled={zoom <= 1.001}
+            aria-label="تصغير الصفحة"
+          >
+            <ZoomOut className="h-4 w-4" />
+          </button>
+          <button
+            className="mp-page-btn mp-zoom-btn"
+            onClick={() => applyZoom(zoom + 0.5)}
+            disabled={zoom >= maxZoom - 0.001}
+            aria-label="تكبير الصفحة"
+          >
+            <ZoomIn className="h-4 w-4" />
           </button>
         </div>
       </main>
