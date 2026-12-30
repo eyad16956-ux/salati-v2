@@ -189,6 +189,16 @@ function AthanWorld() {
   }, []);
   const raf = useRef<number | null>(null);
 
+  // الصفحة دي بتفتح لوحدها من غير الرئيسية، فلازم تطبّق الوضع الغامق بنفسها
+  useEffect(() => {
+    const s = getSettings();
+    const el = document.documentElement;
+    el.classList.toggle("dark", !!s.dark);
+    el.classList.toggle("ramadan", !!s.ramadan);
+    el.lang = s.lang;
+    el.dir = s.lang === "ar" ? "rtl" : "ltr";
+  }, []);
+
   // تحديث كل ثانية؛ الرسم نفسه بيتغير كل دقيقة (الشمس بتتحرك ٠.٢٥° في الدقيقة)
   useEffect(() => {
     let alive = true;
