@@ -1771,3 +1771,13 @@ html:not(.ramadan) body {
 .dark .mp-wird-v { color: #F1EBDC; }
 .dark .mp-wird-track { background: #2A362F; }
 .dark .mp-wird-today.is-done { background: color-mix(in srgb, #2E7D5F 22%, #1B2620); }
+
+/* ===== v22: التقليب على الموبايل — المحتوى بيمشي شمال والصفحة الجديدة بتيجي من اليمين =====
+   حاوية الصفحة الواحدة بتاخد dir="ltr" من الكود، والسبريد (تابلت) بياخد dir="rtl"،
+   فبنقلب حركة الدخول على الموبايل بس والتابلت زي ما هو. */
+.mp-spread[dir="ltr"] .mp-page-img.mp-in-next,
+.mp-pages[dir="ltr"] .mp-page-img.mp-in-next { animation-name: mp-in-next-m; }
+.mp-spread[dir="ltr"] .mp-page-img.mp-in-prev,
+.mp-pages[dir="ltr"] .mp-page-img.mp-in-prev { animation-name: mp-in-prev-m; }
+@keyframes mp-in-next-m { from { transform: translateX(26px); } to { transform: translateX(0); } }
+@keyframes mp-in-prev-m { from { transform: translateX(-26px); } to { transform: translateX(0); } }
