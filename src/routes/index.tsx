@@ -1339,16 +1339,29 @@ function BottomNav({ tab, setTab, lang }: { tab: Tab; setTab: (t: Tab) => void; 
 /* ---------------- Side menu ---------------- */
 
 function SideMenu({ open, onClose, lang, onHome, onSettings, onTracker, onQuran }: any) {
-  if (!open) return null;
   const isRtl = lang === "ar";
   const navigate = useNavigate();
+
+  // While the menu is open the page behind must not scroll: on a phone the
+  // list is taller than the screen, and the drag used to leak through to the
+  // page underneath instead of moving the menu.
+  useEffect(() => {
+    if (!open) return;
+    const body = document.body;
+    const prev = body.style.overflow;
+    body.style.overflow = "hidden";
+    return () => { body.style.overflow = prev; };
+  }, [open]);
+
+  if (!open) return null;
   return (
     <div className="fixed inset-0 z-40">
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm animate-in fade-in" onClick={onClose} />
       <aside
-        className={`absolute top-0 ${isRtl ? "right-0" : "left-0"} h-full w-72 bg-card border-${isRtl ? "l" : "r"} border-border p-5 shadow-2xl animate-in ${isRtl ? "slide-in-from-right" : "slide-in-from-left"}`}
+        className={`absolute top-0 ${isRtl ? "right-0" : "left-0"} flex h-full max-h-[100dvh] w-72 flex-col overflow-hidden bg-card border-${isRtl ? "l" : "r"} border-border p-5 pb-0 shadow-2xl animate-in ${isRtl ? "slide-in-from-right" : "slide-in-from-left"}`}
+        style={{ overscrollBehavior: "contain" }}
       >
-        <div className="flex items-center justify-between mb-6">
+        <div className="mb-6 flex shrink-0 items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-soft">
               <Moon className="h-5 w-5 text-primary" />
@@ -1359,7 +1372,10 @@ function SideMenu({ open, onClose, lang, onHome, onSettings, onTracker, onQuran 
             <X className="h-4 w-4" />
           </button>
         </div>
-        <nav className="space-y-1.5">
+        <nav
+          className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain pb-5"
+          style={{ overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
+        >
           <MenuItem icon={HomeIcon} label={t("home", lang)} onClick={onHome} />
           <MenuItem icon={Crescent as any} label={lang === "ar" ? "رمضان كريم" : "Ramadan Mode"} highlight onClick={() => { onClose(); navigate({ to: "/ramadan" }); }} />
           <MenuItem icon={CheckCircle2} label={t("tracker", lang)} onClick={onTracker} />

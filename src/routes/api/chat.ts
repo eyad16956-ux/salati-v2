@@ -16,14 +16,42 @@ const RELIGIOUS_CLAIM_PATTERNS: RegExp[] = [
   /قال\s*النبي/,
   /عن\s*النبي/,
   /رسول\s*الله\s*ﷺ/,
+  /صلى\s*الله\s*عليه\s*وسلم/,
   /رواه\s/,
+  /صحيح\s+(البخاري|مسلم)/,
+  /سنن\s+\S+/,
+  /مسند\s+\S+/,
+  /حديث\s*(شريف|صحيح|قدسي)/,
   /قال\s*الله\s*تعالى/,
+  /قال\s*تعالى/,
   /قوله\s*تعالى/,
-  /﴿/,
+  /يقول\s*الله\s*تعالى/,
+  /تعالى\s*(في|فى)\s*سورة/,
+  /(في|فى)\s*سورة\s+\S+/,
+  /سورة\s+\S+/,
+  /﴿|﴾/,
+  /(الآية|آية)\s*\d+/,
   /(سورة\s+\S+\s*[،:]?\s*(الآية|آية)\s*\d)/,
 ];
 
+const QUOTED_SEGMENT = /["“«]([^"”»]{12,})["”»]/g;
+const ARABIC_MARKS = /[\u064B-\u0652\u0670]/g;
+
+function quotesScripture(text: string): boolean {
+  let m: RegExpExecArray | null;
+  QUOTED_SEGMENT.lastIndex = 0;
+  while ((m = QUOTED_SEGMENT.exec(text))) {
+    const marks = m[1].match(ARABIC_MARKS);
+    if (marks && marks.length >= 3) return true;
+  }
+  return false;
+}
+
 function sanitizeReply(text: string): string {
+  if (quotesScripture(text)) {
+    console.warn("[chat] reply replaced: quoted text with Arabic diacritics");
+    return SAFE_REPLY;
+  }
   for (const pattern of RELIGIOUS_CLAIM_PATTERNS) {
     if (pattern.test(text)) {
       console.warn("[chat] reply replaced by religious-claim filter:", pattern.source);
