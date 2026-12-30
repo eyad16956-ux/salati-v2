@@ -1379,6 +1379,7 @@ function SideMenu({ open, onClose, lang, onHome, onSettings, onTracker, onQuran 
           <MenuItem icon={HomeIcon} label={t("home", lang)} onClick={onHome} />
           <MenuItem icon={Crescent as any} label={lang === "ar" ? "رمضان كريم" : "Ramadan Mode"} highlight onClick={() => { onClose(); navigate({ to: "/ramadan" }); }} />
           <MenuItem icon={CheckCircle2} label={t("tracker", lang)} onClick={onTracker} />
+          <MenuItem icon={BookOpen} label={lang === "ar" ? "المصحف" : "Mushaf"} onClick={() => { onClose(); navigate({ to: "/mushaf" }); }} />
           <MenuItem icon={BookOpen} label={t("quranTitle", lang)} onClick={onQuran} />
           <MenuItem icon={SettingsIcon} label={t("settings", lang)} onClick={onSettings} />
           <MenuItem icon={UserRound} label={lang === "ar" ? "حسابي" : "My account"} onClick={() => { onClose(); navigate({ to: "/account" }); }} />

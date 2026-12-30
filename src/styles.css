@@ -741,3 +741,1090 @@ html:not(.ramadan) body {
   .ram-tile { transition: none; }
   html.ramadan body, html:not(.ramadan) body { transition: none; }
 }
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-gold: var(--gold);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-display: "Tajawal", "Cairo", system-ui, sans-serif;
+  --font-arabic: "Amiri", "Tajawal", serif;
+}
+
+:root {
+  --radius: 1.25rem;
+  --background: #F7F0DE;
+  --foreground: #12241C;
+  --card: #FDF7E7;
+  --card-foreground: #12241C;
+  --popover: #FDF7E7;
+  --popover-foreground: #12241C;
+  --primary: #0E3B2E;
+  --primary-foreground: #FDF7E7;
+  --primary-soft: #F3E9D2;
+  --secondary: #F7F0DF;
+  --secondary-foreground: #14513C;
+  --muted: #F4EEDD;
+  --muted-foreground: #5A6B62;
+  --accent: #F1E9D6;
+  --accent-foreground: #0E3B2E;
+  --gold: #C9A44D;
+  --destructive: #B4453B;
+  --destructive-foreground: #FDF7E7;
+  --border: #E4D9BE;
+  --input: #E9E0C9;
+  --ring: oklch(0.48 0.09 150);
+
+  --gradient-hero: linear-gradient(135deg, oklch(0.96 0.03 95) 0%, oklch(0.93 0.04 80) 100%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.52 0.1 150) 0%, oklch(0.42 0.08 155) 100%);
+  --gradient-dark: linear-gradient(180deg, oklch(0.32 0.06 150) 0%, oklch(0.24 0.05 155) 100%);
+  --shadow-soft: 0 10px 40px -10px oklch(0.48 0.09 150 / 0.18);
+  --shadow-card: 0 4px 24px -8px oklch(0.3 0.05 150 / 0.12);
+  --shadow-glow: 0 20px 60px -20px oklch(0.48 0.09 150 / 0.35);
+
+  /* botanical graphics layer */
+  --leaf-1: #14513C;
+  --leaf-2: #2E7D5F;
+  --leaf-3: #7C9A5B;
+  --leaf-gold: #C9A44D;
+  --leaf-vein: rgba(253, 247, 231, 0.55);
+  --leaf-soft: #E7EFE3;
+  --leaf-badge: #FDF7E7;
+  --track: #EDE3CB;
+  --leaf-wash: #E9EFDE;
+  --brand-mark: #14513C;
+  --brand-text: #0E3B2E;
+  --branch-1: #86A468;
+  --branch-2: #74935A;
+  --branch-3: #64834C;
+  --branch-vein: #CFDCBB;
+}
+
+.dark {
+  --background: #12181A;
+  --foreground: #F3EFE3;
+  --card: #1B2225;
+  --card-foreground: #F3EFE3;
+  --popover: #1B2225;
+  --popover-foreground: #F3EFE3;
+  --primary: #2E7D5F;
+  --primary-foreground: #F3EFE3;
+  --primary-soft: #2A2F26;
+  --secondary: #1F2729;
+  --secondary-foreground: #F3EFE3;
+  --muted: #1F2729;
+  --muted-foreground: #A9B3AC;
+  --accent: #262F31;
+  --accent-foreground: #F3EFE3;
+  --gold: #D8B45F;
+  --destructive: #C4584C;
+  --destructive-foreground: #F3EFE3;
+  --border: #2C3639;
+  --input: #2C3639;
+  --ring: #2E7D5F;
+
+  --leaf-1: #2E7D5F;
+  --leaf-2: #3F8F6C;
+  --leaf-3: #6E8F5A;
+  --leaf-gold: #D8B45F;
+  --leaf-vein: rgba(18, 24, 26, 0.45);
+  --leaf-soft: #26332C;
+  --leaf-badge: #F3EFE3;
+  --track: #3A4640;
+  --leaf-wash: #17231E;
+  --brand-mark: #4E9C77;
+  --brand-text: #F3EFE3;
+  --branch-1: #45634F;
+  --branch-2: #3B5544;
+  --branch-3: #334838;
+  --branch-vein: #7A9481;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-display);
+  }
+}
+
+/* Botanical wash: kept faint and behind everything (negative z-index).
+   Toned down in dark mode where the greens sit on near-black. */
+.botanical-layer { opacity: 0.5; }
+.dark .botanical-layer { opacity: 0.28; }
+
+/* Gentle sway for garden flowers (pure CSS — safe for SSR/hydration) */
+@keyframes garden-sway {
+  0%, 100% { transform: rotate(-1.8deg); }
+  50% { transform: rotate(1.8deg); }
+}
+.garden-sway {
+  animation: garden-sway 3.8s ease-in-out infinite;
+  transform-origin: 0px 13px;
+}
+
+/* Opaque brand-tinted surfaces. They keep the tint but stop the botanical
+   wash showing through the card. */
+.surface-gold { background-color: color-mix(in srgb, var(--gold) 10%, var(--card)); }
+.surface-soft { background-color: color-mix(in srgb, var(--primary-soft) 55%, var(--card)); }
+
+/* =======================================================================
+   Garden — Islamic Botanical Luxury
+   A scoped identity for the garden screen: deep emerald, forest green,
+   champagne gold on warm ivory. Overrides the app tokens only inside
+   .garden-lux so the rest of the app keeps its own palette.
+   ======================================================================= */
+
+.garden-lux {
+  --radius: 1.5rem;
+  --background: #F8F2E5;
+  --foreground: #12241C;
+  --card: #FDF8EC;
+  --card-foreground: #12241C;
+  --popover: #FDF8EC;
+  --popover-foreground: #12241C;
+  --primary: #073F32;
+  --primary-foreground: #F8F2E5;
+  --primary-soft: #EFE4C9;
+  --secondary: #EDE3CC;
+  --secondary-foreground: #0B513B;
+  --muted: #F2E9D6;
+  --muted-foreground: #5E6B5C;
+  --accent: #F0E6D0;
+  --accent-foreground: #073F32;
+  --gold: #C6A45A;
+  --border: #E2D3B0;
+  --input: #E8DCC0;
+
+  --shadow-card: 0 14px 36px -18px rgba(7, 63, 50, 0.3);
+  --shadow-soft: 0 22px 48px -24px rgba(7, 63, 50, 0.34);
+
+  /* botanical layer, retuned for the garden palette */
+  --leaf-1: #0B513B;
+  --leaf-2: #14624A;
+  --leaf-3: #8FA971;
+  --leaf-gold: #C6A45A;
+  --leaf-vein: rgba(248, 242, 229, 0.55);
+  --leaf-soft: #E9EFE0;
+  --leaf-badge: #F8F2E5;
+  --track: #E7DBC0;
+  --leaf-wash: #EDE3CC;
+  --brand-mark: #0B513B;
+  --brand-text: #073F32;
+  --branch-1: #93AE74;
+  --branch-2: #7E9B60;
+  --branch-3: #6A8850;
+  --branch-vein: #D6E2C4;
+
+  font-family: "IBM Plex Sans Arabic", "Tajawal", system-ui, sans-serif;
+  color: var(--foreground);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(120% 55% at 50% -10%, #FDF9EE 0%, rgba(253, 249, 238, 0) 62%),
+    radial-gradient(95% 42% at 50% 108%, #EFE4C9 0%, rgba(239, 228, 201, 0) 72%);
+}
+
+.dark .garden-lux {
+  --background: #0A211B;
+  --foreground: #F1E8D6;
+  --card: #0E2A22;
+  --card-foreground: #F1E8D6;
+  --popover: #0E2A22;
+  --popover-foreground: #F1E8D6;
+  --primary: #0B513B;
+  --primary-foreground: #F8F2E5;
+  --primary-soft: #16352B;
+  --secondary: #14312A;
+  --secondary-foreground: #F1E8D6;
+  --muted: #142F28;
+  --muted-foreground: #A7B6AA;
+  --accent: #16342C;
+  --accent-foreground: #F1E8D6;
+  --gold: #D6B76B;
+  --border: #1F4237;
+  --input: #1F4237;
+  --track: #1B3B31;
+
+  --leaf-1: #2E7D5F;
+  --leaf-2: #3F8F6C;
+  --leaf-3: #6E8F5A;
+  --leaf-vein: rgba(10, 33, 27, 0.5);
+  --leaf-soft: #1B332A;
+  --leaf-badge: #F1E8D6;
+  --brand-mark: #4E9C77;
+  --brand-text: #F1E8D6;
+  --branch-1: #45634F;
+  --branch-2: #3B5544;
+  --branch-3: #334838;
+  --branch-vein: #7A9481;
+
+  background-image:
+    radial-gradient(120% 55% at 50% -10%, #0F3128 0%, rgba(15, 49, 40, 0) 62%),
+    radial-gradient(95% 42% at 50% 108%, #08201A 0%, rgba(8, 32, 26, 0) 72%);
+}
+
+/* Card: ivory surface, gold hairline, inner keyline (a misk-frame) */
+.lux-card {
+  position: relative;
+  border-radius: 1.75rem;
+  background-color: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border));
+  box-shadow: var(--shadow-card);
+}
+.lux-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 1.4rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 18%, transparent);
+  pointer-events: none;
+}
+
+/* Progress rail + champagne gold fill */
+.lux-track {
+  background: linear-gradient(90deg, #F0E6CE 0%, #E7DBC0 100%);
+  box-shadow: inset 0 1px 2px rgba(7, 63, 50, 0.14);
+}
+.lux-fill {
+  background: linear-gradient(90deg, #B98F3E 0%, #E3C87F 48%, #C6A45A 100%);
+  box-shadow: 0 0 12px rgba(198, 164, 90, 0.5);
+}
+
+/* Buttons */
+.lux-btn-emerald {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 1rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #F8F2E5;
+  background: linear-gradient(135deg, #0B513B 0%, #073F32 55%, #0A4A37 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 65%, transparent);
+  box-shadow: 0 12px 26px -16px rgba(7, 63, 50, 0.9), inset 0 1px 0 rgba(248, 242, 229, 0.16);
+  transition: filter 160ms ease, transform 160ms ease;
+}
+.lux-btn-emerald:hover { filter: brightness(1.08); }
+.lux-btn-emerald:active { transform: translateY(1px); }
+
+.lux-btn-ivory {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 1rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #073F32;
+  background: linear-gradient(180deg, #FDF8EC 0%, #F3E9D2 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: 0 8px 20px -16px rgba(7, 63, 50, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transition: filter 160ms ease, transform 160ms ease;
+}
+.lux-btn-ivory:hover { filter: brightness(1.03); }
+.lux-btn-ivory:active { transform: translateY(1px); }
+.dark .lux-btn-ivory { color: #F1E8D6; background: linear-gradient(180deg, #16352B 0%, #122C24 100%); }
+
+/* Flower plates */
+.lux-tile {
+  border-radius: 1.1rem;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.lux-tile--open {
+  background: linear-gradient(180deg, #FEFBF2 0%, #F7EEDA 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow: 0 10px 20px -14px rgba(7, 63, 50, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+.lux-tile--open::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 32%, transparent);
+  pointer-events: none;
+}
+.lux-tile--locked {
+  background: linear-gradient(180deg, #F2E9D6 0%, #E9DEC6 100%);
+  border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.lux-tile--active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent), 0 14px 26px -16px rgba(7, 63, 50, 0.6);
+  transform: translateY(-1px);
+}
+.dark .lux-tile--open { background: linear-gradient(180deg, #123029 0%, #0F2620 100%); }
+.dark .lux-tile--locked { background: linear-gradient(180deg, #112A23 0%, #0E241E 100%); }
+
+/* Gold keyhole medallion on locked plates */
+.lux-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 2px;
+  color: #A9822F;
+  background: radial-gradient(120% 120% at 30% 20%, #FEFBF2 0%, #EFE4C9 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+  box-shadow: 0 2px 6px rgba(7, 63, 50, 0.18);
+}
+.dark .lux-lock { color: #E0C079; background: radial-gradient(120% 120% at 30% 20%, #16352B 0%, #0F2620 100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-tile, .lux-btn-emerald, .lux-btn-ivory { transition: none; }
+}
+
+/* Year garden: one dot per day, months read as seasons */
+.year-dot {
+  display: inline-block;
+  height: 6px;
+  width: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+}
+.year-dot--full { background: var(--primary); }
+.year-dot--partial { background: var(--gold); }
+.year-dot--none { background: color-mix(in srgb, var(--border) 55%, transparent); }
+.year-dot--future { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 60%, transparent); }
+/* the empty days take a tint of their season so the year reads in bands */
+.year-dot--none.year-dot--spring { background: #DCE8CB; }
+.year-dot--none.year-dot--summer { background: #E8E2C4; }
+.year-dot--none.year-dot--autumn { background: #E4D6B4; }
+.year-dot--none.year-dot--winter { background: #DDE0D6; }
+.dark .year-dot--none.year-dot--spring { background: #1B3529; }
+.dark .year-dot--none.year-dot--summer { background: #22352B; }
+.dark .year-dot--none.year-dot--autumn { background: #2A3128; }
+.dark .year-dot--none.year-dot--winter { background: #1D302B; }
+.year-dot--none.year-dot--spring, .year-dot--none.year-dot--summer,
+.year-dot--none.year-dot--autumn, .year-dot--none.year-dot--winter {
+  height: 6px;
+}
+
+/* season marker beside each month in the year garden */
+.year-season {
+  display: inline-block;
+  height: 10px;
+  width: 4px;
+  border-radius: 999px;
+  flex: none;
+}
+.year-season--spring { background: #8FAE6A; }
+.year-season--summer { background: #C9A44D; }
+.year-season--autumn { background: #C0854A; }
+.year-season--winter { background: #8AA3AE; }
+.dark .year-season--spring { background: #6E8F52; }
+.dark .year-season--summer { background: #C6A45A; }
+.dark .year-season--autumn { background: #A9713C; }
+.dark .year-season--winter { background: #6E8792; }
+
+/* =======================================================================
+   Dhikr — the three tasbih objects
+   A medallion and an instrument. Scoped to the dhikr screen; the
+   rest of the app keeps its own surfaces.
+   ======================================================================= */
+
+/* ---- 1. عداد عادي: a struck medallion ---- */
+.dhikr-medallion { filter: drop-shadow(0 20px 34px rgba(7, 63, 50, .28)); }
+.dhikr-medallion__bezel {
+  background: conic-gradient(from 210deg,
+    #F3E3B6 0deg, #C6A45A 42deg, #8E6F30 78deg, #E9D49A 120deg,
+    #C6A45A 168deg, #7E6229 210deg, #E9D49A 250deg, #C6A45A 300deg, #F3E3B6 360deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, .5),
+    inset 0 2px 6px rgba(255, 255, 255, .35),
+    0 2px 4px rgba(7, 63, 50, .35);
+}
+.dhikr-medallion__face {
+  background: radial-gradient(120% 110% at 50% 12%, #12674E 0%, #0B513B 42%, #073F32 78%, #052E25 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(198, 164, 90, .55),
+    inset 0 4px 16px rgba(0, 0, 0, .45),
+    inset 0 -3px 10px rgba(248, 242, 229, .08);
+}
+.dhikr-medallion__count {
+  font-size: 66px;
+  font-weight: 900;
+  line-height: 1;
+  color: #F8F2E5;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .5), 0 -1px 0 rgba(255, 255, 255, .12), 0 6px 14px rgba(0, 0, 0, .35);
+}
+
+/* ---- 2. إلكترونية: the counter as an object ---- */
+.dhikr-dev__plate { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: auto; filter: drop-shadow(0 18px 26px rgba(7, 63, 50, .28)); }
+.dhikr-dev__body {
+  position: relative;
+  background: linear-gradient(180deg, #FDFAF1 0%, #F7EDD8 46%, #EBDCBC 100%);
+  border: 1.5px solid #C6A45A;
+  border-radius: 96px 96px 120px 120px;
+  box-shadow:
+    0 26px 44px -26px rgba(7, 63, 50, .65),
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -10px 20px rgba(160, 130, 70, .18);
+}
+.dhikr-dev__screen {
+  background: linear-gradient(180deg, #12674E 0%, #0B513B 55%, #093F30 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent);
+  box-shadow: inset 0 1px 0 rgba(248, 242, 229, .14), 0 2px 6px rgba(7, 63, 50, .35);
+}
+.dhikr-dev__lcd {
+  background: linear-gradient(180deg, #E6EADA 0%, #D6DDC7 58%, #CAD3BA 100%);
+  box-shadow: inset 0 2px 6px rgba(7, 63, 50, .3), inset 0 0 0 1px rgba(120, 130, 100, .35);
+}
+.dhikr-dev__count {
+  font-family: "IBM Plex Sans Arabic", ui-monospace, monospace;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #0B513B;
+  letter-spacing: .02em;
+}
+.dhikr-dev__label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  color: color-mix(in srgb, var(--gold) 78%, #4a3a12);
+}
+.dhikr-dev__ring {
+  background: radial-gradient(120% 110% at 50% 8%, #12674E 0%, #0B513B 48%, #073F32 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, .45),
+    inset 0 -3px 8px rgba(248, 242, 229, .08),
+    0 8px 16px -10px rgba(7, 63, 50, .8);
+}
+.dhikr-dev__bigface {
+  background: radial-gradient(circle at 36% 26%, #FFF5D8 0%, #E6CD8A 28%, #C6A45A 62%, #9A7B36 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, .85),
+    inset 0 -5px 10px rgba(110, 85, 34, .55),
+    0 10px 18px -10px rgba(7, 63, 50, .85);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.dhikr-dev__big:active .dhikr-dev__bigface {
+  transform: scale(.97) translateY(1px);
+  box-shadow: inset 0 2px 8px rgba(110, 85, 34, .6), inset 0 -2px 6px rgba(255, 255, 255, .5);
+}
+.dhikr-dev__smallface {
+  background: radial-gradient(circle at 36% 26%, #FFF5D8 0%, #E6CD8A 30%, #C6A45A 64%, #9A7B36 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 80%, #6E5522);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, .9),
+    inset 0 -2px 5px rgba(110, 85, 34, .5),
+    0 5px 10px -6px rgba(7, 63, 50, .8);
+}
+.dhikr-dev__small:active .dhikr-dev__smallface { transform: scale(.94); }
+.dhikr-dev__sprig { color: rgba(160, 128, 66, .5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-tile, .lux-btn-emerald, .lux-btn-ivory { transition: none; }
+  .dhikr-plunger { transition: none; }
+}
+
+/* ---- 2. إلكترونية: Eyad's device, as he drew it ---- */
+.dhikr-device__shell {
+  display: block;
+  filter: drop-shadow(0 22px 34px rgba(7, 63, 50, .3));
+}
+.dhikr-device__count {
+  padding-right: 13px;
+  transform: translateY(.06em);
+  font-family: "IBM Plex Sans Arabic", ui-monospace, monospace;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .01em;
+  color: #24463A;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+}
+
+/* =======================================================================
+   Ramadan Mode — الوضع الرمضاني
+   A second identity for the same app: the same cream background, the same
+   cards, radius, spacing and type. Only the palette moves — royal purple
+   and gold instead of emerald — plus a few ornamental details.
+   Everything is scoped under .ramadan on <html>, so switching the mode
+   off returns the original tokens untouched.
+   ======================================================================= */
+
+.ramadan {
+  /* Ramadan palette (the user's own values) */
+  --ram-royal: #24143F;
+  --ram-deep: #392456;
+  --ram-gold: #B99A53;
+  --ram-gold-light: #E4C98D;
+  --ram-gold-ink: #85672A;      /* gold dark enough for small text on cream */
+  --ram-cream: #F7EFE5;
+  --ram-lav: #EFE6F4;
+  /* نص على أسطح الكروت — بيتقلب في الوضع الغامق */
+  --ram-ink: #24143F;
+  --ram-ink-soft: #6A5C72;
+  --ram-on-lav: #392456;
+  --ram-on-deep: #FBF5EA;
+  --ram-cell: #F7F1E3;      /* خلفية خلية جوّه كارت */
+
+  /* app tokens, retuned — the cream background stays exactly as it was */
+  --background: #F7EFE5;
+  --foreground: #24143F;
+  --card: #FDF9F1;
+  --card-foreground: #24143F;
+  --popover: #FDF9F1;
+  --popover-foreground: #24143F;
+  --primary: #392456;
+  --primary-foreground: #FBF5EA;
+  --primary-soft: #EFE6F4;
+  --secondary: #F3EADF;
+  --secondary-foreground: #392456;
+  --muted: #F3ECDF;
+  --muted-foreground: #6A5C72;
+  --accent: #F1E8F1;
+  --accent-foreground: #24143F;
+  --gold: #B99A53;
+  --border: #E4D6C2;
+  --input: #E9DECC;
+
+  --gradient-primary: linear-gradient(140deg, #4A2F6B 0%, #392456 46%, #24143F 100%);
+
+  /* the botanical layer becomes a purple sprig layer, still faint */
+  --leaf-1: #4A3170;
+  --leaf-2: #6B4E96;
+  --leaf-3: #A184C0;
+  --leaf-gold: #B99A53;
+  --leaf-vein: rgba(253, 249, 241, 0.55);
+  --leaf-soft: #EFE6F4;
+  --leaf-badge: #FDF9F1;
+  --track: #EDE2D2;
+  --leaf-wash: #ECE1EF;
+  --brand-mark: #392456;
+  --brand-text: #24143F;
+  --branch-1: #A98CC0;
+  --branch-2: #9277AC;
+  --branch-3: #7B6295;
+  --branch-vein: #DED0E8;
+}
+
+.dark.ramadan {
+  --background: #171021;
+  --foreground: #F3ECDF;
+  --card: #1F1730;
+  --card-foreground: #F3ECDF;
+  --popover: #1F1730;
+  --popover-foreground: #F3ECDF;
+  --primary: #8A6BB8;
+  --primary-foreground: #FBF5EA;
+  --primary-soft: #2E2142;
+  --secondary: #241A34;
+  --secondary-foreground: #F3ECDF;
+  --muted: #241A34;
+  --muted-foreground: #B9AEC6;
+  --accent: #2A1E3C;
+  --accent-foreground: #F3ECDF;
+  --gold: #D9BC77;
+  --border: #3F2E58;
+  --input: #3F2E58;
+  --track: #3A2B52;
+  --gradient-primary: linear-gradient(140deg, #5A3B80 0%, #392456 50%, #24143F 100%);
+  --leaf-1: #7C5FA8;
+  --leaf-2: #9179BC;
+  --leaf-3: #A98CC0;
+  --leaf-gold: #D9BC77;
+  --leaf-vein: rgba(23, 16, 33, 0.5);
+  --leaf-soft: #241A34;
+  --leaf-badge: #F3ECDF;
+  --leaf-wash: #1E1630;
+  --brand-mark: #A98CC0;
+  --brand-text: #F3ECDF;
+  --branch-1: #6A5290;
+  --branch-2: #574478;
+  --branch-3: #47385F;
+  --branch-vein: #8A77A6;
+
+  /* الوضع الغامق: النص على الكروت يبقى فاتح، والدهبي يفتح، واللافندر يغمق */
+  --ram-ink: #F3ECDF;
+  --ram-ink-soft: #B9AEC6;
+  --ram-gold-ink: #E9CE95;
+  --ram-lav: #2E2142;
+  --ram-on-lav: #E9DFF3;
+  --ram-on-deep: #FBF5EA;
+  --ram-cell: #2A1E3C;
+}
+
+/* the swap between modes is a fade, not a flash */
+html.ramadan body,
+html:not(.ramadan) body {
+  transition: background-color 460ms ease, color 460ms ease;
+}
+.ramadan-fade { animation: ramadan-fade 520ms ease both; }
+@keyframes ramadan-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* purple card with a gold hairline — the site's card, in Ramadan dress */
+.ram-card {
+  position: relative;
+  border-radius: 1.5rem;
+  background: linear-gradient(140deg, #4A2F6B 0%, #392456 48%, #24143F 100%);
+  border: 1px solid color-mix(in srgb, var(--ram-gold) 55%, transparent);
+  box-shadow: 0 22px 44px -26px rgba(36, 20, 63, 0.75);
+  color: #FBF5EA;
+  overflow: hidden;
+}
+.ram-card::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--ram-gold) 22%, transparent);
+  pointer-events: none;
+}
+
+/* the light lavender pill used for «رمضان كريم» */
+.ram-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border-radius: 999px;
+  padding: .3rem .9rem;
+  background: var(--ram-lav);
+  border: 1px solid color-mix(in srgb, var(--ram-gold) 45%, transparent);
+  color: var(--ram-on-lav);
+  font-weight: 800;
+}
+
+/* gold rail inside the purple cards */
+.ram-track { background: rgba(251, 245, 234, 0.22); }
+.ram-fill {
+  background: linear-gradient(90deg, #B99A53 0%, #E4C98D 50%, #B99A53 100%);
+  box-shadow: 0 0 10px rgba(228, 201, 141, 0.55);
+}
+
+/* ivory tile with a gold hairline — used for the Ramadan shortcuts */
+.ram-tile {
+  position: relative;
+  border-radius: 1.25rem;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--ram-gold) 45%, var(--border));
+  box-shadow: 0 10px 26px -20px rgba(36, 20, 63, 0.6);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.ram-tile:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -20px rgba(36, 20, 63, 0.7); }
+.ram-tile:active { transform: translateY(0); }
+
+/* verse / dua type: Amiri, generous line height, purple ink */
+.ram-verse {
+  font-family: "Amiri", "Tajawal", serif;
+  font-size: 1.32rem;
+  line-height: 2.15;
+  color: var(--ram-ink);
+  text-align: center;
+}
+
+/* the imsakiya table keeps the site's hairline rows */
+.ram-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ram-table th {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ram-gold-ink);
+  padding: .5rem .25rem;
+  background: color-mix(in srgb, var(--ram-gold) 12%, var(--card));
+}
+.ram-table td {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  padding: .5rem .25rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  color: var(--foreground);
+}
+.ram-table tr:nth-child(even) td { background: color-mix(in srgb, var(--ram-lav) 45%, var(--card)); }
+.ram-table tr.ram-today td {
+  background: color-mix(in srgb, var(--ram-gold) 22%, var(--card));
+  font-weight: 900;
+  color: var(--ram-ink);
+}
+
+/* كارت تنزيل التطبيق بيلبس بنفسجي رمضان بدل الأخضر، عشان مايبقاش بقعة خضرا وسط الشاشة */
+.ramadan .install-brand {
+  background: linear-gradient(150deg, #4A2F6B 0%, #24143F 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ramadan-fade { animation: none; }
+  .ram-tile { transition: none; }
+  html.ramadan body, html:not(.ramadan) body { transition: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  المصحف — ورقة مصحف حقيقية: كريمي، إطار ذهبي، شريط سورة أخضر غامق      */
+/* ------------------------------------------------------------------ */
+
+.mp-root {
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--gold) 9%, transparent) 0%, transparent 60%),
+    var(--background);
+  color: var(--foreground);
+}
+
+.mp-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 26%, var(--border));
+}
+
+.mp-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  transition: background-color 0.15s ease;
+}
+.mp-icon:hover { background: color-mix(in srgb, var(--gold) 14%, var(--card)); }
+
+.mp-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+.mp-title em {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--gold) 78%, #6b4f14);
+  letter-spacing: 0.04em;
+}
+
+.mp-a { font-family: var(--font-arabic); font-size: 1.05rem; font-weight: 700; }
+.mp-a-sm { font-size: 0.8rem; }
+
+.mp-resume {
+  align-self: center;
+  margin: 8px 12px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--gold) 16%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+.mp-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  padding: 10px 12px 2px;
+  touch-action: pan-y;
+}
+
+.mp-loading,
+.mp-error {
+  margin: auto;
+  padding: 18px 20px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  background: var(--card);
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+/* الورقة: إطار ذهبي مزدوج + ورق كريمي */
+.mp-paper {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 18%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--gold) 6%, transparent);
+}
+
+.mp-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 10px 12px 4px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--gold) 5%, transparent) 0%, transparent 22%),
+    var(--card);
+}
+.mp-frame::-webkit-scrollbar { display: none; }
+
+/* شريط اسم السورة — أخضر غامق بخط ذهبي، زي رأس الصفحة في المصحف */
+.mp-surah {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 2px 0 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: var(--font-arabic);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--gold) 92%, #fff);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--primary) 92%, #000) 0%, var(--primary) 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 62%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 16%, transparent);
+}
+.mp-surah span { letter-spacing: 0.01em; }
+
+.mp-diamond {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  transform: rotate(45deg);
+  background: color-mix(in srgb, var(--gold) 85%, #fff);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 22%, transparent);
+}
+
+.mp-bism {
+  text-align: center;
+  font-family: "Amiri Quran", var(--font-arabic);
+  font-size: 1.02rem;
+  line-height: 1.9;
+  margin: 2px 0 10px;
+  color: color-mix(in srgb, var(--gold) 62%, #4a3a12);
+}
+
+/* نص المصحف */
+.mp-text {
+  font-family: "Amiri Quran", "Amiri", serif;
+  text-align: justify;
+  text-align-last: center;
+  line-height: 2.3;
+  word-spacing: 0.02em;
+  color: var(--foreground);
+  margin: 0 0 6px;
+}
+
+.mp-ayah {
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mp-ayah.is-picked { background: color-mix(in srgb, var(--gold) 26%, transparent); }
+
+/* رقم الآية داخل وردة ذهبية */
+.mp-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: max(1.75em, 15px);
+  height: max(1.75em, 15px);
+  margin: 0 0.14em;
+  padding: 0 0.12em;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 78%, transparent);
+  background: color-mix(in srgb, var(--gold) 10%, var(--card));
+  color: color-mix(in srgb, var(--gold) 55%, #4a3a12);
+  font-family: var(--font-display);
+  font-size: max(0.5em, 8.5px);
+  line-height: 1;
+  vertical-align: middle;
+  font-weight: 700;
+  transform: translateY(-0.05em);
+}
+
+.mp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--gold) 60%, #4a3a12);
+}
+
+.mp-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 12px;
+}
+.mp-page-btn {
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+}
+.mp-page-btn:disabled { opacity: 0.35; }
+.mp-progress {
+  flex: 1 1 auto;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  overflow: hidden;
+}
+.mp-progress i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 55%, var(--primary)));
+  transition: width 0.25s ease;
+}
+
+/* أوراق منسدلة */
+.mp-sheet-back {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 10px;
+  background: rgba(9, 20, 16, 0.45);
+  backdrop-filter: blur(3px);
+}
+.mp-sheet,
+.mp-list {
+  width: 100%;
+  max-width: 520px;
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  box-shadow: var(--shadow-glow);
+  overflow: hidden;
+}
+.mp-sheet { padding-bottom: 8px; }
+.mp-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+}
+.mp-sheet-btn {
+  margin: 10px 14px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px;
+  border-radius: 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.mp-hint {
+  margin: 4px 16px 6px;
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.mp-list-body { overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+.mp-surah-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 12px;
+  text-align: start;
+}
+.mp-surah-row:hover { background: color-mix(in srgb, var(--gold) 10%, transparent); }
+.mp-surah-row.is-here { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+.mp-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--gold) 55%, #4a3a12);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+}
+.mp-sname { flex: 1 1 auto; font-family: var(--font-arabic); font-size: 0.92rem; color: var(--foreground); }
+.mp-meta { font-size: 0.62rem; color: var(--muted-foreground); }
+
+/* الوضع الليلي: ورق داكن وحبر كريمي */
+.dark .mp-paper { background: #141B18; border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+.dark .mp-frame {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 7%, transparent) 0%, transparent 22%), #141B18;
+}
+.dark .mp-text { color: #F3EFE3; }
+.dark .mp-bism { color: color-mix(in srgb, var(--gold) 82%, #F3EFE3); }
+.dark .mp-mark {
+  background: color-mix(in srgb, var(--gold) 14%, #141B18);
+  color: color-mix(in srgb, var(--gold) 85%, #fff);
+}

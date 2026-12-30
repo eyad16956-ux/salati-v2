@@ -16,6 +16,7 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AthanWorldRouteImport } from './routes/athan-world'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GardenRouteImport } from './routes/garden'
+import { Route as MushafRouteImport } from './routes/mushaf'
 import { Route as OpsR7q2m9xk4v8t3b6n1z5cRouteImport } from './routes/ops-r7q2m9xk4v8t3b6n1z5c'
 import { Route as RamadanRouteImport } from './routes/ramadan'
 import { Route as SocialRouteImport } from './routes/social'
@@ -60,6 +61,11 @@ const AuthRoute = AuthRouteImport.update({
 const GardenRoute = GardenRouteImport.update({
   id: '/garden',
   path: '/garden',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MushafRoute = MushafRouteImport.update({
+  id: '/mushaf',
+  path: '/mushaf',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpsR7q2m9xk4v8t3b6n1z5cRoute = OpsR7q2m9xk4v8t3b6n1z5cRouteImport.update({
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/athan-world': typeof AthanWorldRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
+  '/mushaf': typeof MushafRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/ramadan': typeof RamadanRoute
   '/social': typeof SocialRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/athan-world': typeof AthanWorldRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
+  '/mushaf': typeof MushafRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/ramadan': typeof RamadanRoute
   '/social': typeof SocialRoute
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   '/athan-world': typeof AthanWorldRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
+  '/mushaf': typeof MushafRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/ramadan': typeof RamadanRoute
   '/social': typeof SocialRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/athan-world'
     | '/auth'
     | '/garden'
+    | '/mushaf'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/ramadan'
     | '/social'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/athan-world'
     | '/auth'
     | '/garden'
+    | '/mushaf'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/ramadan'
     | '/social'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/athan-world'
     | '/auth'
     | '/garden'
+    | '/mushaf'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/ramadan'
     | '/social'
@@ -241,6 +253,7 @@ export interface RootRouteChildren {
   AthanWorldRoute: typeof AthanWorldRoute
   AuthRoute: typeof AuthRoute
   GardenRoute: typeof GardenRoute
+  MushafRoute: typeof MushafRoute
   OpsR7q2m9xk4v8t3b6n1z5cRoute: typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   RamadanRoute: typeof RamadanRoute
   SocialRoute: typeof SocialRoute
@@ -302,6 +315,13 @@ declare module '@tanstack/react-router' {
       path: '/garden'
       fullPath: '/garden'
       preLoaderRoute: typeof GardenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mushaf': {
+      id: '/mushaf'
+      path: '/mushaf'
+      fullPath: '/mushaf'
+      preLoaderRoute: typeof MushafRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ops-r7q2m9xk4v8t3b6n1z5c': {
@@ -385,6 +405,7 @@ const rootRouteChildren: RootRouteChildren = {
   AthanWorldRoute: AthanWorldRoute,
   AuthRoute: AuthRoute,
   GardenRoute: GardenRoute,
+  MushafRoute: MushafRoute,
   OpsR7q2m9xk4v8t3b6n1z5cRoute: OpsR7q2m9xk4v8t3b6n1z5cRoute,
   RamadanRoute: RamadanRoute,
   SocialRoute: SocialRoute,
