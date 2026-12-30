@@ -27,7 +27,9 @@ const FONT_URL = assetUrl("fonts/amiri-quran.woff2");
 const DATA_URL = assetUrl("quran.json");
 const FONT_KEY = "salati.mushaf.font";
 const MARK_KEY = "salati.mushaf.mark";
-const SIZES = [20, 23, 26, 30];
+/** مقاسات الخط: معامل على حجم الصفحة المضبوط، مش حجم مطلق */
+const FACTORS = [0.85, 1, 1.18, 1.38];
+const BASE = 23;
 
 const toAr = (n: number | string) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[+d]);
 
@@ -56,9 +58,11 @@ function MushafPage() {
   const [mark, setMark] = useState<Mark | null>(null);
   const [picked, setPicked] = useState<{ surah: number; ayah: number } | null>(null);
   const [restorable, setRestorable] = useState<Mark | null>(null);
-  const [font, setFont] = useState(23);
+  const [fitPx, setFitPx] = useState(18);
   const pressTimer = useRef<number | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const quranRef = useRef<Quran | null>(null);
+  const fitFor = useRef(-1);
   const textRef = useRef<HTMLDivElement | null>(null);
 
   /* المصحف جوه التطبيق: بيتحمّل مرة واحدة وبيتخزن في الكاش للعمل بلا نت */
@@ -69,6 +73,7 @@ function MushafPage() {
       .then((d: Quran) => {
         if (!alive) return;
         setQuran(d);
+        quranRef.current = d;
         const wanted = Number(new URLSearchParams(window.location.search).get("page"));
         if (wanted >= 1 && wanted <= 604) {
           setPage(wanted);
@@ -89,8 +94,9 @@ function MushafPage() {
   /* الإعدادات المحفوظة */
   useEffect(() => {
     try {
-      const i = Number(localStorage.getItem(FONT_KEY));
-      if (SIZES.includes(i)) setSizeIdx(SIZES.indexOf(i));
+      const raw = localStorage.getItem(FONT_KEY);
+      const i = raw === null ? NaN : Number(raw);
+      if (Number.isFinite(i) && i >= 0 && i < FACTORS.length) setSizeIdx(i);
       const s = getSettings();
       setDarkState(!!s.dark);
       document.documentElement.classList.toggle("dark", !!s.dark);
@@ -105,8 +111,8 @@ function MushafPage() {
       const n = Math.min(604, Math.max(1, next));
       if (n !== p) {
         try {
-          const prev = readMark();
-          const data = { page: n, surah: prev?.surah ?? 0, ayah: prev?.ayah ?? 0 };
+          const first = quranRef.current?.pages[n - 1]?.a[0];
+          const data = { page: n, surah: first?.[0] ?? 0, ayah: first?.[1] ?? 0 };
           localStorage.setItem(MARK_KEY, JSON.stringify(data));
           setMark(data as Mark);
         } catch {
@@ -130,10 +136,10 @@ function MushafPage() {
   };
 
   const changeSize = (dir: 1 | -1) => {
-    const next = Math.min(SIZES.length - 1, Math.max(0, sizeIdx + dir));
+    const next = Math.min(FACTORS.length - 1, Math.max(0, sizeIdx + dir));
     setSizeIdx(next);
     try {
-      localStorage.setItem(FONT_KEY, String(SIZES[next]));
+      localStorage.setItem(FONT_KEY, String(next));
     } catch {
       /* لا شيء */
     }
@@ -169,12 +175,13 @@ function MushafPage() {
      كل صفحة تبقى ورقة كاملة على الشاشة زي المصحف. */
   useLayoutEffect(() => {
     let alive = true;
-    const measure = () => {
+    const measure = (force = false) => {
       if (!alive) return;
+      if (!force && fitFor.current === page) return;
       const el = textRef.current;
       const box = frameRef.current;
       if (!el || !box) return;
-      const base = SIZES[sizeIdx];
+      const base = BASE;
       const avail = box.clientHeight - 44;
       if (avail <= 0) return;
       el.style.lineHeight = "2.3";
@@ -187,25 +194,24 @@ function MushafPage() {
       el.style.fontSize = `${f}px`;
       const h1 = el.scrollHeight || 1;
       f = Math.min(Math.max(f * Math.sqrt((avail * 0.93) / h1), base * 0.52), base * 1.7);
-      setFont(f);
+      const locked =
+        typeof document === "undefined" || !document.fonts || document.fonts.status === "loaded";
+      if (locked) fitFor.current = page;
+      setFitPx(f);
     };
-    /* الخط القرآني بيتحمّل بعد أول رسم، فبنعيد القياس كذا مرة لحد ما يستقر */
     measure();
-    const timers = [60, 180, 420, 900, 1800].map((t) => window.setTimeout(measure, t));
+    /* الخط القرآني بيتحمّل بعد أول رسم، فبنعيد القياس لحد ما يستقر */
+    const timers = [120, 500].map((t) => window.setTimeout(() => measure(), t));
     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
-    if (fonts) {
-      fonts.ready.then(measure).catch(() => {});
-      fonts.addEventListener?.("loadingdone", measure);
-    }
-    const onResize = () => measure();
+    if (fonts) fonts.ready.then(() => measure()).catch(() => {});
+    const onResize = () => measure(true);
     window.addEventListener("resize", onResize);
     return () => {
       alive = false;
       timers.forEach((t) => window.clearTimeout(t));
-      fonts?.removeEventListener?.("loadingdone", measure);
       window.removeEventListener("resize", onResize);
     };
-  }, [page, sizeIdx, quran]);
+  }, [page, quran]);
 
   const current = quran?.pages[page - 1];
   const surahs = quran?.surahs ?? [];
@@ -302,7 +308,7 @@ function MushafPage() {
                     <i className="mp-diamond" />
                   </div>
                   {b.s !== 1 && b.s !== 9 && <div className="mp-bism">{quran.bismillah}</div>}
-                  <div ref={textRef} className="mp-text" style={{ fontSize: font }}>
+                  <div ref={textRef} className="mp-text" style={{ fontSize: fitPx * FACTORS[sizeIdx] }}>
                     {b.ayat.map(([s, a, t]) => (
                       <span
                         key={a}
