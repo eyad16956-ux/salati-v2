@@ -6,7 +6,7 @@ import {
   Menu, Shield, Lock, Users, Send, Activity, LogOut, Home as HomeIcon,
   Star, Trophy, Share2, Heart, Sparkles, Target, Smile, BookOpen, Quote, Lightbulb,
   RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft, ChevronRight,
-  CloudCheck, UserRound, Power
+  CloudCheck, UserRound, Power, Globe2
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
@@ -1384,6 +1384,7 @@ function SideMenu({ open, onClose, lang, onHome, onSettings, onTracker, onQuran 
           <MenuItem icon={UserRound} label={lang === "ar" ? "حسابي" : "My account"} onClick={() => { onClose(); navigate({ to: "/account" }); }} />
           <MenuItem icon={Sprout} label={lang === "ar" ? "حديقتي" : "My Garden"} onClick={() => { onClose(); navigate({ to: "/garden" }); }} />
           <MenuItem icon={Users} label={lang === "ar" ? "مجتمع" : "Community"} onClick={() => { onClose(); navigate({ to: "/social" }); }} />
+          <MenuItem icon={Globe2} label={lang === "ar" ? "الأذان بيلف الأرض" : "Adhan around the world"} onClick={() => { onClose(); navigate({ to: "/athan-world" }); }} />
           <MenuItem icon={Sparkles} label={lang === "ar" ? ASSISTANT_NAME : "AI Assistant"} onClick={() => { onClose(); navigate({ to: "/assistant" }); }} />
           <MenuItem icon={Info} label={lang === "ar" ? "من نحن" : "About Us"} onClick={() => { onClose(); navigate({ to: "/about" }); }} />
         </nav>

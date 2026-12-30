@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as AthanWorldRouteImport } from './routes/athan-world'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GardenRouteImport } from './routes/garden'
 import { Route as OpsR7q2m9xk4v8t3b6n1z5cRouteImport } from './routes/ops-r7q2m9xk4v8t3b6n1z5c'
@@ -44,6 +45,11 @@ const AccountRoute = AccountRouteImport.update({
 const AssistantRoute = AssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AthanWorldRoute = AthanWorldRouteImport.update({
+  id: '/athan-world',
+  path: '/athan-world',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/assistant': typeof AssistantRoute
+  '/athan-world': typeof AthanWorldRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/assistant': typeof AssistantRoute
+  '/athan-world': typeof AthanWorldRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
   '/assistant': typeof AssistantRoute
+  '/athan-world': typeof AthanWorldRoute
   '/auth': typeof AuthRoute
   '/garden': typeof GardenRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/assistant'
+    | '/athan-world'
     | '/auth'
     | '/garden'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/assistant'
+    | '/athan-world'
     | '/auth'
     | '/garden'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/account'
     | '/assistant'
+    | '/athan-world'
     | '/auth'
     | '/garden'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
@@ -226,6 +238,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
   AssistantRoute: typeof AssistantRoute
+  AthanWorldRoute: typeof AthanWorldRoute
   AuthRoute: typeof AuthRoute
   GardenRoute: typeof GardenRoute
   OpsR7q2m9xk4v8t3b6n1z5cRoute: typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
@@ -268,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/assistant'
       fullPath: '/assistant'
       preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/athan-world': {
+      id: '/athan-world'
+      path: '/athan-world'
+      fullPath: '/athan-world'
+      preLoaderRoute: typeof AthanWorldRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -362,6 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
   AssistantRoute: AssistantRoute,
+  AthanWorldRoute: AthanWorldRoute,
   AuthRoute: AuthRoute,
   GardenRoute: GardenRoute,
   OpsR7q2m9xk4v8t3b6n1z5cRoute: OpsR7q2m9xk4v8t3b6n1z5cRoute,
