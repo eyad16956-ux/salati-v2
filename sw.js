@@ -2,7 +2,7 @@
 //
 // الموقع على GitHub Pages تحت مسار فرعي (/salati-v2/)، فكل رابط بيتحسب
 // بالنسبة لـ scope التسجيل.
-const VERSION = "v5";
+const VERSION = "v9";
 const SHELL_CACHE = `salati-shell-${VERSION}`;
 const ASSET_CACHE = `salati-assets-${VERSION}`;
 
@@ -29,8 +29,9 @@ const CORE = [
   "icon-192-maskable.png",
   "badge-96.png",
   "athan.mp3",
-  "quran.json",
   "fonts/amiri-quran.woff2",
+  "mushaf-footer.webp",
+  "fonts/uthmanic-hafs.woff2",
 ];
 
 self.addEventListener("install", (event) => {
@@ -86,6 +87,25 @@ self.addEventListener("fetch", (event) => {
         return (await cache.match(scoped("index.html", "index.html"))) ||
           (await cache.match(scoped("", "index.html"))) ||
           new Response("", { status: 503 });
+      })(),
+    );
+    return;
+  }
+
+  // صور صفحات المصحف: ثابتة، بتتحفظ أول ما تتفتح وبتتخدم من الكاش بعد كده
+  if (/\/mushaf-pages\/\d{3}\.webp$/.test(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(ASSET_CACHE);
+        const hit = await cache.match(req);
+        if (hit) return hit;
+        try {
+          const res = await fetch(req);
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        } catch (e) {
+          return new Response("", { status: 504 });
+        }
       })(),
     );
     return;
