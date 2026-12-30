@@ -853,13 +853,14 @@ html:not(.ramadan) body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  display: flex;
-  padding: 10px 10px 4px;
+  display: grid;
+  place-items: center;
+  padding: 10px;
   touch-action: pan-y;
 }
 
 .mp-sheet {
-  flex: 1 1 auto;
+  flex: none;
   min-height: 0;
   display: flex;
   padding: 7px;
@@ -1311,3 +1312,32 @@ html:not(.ramadan) body {
 }
 .mp-page-btn:disabled { opacity: 0.45; }
 .mp-progress { background: rgba(9, 46, 35, 0.45); }
+
+/* ===== الورقة بمقاس الصفحة + الوضع الغامق ===== */
+.mp-stage { align-items: center; justify-content: center; }
+.mp-sheet { flex: 0 0 auto; }
+
+/* الصفحة ورقة في الوضعين — الخلفية عاجية دائمًا */
+.dark .mp-sheet {
+  background: linear-gradient(180deg, #FCF6E7 0%, #F7EEDA 100%);
+  border-color: color-mix(in srgb, var(--gold) 72%, #b08c34);
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.7);
+}
+.dark .mp-sheet-inner { background: #FDFBF2; border-color: color-mix(in srgb, var(--gold) 62%, transparent); }
+.dark .mp-frame { background: #FDFBF2; }
+.dark .mp-img-wait { background: #FDFBF2; color: #6B5A2A; }
+
+/* شريط الجزء/السورة/الصفحة في الوضع الغامق: تباين واضح */
+.dark .mp-infobar {
+  background: linear-gradient(180deg, #12271F 0%, #0E1F19 100%);
+  border-bottom-color: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.dark .mp-ib-side { color: #F6EDD6; }
+.dark .mp-medallion { background: #FBF3DF; color: #2F4310; border-color: color-mix(in srgb, var(--gold) 75%, transparent); }
+.dark .mp-medallion span { color: #2F4310; }
+.dark .mp-orn path { stroke: #8A6B1E; }
+.dark .mp-orn circle { fill: #8A6B1E; }
+
+/* منطقة الصفحة عاجية في الوضعين — مفيش فراغ غامق حوالين الورق */
+.mp-stage { background: #F8F2E5; }
+.dark .mp-stage { background: #F8F2E5; }

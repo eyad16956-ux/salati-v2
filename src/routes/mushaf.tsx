@@ -52,6 +52,7 @@ function MushafPage() {
   const [quran, setQuran] = useState<Quran | null>(null);
   const [manifest, setManifest] = useState<Record<number, { surah: string; juz: number }> | null>(null);
   const [imgOk, setImgOk] = useState(false);
+  const [sheetBox, setSheetBox] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const [failed, setFailed] = useState(false);
   const [page, setPage] = useState(1);
   const [dark, setDarkState] = useState(false);
@@ -61,6 +62,7 @@ function MushafPage() {
   const [restorable, setRestorable] = useState<Mark | null>(null);
   const pressTimer = useRef<number | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const quranRef = useRef<Quran | null>(null);
   const [savedFlash, setSavedFlash] = useState(false);
 
@@ -159,6 +161,40 @@ function MushafPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, page]);
 
+  /* الورقة بمقاس الصفحة نفسها (١٠٨٠:١٧٤٧) — تكبر لحد أطول ارتفاع متاح */
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const RATIO = 1080 / 1747;
+    const fit = () => {
+      const cs = window.getComputedStyle(el);
+      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const availH = el.clientHeight - padY;
+      const availW = el.clientWidth - padX;
+      if (availH <= 0 || availW <= 0) return;
+      let h = availH;
+      let w = h * RATIO;
+      if (w > availW) {
+        w = availW;
+        h = w / RATIO;
+      }
+      setSheetBox({ w: Math.floor(w), h: Math.floor(h) });
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    const raf = window.requestAnimationFrame(fit);
+    const t = window.setTimeout(fit, 350);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
+
   /* الصفحات اللي حوالينا بتتحمّل مقدّمًا عشان التقليب يبقى سلس */
   useEffect(() => {
     const near = [page + 1, page + 2, page - 1];
@@ -184,13 +220,15 @@ function MushafPage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("no manifest"))))
       .then((d: unknown) => {
         if (!alive) return;
-        const rows: { page?: number; n?: number; surah?: string; surah_name?: string; juz?: number; juz_number?: number }[] =
+        const rows: { page?: number; n?: number; surah?: string | number; surah_name?: string; surah_name_ar?: string; juz?: number; juz_number?: number }[] =
           Array.isArray(d) ? d : ((d as { pages?: typeof rows }).pages ?? []);
         const map: Record<number, { surah: string; juz: number }> = {};
         for (const r of rows) {
           const n = Number(r.page ?? r.n);
           if (!n) continue;
-          map[n] = { surah: String(r.surah ?? r.surah_name ?? ""), juz: Number(r.juz ?? r.juz_number ?? 0) };
+          const raw = r.surah_name_ar ?? r.surah_name ?? r.surah;
+          const name = typeof raw === "string" && raw.trim() && !/^[0-9٠-٩]+$/.test(raw.trim()) ? raw.trim() : "";
+          map[n] = { surah: name, juz: Number(r.juz ?? r.juz_number ?? 0) };
         }
         setManifest(map);
       })
@@ -298,12 +336,12 @@ function MushafPage() {
       )}
 
       {/* الورقة */}
-      <main className="mp-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <main className="mp-stage" ref={stageRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {failed && <div className="mp-error">النص مش متحمّل. افتح الصفحة والنت شغال مرة واحدة، وبعدها بتشتغل أوفلاين.</div>}
         {!quran && !failed && <div className="mp-loading">بيتفتح المصحف…</div>}
 
         {current && (
-          <article className="mp-sheet">
+          <article className="mp-sheet" style={sheetBox.w ? { width: sheetBox.w, height: sheetBox.h } : undefined}>
             <div className="mp-sheet-inner">
               <i className="mp-corner mp-c1" aria-hidden="true" />
               <i className="mp-corner mp-c2" aria-hidden="true" />
