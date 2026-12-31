@@ -1828,7 +1828,7 @@ html:not(.ramadan) body {
 @media (min-width: 768px) {
   .rh-artwrap.rh-cover-art { max-height: 300px; }
 }
-.rh-cover-art .rh-photo { object-position: center 45%; }
+.rh-cover-art .rh-photo { object-position: center 62%; }
 .rh-cover-art .rh-art { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .rh-card-shade {
