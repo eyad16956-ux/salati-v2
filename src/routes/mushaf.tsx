@@ -144,6 +144,8 @@ function MushafPage() {
   const clickTimer = useRef<number | null>(null);
   const tapStartRef = useRef<{ x: number; y: number } | null>(null);
   const pressFiredRef = useRef(false);
+  /* تخطيط كل صفحة معروضة (اليمين والشمال في العرض المزدوج) — عشان الضغط المطوّل يعرف آية صفحته */
+  const layoutsRef = useRef<Record<number, PageLayout | null>>({});
   zoomRef.current = zoom;
   panRef.current = pan;
   const [failed, setFailed] = useState(false);
@@ -183,7 +185,7 @@ function MushafPage() {
   const [miniPlayer, setMiniPlayer] = useState(false);
   const [progress, setProgress] = useState(0);
   const [hl, setHl] = useState<string[]>([]);
-  const [ctx, setCtx] = useState<{ surah: number; ayah: number; g: number; x: number; y: number } | null>(null);
+  const [ctx, setCtx] = useState<{ surah: number; ayah: number; g: number; x: number; y: number; p: number } | null>(null);
   const MINI_KEY = "salati.mushaf.player.mini";
 
   /* المصحف جوه التطبيق: بيتحمّل مرة واحدة وبيتخزن في الكاش للعمل بلا نت */
@@ -620,12 +622,14 @@ function MushafPage() {
 
 
 
-  /* الضغط المطوّل: بنحدد الآية اللي تحت الإصبع من مكانها على الصورة */
-  const startPress = (e: React.PointerEvent) => {
+  /* الضغط المطوّل: بنحدد الآية اللي تحت الإصبع من مكانها على صورة الصفحة اللي اتضغطت نفسها */
+  const startPress = (e: React.PointerEvent, pageNum: number) => {
     if (pressTimer.current) window.clearTimeout(pressTimer.current);
     pressFiredRef.current = false;
-    const im = imgRef.current;
-    if (!im || !layoutRef.current) return;
+    const frame = e.currentTarget as HTMLElement | null;
+    const im = frame?.querySelector("img") as HTMLImageElement | null;
+    const lay = layoutsRef.current[pageNum];
+    if (!im || !lay) return;
     const px = e.clientX;
     const py = e.clientY;
     pressTimer.current = window.setTimeout(() => {
@@ -633,7 +637,7 @@ function MushafPage() {
       if (!rect.width || !rect.height) return;
       const fx = Math.min(1, Math.max(0, (px - rect.left) / rect.width));
       const fy = Math.min(1, Math.max(0, (py - rect.top) / rect.height));
-      const seg = ayahAtPoint(layoutRef.current!, fx, fy);
+      const seg = ayahAtPoint(lay, fx, fy);
       if (!seg) return;
       setCtx({
         surah: seg.surah,
@@ -641,6 +645,7 @@ function MushafPage() {
         g: globalOf(cumRef.current, seg.surah, seg.ayah),
         x: px,
         y: py,
+        p: pageNum,
       });
       pressFiredRef.current = true;
       if (navigator.vibrate) navigator.vibrate(12);
@@ -653,8 +658,8 @@ function MushafPage() {
     }
   };
 
-  const saveMarkAt = (surah: number, ayah: number) => {
-    const data = { page, surah, ayah };
+  const saveMarkAt = (surah: number, ayah: number, pg: number = page) => {
+    const data = { page: pg, surah, ayah };
     try {
       localStorage.setItem(MARK_KEY, JSON.stringify(data));
     } catch {
@@ -744,20 +749,19 @@ function MushafPage() {
 
   /* تخطيط الصفحة: مكان كل آية على الصورة — بيتحسب مرة لكل صفحة */
   const layout = useMemo(() => (current ? layoutPage(current, surahs) : null), [current, surahs]);
-  const layoutRef = useRef<PageLayout | null>(null);
-  layoutRef.current = layout;
   const cumRef = useRef<number[]>([]);
   cumRef.current = cum;
 
-  const hlRects = useMemo(() => {
-    if (!layout) return [];
+  const hlRectsOf = (lay: PageLayout | null) => {
+    if (!lay) return [];
     const out: ReturnType<typeof segStyle>[] = [];
     for (const key of hl) {
       const [hs, ha] = key.split(":").map(Number);
-      for (const seg of segsOfAyah(layout, hs, ha)) out.push(segStyle(seg));
+      for (const seg of segsOfAyah(lay, hs, ha)) out.push(segStyle(seg));
     }
     return out;
-  }, [layout, hl]);
+  };
+  const hlRects = hlRectsOf(layout);
 
   /* شريط تقدم الصوت */
   useEffect(() => {
@@ -801,6 +805,14 @@ function MushafPage() {
   const rightPage = spread ? (page % 2 === 0 ? Math.max(1, page - 1) : page) : page;
   const leftPage = spread && rightPage + 1 <= 604 ? rightPage + 1 : null;
 
+  /* تخطيط الصفحة التانية في العرض المزدوج — عشان كل صفحة تعرف آياتها هي */
+  const leftLayout = useMemo(
+    () => (leftPage != null && quran ? layoutPage(quran.pages[leftPage - 1], surahs) : null),
+    [leftPage, quran, surahs],
+  );
+  layoutsRef.current = leftPage != null ? { [page]: layout, [leftPage]: leftLayout } : { [page]: layout };
+  const hlRectsLeft = hlRectsOf(leftLayout);
+
   const zoomStyle =
     zoom === 1 && pan.x === 0 && pan.y === 0
       ? undefined
@@ -833,7 +845,7 @@ function MushafPage() {
         <div
           className="mp-frame"
           ref={primary ? frameRef : undefined}
-          onPointerDown={(e) => { if (zoomRef.current <= 1) startPress(e); }}
+          onPointerDown={(e) => { if (zoomRef.current <= 1) startPress(e, n); }}
           onPointerUp={endPress}
           onPointerLeave={endPress}
           onPointerCancel={endPress}
@@ -849,9 +861,9 @@ function MushafPage() {
               imgRef={primary ? imgRef : undefined}
               onReady={() => { setImgOk(true); measure(); }}
             />
-            {primary && hlRects.length > 0 && (
+            {(primary ? hlRects : hlRectsLeft).length > 0 && (
               <div className="mp-hl-layer" aria-hidden="true">
-                {hlRects.map((r, i) => <i key={i} className="mp-hl" style={r} />)}
+                {(primary ? hlRects : hlRectsLeft).map((r, i) => <i key={i} className="mp-hl" style={r} />)}
               </div>
             )}
           </div>
@@ -867,7 +879,7 @@ function MushafPage() {
         className="mp-rzoom"
         ref={primary ? frameRef : undefined}
         style={zoomStyle}
-        onPointerDown={(e) => { if (zoomRef.current <= 1) startPress(e); }}
+        onPointerDown={(e) => { if (zoomRef.current <= 1) startPress(e, n); }}
         onPointerUp={endPress}
         onPointerLeave={endPress}
         onPointerCancel={endPress}
@@ -883,9 +895,9 @@ function MushafPage() {
           imgRef={primary ? imgRef : undefined}
           onReady={() => { setImgOk(true); measure(); }}
         />
-        {primary && hlRects.length > 0 && (
+        {(primary ? hlRects : hlRectsLeft).length > 0 && (
           <div className="mp-hl-layer" aria-hidden="true">
-            {hlRects.map((r, i) => <i key={i} className="mp-hl" style={r} />)}
+            {(primary ? hlRects : hlRectsLeft).map((r, i) => <i key={i} className="mp-hl" style={r} />)}
           </div>
         )}
       </div>
@@ -1481,7 +1493,7 @@ function MushafPage() {
                 </button>
               ))}
             </div>
-            <button className="mp-ctx-save" onClick={() => { saveMarkAt(ctx.surah, ctx.ayah); setCtx(null); }}>
+            <button className="mp-ctx-save" onClick={() => { saveMarkAt(ctx.surah, ctx.ayah, ctx.p); setCtx(null); }}>
               <Bookmark className="h-3.5 w-3.5" />
               احفظ مكاني هنا
             </button>
