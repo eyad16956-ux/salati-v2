@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { getSettings, getLog, streak } from "@/lib/storage";
 import { shareMyStreakCard } from "@/lib/share-card";
-import { downloadLogFile, logDayCount, loadSyncMeta, syncLog } from "@/lib/log-sync";
+import { logDayCount, loadSyncMeta, syncLog } from "@/lib/log-sync";
+import { LogBackupButtons } from "@/components/LogBackup";
 import { AVATARS, Avatar } from "@/lib/social-ui";
 import { badgesOf } from "@/lib/badges";
 import {
-  ArrowRight, Check, CloudCheck, Download, Loader2, LogOut, Mail, KeyRound, RefreshCw,
+  ArrowRight, Check, CloudCheck, Loader2, LogOut, Mail, KeyRound, RefreshCw,
 } from "lucide-react";
 
 export const Route = createFileRoute("/account")({ component: AccountPage });
@@ -48,6 +49,7 @@ function AccountPage() {
   const [session, setSession] = useState<any>(null);
   const [me, setMe] = useState<Profile | null>(null);
   const [days, setDays] = useState(0);
+  const refreshLogCount = () => { setDays(logDayCount(getLog())); setLastSync(loadSyncMeta().lastPush); };
   const [lastSync, setLastSync] = useState<string | undefined>(undefined);
   const [recovery, setRecovery] = useState(false);
 
@@ -111,11 +113,12 @@ function AccountPage() {
             email={session.user?.email ?? ""}
             days={days}
             lastSync={lastSync}
+            onLogChanged={refreshLogCount}
             onSaved={(patch) => setMe((p) => ({ ...(p as Profile), ...patch }))}
             onSignOut={async () => { await supabase.auth.signOut(); navigate({ to: "/" }); }}
           />
         ) : (
-          <Guest days={days} />
+          <Guest days={days} onLogChanged={refreshLogCount} />
         )}
       </main>
     </div>
@@ -123,7 +126,7 @@ function AccountPage() {
 }
 
 /* ---------------- Guest: sign up / sign in / confirm / reset ---------------- */
-function Guest({ days }: { days: number }) {
+function Guest({ days, onLogChanged }: { days: number; onLogChanged?: () => void }) {
   const [step, setStep] = useState<Step>("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -281,15 +284,12 @@ function Guest({ days }: { days: number }) {
       </div>
 
       <div className="rounded-3xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
-            <div className="text-sm font-medium text-foreground">تصدير سجلّ الصلوات</div>
-            <div className="text-[11px] text-muted-foreground">{days} يوم · ملف تقدر تحتفظ بيه</div>
+            <div className="text-sm font-medium text-foreground">نسخة من سجلّ الصلوات</div>
+            <div className="text-[11px] text-muted-foreground">{days} يوم · ملف تحتفظ بيه</div>
           </div>
-          <button onClick={() => downloadLogFile()}
-            className="flex items-center gap-1 rounded-full border border-border bg-background px-3 py-2 text-[11px] font-bold text-foreground/80">
-            <Download className="h-3.5 w-3.5" /> تصدير
-          </button>
+          <LogBackupButtons lang="ar" size="sm" onImported={onLogChanged} />
         </div>
       </div>
     </>
@@ -331,10 +331,10 @@ function RecoveryForm({ onDone }: { onDone: () => void }) {
 
 /* ---------------- Signed in ---------------- */
 function SignedIn({
-  me, email, days, lastSync, onSaved, onSignOut,
+  me, email, days, lastSync, onSaved, onSignOut, onLogChanged,
 }: {
   me: Profile | null; email: string;
-  days: number; lastSync?: string;
+  days: number; lastSync?: string; onLogChanged?: () => void;
   onSaved: (patch: { display_name?: string; avatar_id?: string; show_in_community?: boolean }) => void;
   onSignOut: () => void;
 }) {
@@ -480,15 +480,12 @@ function SignedIn({
       </div>
 
       <div className="rounded-3xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
-            <div className="text-sm font-medium text-foreground">تصدير سجلّ الصلوات</div>
-            <div className="text-[11px] text-muted-foreground">{days} يوم · ملف تقدر تحتفظ بيه</div>
+            <div className="text-sm font-medium text-foreground">نسخة من سجلّ الصلوات</div>
+            <div className="text-[11px] text-muted-foreground">{days} يوم · ملف تحتفظ بيه</div>
           </div>
-          <button onClick={() => downloadLogFile()}
-            className="flex items-center gap-1 rounded-full border border-border bg-background px-3 py-2 text-[11px] font-bold text-foreground/80">
-            <Download className="h-3.5 w-3.5" /> تصدير
-          </button>
+          <LogBackupButtons lang="ar" size="sm" onImported={onLogChanged} />
         </div>
       </div>
 

@@ -4,6 +4,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { todayKey, PRAYER_NAMES, type PrayerName } from "./prayer";
 import { getLog, setLog, type PrayerLog } from "./storage";
+import { updateGardenFromLog } from "./garden";
 
 const TABLE = "prayer_logs";
 const META_KEY = "salah:log-sync:v1";
@@ -142,4 +143,80 @@ export function downloadLogFile(log: PrayerLog = getLog()) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ───────────────── ملف الاحتياطي: تصدير واسترجاع ───────────────── */
+
+export interface BackupStats {
+  days: number;      // أيام فيها صلاة مسجّلة
+  prayers: number;   // عدد الصلوات المسجّلة
+  first: string | null;
+  last: string | null;
+}
+
+export function logStats(log: PrayerLog): BackupStats {
+  const dates = Object.keys(log || {}).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  let prayers = 0;
+  for (const d of dates) for (const p of PRAYER_NAMES) if (log[d]?.[p]) prayers++;
+  return { days: dates.length, prayers, first: dates[0] ?? null, last: dates[dates.length - 1] ?? null };
+}
+
+export type ParseLogResult =
+  | { ok: true; log: PrayerLog; stats: BackupStats }
+  | { ok: false; error: string };
+
+const MAX_FILE_CHARS = 2_000_000;
+
+/**
+ * بيقرأ ملف السجلّ اللي بينزّل من التطبيق (أو نسخة قديمة منه) وبيتحقق من كل يوم.
+ * أي حاجة مش صلاة معروفة أو تاريخ غلط بتتجاهل، والباقي بيتقري.
+ */
+export function parseLogFile(text: string): ParseLogResult {
+  if (text.length > MAX_FILE_CHARS) {
+    return { ok: false, error: "الملف ده كبير أوي، مش ممكن يكون ملف سجلّ صلوات." };
+  }
+  let raw: any;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { ok: false, error: "الملف مش مقروء. اختار ملف السجلّ نفسه (بينتهي بـ .json)." };
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, error: "الملف مفيهوش سجلّ صلوات." };
+  }
+  const src = raw.days && typeof raw.days === "object" && !Array.isArray(raw.days)
+    ? raw.days
+    : raw.log && typeof raw.log === "object" && !Array.isArray(raw.log)
+      ? raw.log
+      : raw;
+
+  const log: PrayerLog = {};
+  for (const [date, day] of Object.entries(src)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    if (!day || typeof day !== "object" || Array.isArray(day)) continue;
+    const row: Partial<Record<PrayerName, boolean>> = {};
+    for (const p of PRAYER_NAMES) if ((day as any)[p] === true) row[p] = true;
+    if (Object.keys(row).length) log[date] = row;
+  }
+
+  const stats = logStats(log);
+  if (!stats.days) {
+    return { ok: false, error: "الملف مفيهوش ولا يوم فيه صلاة مسجّلة." };
+  }
+  return { ok: true, log, stats };
+}
+
+export type ImportMode = "merge" | "replace";
+
+/**
+ * يكتب السجلّ اللي في الملف على الجهاز.
+ * merge: بيضيف اللي مش موجود بس — مش بيضيّع أي صلاة مسجّلة على الجهاز.
+ * replace: بيستبدل سجلّ الجهاز بالملف بالكامل (بعد تأكيد المستخدم).
+ */
+export function applyImportedLog(imported: PrayerLog, mode: ImportMode): PrayerLog {
+  const next = mode === "replace" ? imported : mergeLogs(getLog(), imported);
+  setLog(next);
+  try { updateGardenFromLog(next); } catch { /* الحديقة بتتظبط لوحدها لما تتفتح */ }
+  scheduleLogPush(next);
+  return next;
 }

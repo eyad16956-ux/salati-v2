@@ -87,7 +87,8 @@ import {
   loadPrayerPrefs, savePrayerPrefs, updatePushSettings, pushSupported, sendTestPush,
   PRAYER_KEYS, type PrayerPrefs,
 } from "@/lib/push";
-import { syncLog, scheduleLogPush, downloadLogFile, loadSyncMeta, logDayCount } from "@/lib/log-sync";
+import { syncLog, scheduleLogPush, loadSyncMeta, logDayCount, logStats } from "@/lib/log-sync";
+import { LogBackupButtons } from "@/components/LogBackup";
 import { scheduleStatsPush, pushMyStats } from "@/lib/social-stats";
 
 function WirdHomeCard({ lang }: { lang: "ar" | "en" }) {
@@ -600,7 +601,8 @@ function SalahApp() {
         {tab === "quran" && <QuranView lang={lang} />}
         {tab === "calendar" && <CalendarView log={log} lang={lang} streakDays={currentStreak} xp={xp} lvl={lvl} />}
         {tab === "settings" && (
-          <SettingsView settings={settings} setSettings={setSettings} loc={loc} onDetect={handleEnableLocation} />
+          <SettingsView settings={settings} setSettings={setSettings} loc={loc} onDetect={handleEnableLocation}
+            onLogImported={(next: any) => setLog(next)} />
         )}
       </main>
 
@@ -1172,7 +1174,7 @@ function TestAthanButton({ lang }: { lang: "ar" | "en" }) {
 }
 
 /* ---------------- Settings ---------------- */
-function SettingsView({ settings, setSettings, loc, onDetect }: any) {
+function SettingsView({ settings, setSettings, loc, onDetect, onLogImported }: any) {
   const { lang } = settings;
   return (
     <div className="space-y-3 pt-2">
@@ -1259,13 +1261,13 @@ function SettingsView({ settings, setSettings, loc, onDetect }: any) {
         </select>
       </div>
 
-      <LogSyncRow lang={lang} />
+      <LogSyncRow lang={lang} onImported={onLogImported} />
       <HijriAdjustRow lang={lang} />
     </div>
   );
 }
 
-function LogSyncRow({ lang }: { lang: "ar" | "en" }) {
+function LogSyncRow({ lang, onImported }: { lang: "ar" | "en"; onImported?: (log: any) => void }) {
   const [signedIn, setSignedIn] = useState(false);
   const [days, setDays] = useState(0);
   const [last, setLast] = useState<string | undefined>(undefined);
@@ -1317,12 +1319,14 @@ function LogSyncRow({ lang }: { lang: "ar" | "en" }) {
             : "Sign in once and everything you logged is saved to your account and comes back on a new device."}
         </p>
       )}
-      <button
-        onClick={() => downloadLogFile()}
-        className="mt-3 w-full rounded-full border border-border bg-background px-3 py-2 text-xs font-bold text-foreground/80 hover:bg-secondary"
-      >
-        {lang === "ar" ? "تصدير ملف السجلّ" : "Export the log file"}
-      </button>
+      <LogBackupButtons
+        lang={lang}
+        onImported={(next) => {
+          setDays(logStats(next).days);
+          setLast(loadSyncMeta().lastPush);
+          onImported?.(next);
+        }}
+      />
     </div>
   );
 }
