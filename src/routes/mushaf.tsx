@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Bookmark, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, Headphones, Loader2, Pause, Play, Settings, X, ZoomIn, ZoomOut, Maximize2, Minimize2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bookmark, BookOpen, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Headphones, Highlighter, Loader2, Maximize2, Minimize2, Moon, Pause, Play, Search, Settings, Sun, X, ZoomIn, ZoomOut } from "lucide-react";
 import { assetUrl } from "@/lib/api";
 import { getSavedLocation, getSettings, setSettings } from "@/lib/storage";
 import {
@@ -15,6 +15,10 @@ import { notificationPermission } from "@/lib/notify";
 import {
   ayahCum, globalOf, pageOfAyah, readAudioMark, useMushafAudio, type AudioMark,
 } from "@/lib/mushaf-audio";
+import {
+  ayahAtPoint, hlKey, layoutPage, parseHighlights, searchSurahs, segsOfAyah, segStyle, toggleKey,
+  HIGHLIGHTS_KEY, type PageLayout,
+} from "@/lib/mushaf-ui-core";
 import salatiLogo from "@/assets/salati-logo.png";
 
 export const Route = createFileRoute("/mushaf")({
@@ -149,7 +153,6 @@ function MushafPage() {
   const [dark, setDarkState] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [mark, setMark] = useState<Mark | null>(null);
-  const [picked, setPicked] = useState<{ surah: number; ayah: number } | null>(null);
   const [restorable, setRestorable] = useState<Mark | null>(null);
   const pressTimer = useRef<number | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
@@ -174,6 +177,16 @@ function MushafPage() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [savedListen, setSavedListen] = useState<AudioMark | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
+
+  /* ===== v30: بحث السور، الإعدادات، المشغل المطوي، وقائمة الآية ===== */
+  const [search, setSearch] = useState("");
+  const [searchFocus, setSearchFocus] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [miniPlayer, setMiniPlayer] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [hl, setHl] = useState<string[]>([]);
+  const [ctx, setCtx] = useState<{ surah: number; ayah: number; g: number; x: number; y: number } | null>(null);
+  const MINI_KEY = "salati.mushaf.player.mini";
 
   /* المصحف جوه التطبيق: بيتحمّل مرة واحدة وبيتخزن في الكاش للعمل بلا نت */
   useEffect(() => {
@@ -215,6 +228,12 @@ function MushafPage() {
     }
     setMark(readMark());
     setWirdState(getWird());
+    try {
+      setHl(parseHighlights(localStorage.getItem(HIGHLIGHTS_KEY)));
+      setMiniPlayer(localStorage.getItem(MINI_KEY) === "1");
+    } catch {
+      /* لا شيء */
+    }
   }, []);
 
   /* اتجاه القلب: عشان الصفحة الجديدة تطلع من ناحية القلب */
@@ -249,7 +268,7 @@ function MushafPage() {
         window.setTimeout(() => setWirdFlash(false), 2200);
       }
     }
-    setPicked(null);
+    setCtx(null);
     setZoom(1);
     setPan({ x: 0, y: 0 });
     pinchRef.current = null;
@@ -657,14 +676,29 @@ function MushafPage() {
 
 
 
-  const startPress = () => {
+  /* الضغط المطوّل: بنحدد الآية اللي تحت الإصبع من مكانها على الصورة */
+  const startPress = (e: React.PointerEvent) => {
     if (pressTimer.current) window.clearTimeout(pressTimer.current);
+    const im = imgRef.current;
+    if (!im || !layoutRef.current) return;
+    const px = e.clientX;
+    const py = e.clientY;
     pressTimer.current = window.setTimeout(() => {
-      const f = current?.first;
-      if (!f) return;
-      setPicked({ surah: f[0], ayah: f[1] });
+      const rect = im.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const fx = Math.min(1, Math.max(0, (px - rect.left) / rect.width));
+      const fy = Math.min(1, Math.max(0, (py - rect.top) / rect.height));
+      const seg = ayahAtPoint(layoutRef.current!, fx, fy);
+      if (!seg) return;
+      setCtx({
+        surah: seg.surah,
+        ayah: seg.ayah,
+        g: globalOf(cumRef.current, seg.surah, seg.ayah),
+        x: px,
+        y: py,
+      });
       if (navigator.vibrate) navigator.vibrate(12);
-    }, 480);
+    }, 420);
   };
   const endPress = () => {
     if (pressTimer.current) {
@@ -673,16 +707,14 @@ function MushafPage() {
     }
   };
 
-  const savePick = () => {
-    if (!picked) return;
-    const data = { page, surah: picked.surah, ayah: picked.ayah };
+  const saveMarkAt = (surah: number, ayah: number) => {
+    const data = { page, surah, ayah };
     try {
       localStorage.setItem(MARK_KEY, JSON.stringify(data));
     } catch {
       /* لا شيء */
     }
     setMark(data);
-    setPicked(null);
   };
 
   const nameOf = (n: number) => surahs.find((s) => s.n === n)?.name ?? "";
@@ -698,6 +730,18 @@ function MushafPage() {
     setMark(data);
     setSavedFlash(true);
     window.setTimeout(() => setSavedFlash(false), 1600);
+  };
+
+  const toggleHl = (surah: number, ayah: number) => {
+    const key = hlKey(surah, ayah);
+    const next = toggleKey(hl, key);
+    setHl(next);
+    try {
+      localStorage.setItem(HIGHLIGHTS_KEY, JSON.stringify(next));
+    } catch {
+      /* لا شيء */
+    }
+    if (navigator.vibrate) navigator.vibrate(8);
   };
 
   /* ===== وردي: الإعدادات والتنبيه ===== */
@@ -752,6 +796,57 @@ function MushafPage() {
     }
   };
 
+  /* تخطيط الصفحة: مكان كل آية على الصورة — بيتحسب مرة لكل صفحة */
+  const layout = useMemo(() => (current ? layoutPage(current, surahs) : null), [current, surahs]);
+  const layoutRef = useRef<PageLayout | null>(null);
+  layoutRef.current = layout;
+  const cumRef = useRef<number[]>([]);
+  cumRef.current = cum;
+
+  const hlRects = useMemo(() => {
+    if (!layout) return [];
+    const out: ReturnType<typeof segStyle>[] = [];
+    for (const key of hl) {
+      const [hs, ha] = key.split(":").map(Number);
+      for (const seg of segsOfAyah(layout, hs, ha)) out.push(segStyle(seg));
+    }
+    return out;
+  }, [layout, hl]);
+
+  /* شريط تقدم الصوت */
+  useEffect(() => {
+    if (!audio.state.active) {
+      setProgress(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      const el = audio.audioRef.current;
+      if (!el || !el.duration || !Number.isFinite(el.duration)) return;
+      setProgress(Math.min(1, Math.max(0, el.currentTime / el.duration)));
+    }, 400);
+    return () => window.clearInterval(id);
+  }, [audio.state.active, audio.audioRef]);
+
+  const seekAudio = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = audio.audioRef.current;
+    if (!el || !el.duration || !Number.isFinite(el.duration)) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const p = (e.clientX - r.left) / r.width;
+    el.currentTime = Math.min(el.duration, Math.max(0, p * el.duration));
+    setProgress(Math.min(1, Math.max(0, p)));
+  };
+
+  const setMini = (v: boolean) => {
+    setMiniPlayer(v);
+    try {
+      localStorage.setItem(MINI_KEY, v ? "1" : "0");
+    } catch {
+      /* لا شيء */
+    }
+  };
+
+  const surahHits = search.trim() ? searchSurahs(surahs, search, 6) : [];
+
   const meta = manifest?.[page];
   const surahHere = meta?.surah || (current ? nameOf(current.first[0]) : "");
   const juzHere = meta?.juz || current?.juz || 1;
@@ -791,7 +886,7 @@ function MushafPage() {
         <div
           className="mp-frame"
           ref={primary ? frameRef : undefined}
-          onPointerDown={() => { if (zoomRef.current <= 1) startPress(); }}
+          onPointerDown={(e) => { if (zoomRef.current <= 1) startPress(e); }}
           onPointerUp={endPress}
           onPointerLeave={endPress}
           onPointerCancel={endPress}
@@ -808,6 +903,11 @@ function MushafPage() {
               imgRef={primary ? imgRef : undefined}
               onReady={() => { setImgOk(true); measure(); }}
             />
+            {primary && hlRects.length > 0 && (
+              <div className="mp-hl-layer" aria-hidden="true">
+                {hlRects.map((r, i) => <i key={i} className="mp-hl" style={r} />)}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -821,7 +921,7 @@ function MushafPage() {
         className="mp-rzoom"
         ref={primary ? frameRef : undefined}
         style={zoomStyle}
-        onPointerDown={() => { if (zoomRef.current <= 1) startPress(); }}
+        onPointerDown={(e) => { if (zoomRef.current <= 1) startPress(e); }}
         onPointerUp={endPress}
         onPointerLeave={endPress}
         onPointerCancel={endPress}
@@ -838,6 +938,11 @@ function MushafPage() {
           imgRef={primary ? imgRef : undefined}
           onReady={() => { setImgOk(true); measure(); }}
         />
+        {primary && hlRects.length > 0 && (
+          <div className="mp-hl-layer" aria-hidden="true">
+            {hlRects.map((r, i) => <i key={i} className="mp-hl" style={r} />)}
+          </div>
+        )}
       </div>
     </article>
   );
@@ -847,6 +952,34 @@ function MushafPage() {
   const playerBar = () => {
     const st = audio.state;
     const surahName = quran?.surahs[st.surah - 1]?.name ?? "";
+    const where = st.bismillah ? "البسملة" : `آية ${toAr(st.ayah)}`;
+
+    /* الحالة المصغّرة: شريط صغير مابيحجبش الصفحة */
+    if (miniPlayer) {
+      return (
+        <div className="mp-audio mp-audio-mini" role="group" aria-label="اسمع المصحف">
+          <button
+            className="mp-audio-play"
+            onClick={() => void audio.toggle()}
+            disabled={st.missing != null}
+            aria-label={st.playing ? "وقف التلاوة" : "شغّل التلاوة"}
+          >
+            {st.buffering ? <Loader2 className="h-4 w-4 mp-spin" /> : st.playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          </button>
+          <button className="mp-mini-open" onClick={() => setMini(false)} aria-label="توسيع المشغل">
+            <b>{surahName ? `سورة ${surahName}` : "التلاوة"}</b>
+            <span>{where} · {recName(st.reciterId)}</span>
+          </button>
+          <i className="mp-mini-bar" aria-hidden="true"><b style={{ width: `${progress * 100}%` }} /></i>
+          <ChevronUp className="mp-mini-chev h-4 w-4" aria-hidden="true" />
+          <button className="mp-mini-x" onClick={() => audio.stop()} aria-label="قفل السماع">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      );
+    }
+
+    /* الحالة الموسّعة */
     return (
       <div className="mp-audio" role="group" aria-label="اسمع المصحف">
         <div className="mp-audio-row">
@@ -866,7 +999,7 @@ function MushafPage() {
           </button>
           <div className="mp-audio-meta">
             <b>{surahName ? `سورة ${surahName}` : "التلاوة"}</b>
-            <span>{st.bismillah ? "البسملة" : `آية ${toAr(st.ayah)}`} · {recName(st.reciterId)}</span>
+            <span>{where} · {recName(st.reciterId)}</span>
           </div>
           <div className="mp-audio-nav">
             <button onClick={() => void audio.prev()} aria-label="الآية اللي قبلها">
@@ -875,10 +1008,25 @@ function MushafPage() {
             <button onClick={() => void audio.next()} aria-label="الآية اللي بعدها">
               <ChevronLeft className="h-4 w-4" />
             </button>
+            <button onClick={() => setMini(true)} aria-label="تصغير المشغل">
+              <ChevronDown className="h-4 w-4" />
+            </button>
             <button onClick={() => audio.stop()} aria-label="قفل السماع">
               <X className="h-4 w-4" />
             </button>
           </div>
+        </div>
+        <div
+          className="mp-audio-progress"
+          onClick={seekAudio}
+          role="slider"
+          aria-label="تقدم الصوت"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+          tabIndex={0}
+        >
+          <i style={{ width: `${progress * 100}%` }} />
         </div>
         <button
           className={`mp-audio-now${panelOpen ? " is-open" : ""}`}
@@ -971,36 +1119,83 @@ function MushafPage() {
     <div className={`mp-root flex h-[100dvh] flex-col overflow-hidden${reading ? " mp-read" : ""}`}>
       <style>{`@font-face{font-family:"UthmanicHafs";src:url("${FONT_URL2}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:"Amiri Quran";src:url("${FONT_URL}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}`}</style>
 
-      {/* الشريط الأخضر العلوي — زي v17 بالظبط، وزرار «قراءة» هو مدخل الوضع الكبير */}
+      {/* الشريط الأخضر العلوي: هوية + أدوات، وتحته بحث السور والإعدادات */}
       {!reading && (
         <header className="mp-top">
           <div className="mp-top-weave" aria-hidden="true" />
-          <div className="mp-top-actions">
-            <button className="mp-round" onClick={openListen} aria-label="اسمع الصفحة" title="اسمع الصفحة">
-              <Headphones className="h-4 w-4" />
-            </button>
-            <button className="mp-round mp-read-pill" onClick={enterReading} aria-label="وضع القراءة" title="وضع القراءة">
-              <Maximize2 className="h-4 w-4" />
-              <span>قراءة</span>
-            </button>
-            <button className="mp-round" onClick={markHere} aria-label="احفظ مكاني">
-              <Bookmark className="h-4 w-4" />
-            </button>
-            <button className="mp-round" onClick={() => setListOpen(true)} aria-label="قائمة السور">
+          <div className="mp-top-row">
+            <Link to="/" aria-label="رجوع" className="mp-round">
+              <ChevronRight className="h-5 w-5" />
+            </Link>
+            <div className="mp-brand">
+              <img src={salatiLogo} alt="" className="mp-logo" />
+              <span className="mp-brand-ar">صلاتك</span>
+              <em>Salati</em>
+            </div>
+            <div className="mp-top-actions">
+              <button className="mp-round" onClick={openListen} aria-label="اسمع الصفحة" title="اسمع الصفحة">
+                <Headphones className="h-4 w-4" />
+              </button>
+              <button className="mp-round" onClick={markHere} aria-label="احفظ مكاني" title="احفظ مكاني">
+                <Bookmark className="h-4 w-4" />
+              </button>
+              <button className="mp-round" onClick={enterReading} aria-label="ملء الشاشة" title="ملء الشاشة">
+                <Maximize2 className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mp-top-search">
+            <div className={`mp-search${searchFocus ? " is-on" : ""}`} dir="rtl">
+              <Search className="mp-search-ic h-4 w-4" aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onFocus={() => setSearchFocus(true)}
+                onBlur={() => window.setTimeout(() => setSearchFocus(false), 180)}
+                placeholder="ابحث عن سورة…"
+                aria-label="بحث في سور القرآن"
+                enterKeyHint="search"
+              />
+              {search && (
+                <button className="mp-search-x" onClick={() => setSearch("")} aria-label="مسح البحث">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            <button
+              className="mp-round mp-settings-btn"
+              onClick={() => setMenuOpen(true)}
+              aria-label="الإعدادات"
+              title="الإعدادات"
+            >
               <Settings className="h-4 w-4" />
             </button>
           </div>
-          <div className="mp-brand">
-            <img src={salatiLogo} alt="" className="mp-logo" />
-            <span className="mp-brand-ar">صلاتك</span>
-            <em>Salati</em>
-          </div>
-          <Link to="/" aria-label="رجوع" className="mp-round">
-            <ChevronLeft className="h-5 w-5" />
-          </Link>
+
+          {searchFocus && surahHits.length > 0 && (
+            <div className="mp-search-res">
+              {surahHits.map((s) => (
+                <button
+                  key={s.n}
+                  className={`mp-search-row${s.page === page ? " is-here" : ""}`}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    go(s.page);
+                    setSearch("");
+                    setSearchFocus(false);
+                  }}
+                >
+                  <span className="mp-num">{toAr(s.n)}</span>
+                  <span className="mp-sname">{s.name}</span>
+                  <span className="mp-meta">{toAr(s.ayahs)} آية · ص {toAr(s.page)}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </header>
       )}
-
       {/* شريط الجزء | السورة | الصفحة */}
       {!reading && (
         <div className="mp-infobar">
@@ -1074,31 +1269,33 @@ function MushafPage() {
             {audio.state.active && panelOpen && ayahPanel()}
             {audio.state.active && playerBar()}
             <div className="mp-nav">
-            <button className="mp-page-btn" onClick={() => go(page + (spread ? 2 : 1))} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="mp-progress" aria-hidden="true">
-              <i style={{ width: `${(page / 604) * 100}%` }} />
-            </div>
-            <button className="mp-page-btn" onClick={() => go(page - (spread ? 2 : 1))} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            <button
-              className="mp-page-btn mp-zoom-btn"
-              onClick={() => applyZoom(zoom - 0.5)}
-              disabled={zoom <= 1.001}
-              aria-label="تصغير الصفحة"
-            >
-              <ZoomOut className="h-4 w-4" />
-            </button>
-            <button
-              className="mp-page-btn mp-zoom-btn"
-              onClick={() => applyZoom(zoom + 0.5)}
-              disabled={zoom >= maxZoom - 0.001}
-              aria-label="تكبير الصفحة"
-            >
-              <ZoomIn className="h-4 w-4" />
-            </button>
+              <button className="mp-page-btn" onClick={() => go(page - (spread ? 2 : 1))} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
+                <ChevronRight className="h-4 w-4" />
+              </button>
+              <div className="mp-progress" aria-hidden="true">
+                <i style={{ width: `${(page / 604) * 100}%` }} />
+              </div>
+              <button className="mp-page-btn" onClick={() => go(page + (spread ? 2 : 1))} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <div className="mp-nav-zoom">
+                <button
+                  className="mp-page-btn mp-zoom-btn"
+                  onClick={() => applyZoom(zoom - 0.5)}
+                  disabled={zoom <= 1.001}
+                  aria-label="تصغير الصفحة"
+                >
+                  <ZoomOut className="h-4 w-4" />
+                </button>
+                <button
+                  className="mp-page-btn mp-zoom-btn"
+                  onClick={() => applyZoom(zoom + 0.5)}
+                  disabled={zoom >= maxZoom - 0.001}
+                  aria-label="تكبير الصفحة"
+                >
+                  <ZoomIn className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -1108,8 +1305,9 @@ function MushafPage() {
       {reading && tools && (
         <>
           <div className="mp-ov mp-ov-top">
-            <button className="mp-ov-btn" onClick={exitReading} aria-label="خروج من وضع القراءة">
-              <Minimize2 className="h-5 w-5" />
+            <button className="mp-ov-btn mp-ov-exit" onClick={exitReading} aria-label="خروج من ملء الشاشة">
+              <Minimize2 className="h-4 w-4" />
+              <span>خروج</span>
             </button>
             <span className="mp-ov-label">
               {surahHere} · {pageLabel}
@@ -1117,6 +1315,9 @@ function MushafPage() {
             <div className="mp-ov-actions">
               <button className="mp-ov-btn" onClick={openListen} aria-label="اسمع الصفحة">
                 <Headphones className="h-4 w-4" />
+              </button>
+              <button className="mp-ov-btn" onClick={resetZoom} disabled={zoom <= 1.001} aria-label="حجم طبيعي">
+                <span className="mp-ov-pct">{toAr(Math.round(zoom * 100))}٪</span>
               </button>
               <button className="mp-ov-btn" onClick={() => applyZoom(zoom - 0.5)} disabled={zoom <= 1.001} aria-label="تصغير الصفحة">
                 <ZoomOut className="h-4 w-4" />
@@ -1290,21 +1491,88 @@ function MushafPage() {
         </div>
       )}
 
-      {/* ورقة الآية عند الضغط المطوّل */}
-      {picked && (
-        <div className="mp-sheet-back" onClick={() => setPicked(null)}>
-          <div className="mp-sheet-menu" onClick={(e) => e.stopPropagation()}>
+      {/* قائمة الآية — ضغط مطوّل على أي آية في الصفحة */}
+      {ctx && (
+        <>
+          <div className="mp-ctx-back" onClick={() => setCtx(null)} />
+          <div
+            className="mp-ctx"
+            role="menu"
+            style={{
+              left: Math.min(Math.max(8, ctx.x - 96), Math.max(8, window.innerWidth - 208)),
+              top: Math.min(Math.max(8, ctx.y - 20), Math.max(8, window.innerHeight - 250)),
+            }}
+          >
+            <div className="mp-ctx-head">
+              <span>سورة {nameOf(ctx.surah)} · آية {toAr(ctx.ayah)}</span>
+              <button onClick={() => setCtx(null)} aria-label="إغلاق">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+            <button
+              className="mp-ctx-item"
+              onClick={() => {
+                setMini(false);
+                void audio.playGlobal(ctx.g, listenPick);
+                setCtx(null);
+              }}
+            >
+              <Headphones className="h-4 w-4" />
+              <span>تشغيل الآية</span>
+            </button>
+            <button className="mp-ctx-item" onClick={() => { toggleHl(ctx.surah, ctx.ayah); setCtx(null); }}>
+              <Highlighter className="h-4 w-4" />
+              <span>{hl.includes(hlKey(ctx.surah, ctx.ayah)) ? "إلغاء التحديد" : "تحديد الآية"}</span>
+            </button>
+            <div className="mp-ctx-reciters">
+              {audio.reciters.slice(0, 6).map((r) => (
+                <button
+                  key={r.id}
+                  className={`mp-ctx-chip${listenPick === r.id ? " is-on" : ""}`}
+                  onClick={() => setListenPick(r.id)}
+                >
+                  {r.name}
+                </button>
+              ))}
+            </div>
+            <button className="mp-ctx-save" onClick={() => { saveMarkAt(ctx.surah, ctx.ayah); setCtx(null); }}>
+              <Bookmark className="h-3.5 w-3.5" />
+              احفظ مكاني هنا
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* ورقة الإعدادات — كل حاجة موجودة لسه موجودة */}
+      {menuOpen && (
+        <div className="mp-sheet-back" onClick={() => setMenuOpen(false)}>
+          <div className="mp-menu" onClick={(e) => e.stopPropagation()}>
             <div className="mp-sheet-head">
-              <span>سورة {nameOf(picked.surah)} — آية {toAr(picked.ayah)}</span>
-              <button onClick={() => setPicked(null)} aria-label="إغلاق">
+              <span>الإعدادات</span>
+              <button onClick={() => setMenuOpen(false)} aria-label="إغلاق">
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <button className="mp-sheet-btn" onClick={savePick}>
-              <Bookmark className="h-4 w-4" />
-              احفظ مكاني هنا
+            <button className="mp-menu-row" onClick={() => { setMenuOpen(false); setListOpen(true); }}>
+              <BookOpen className="h-4 w-4" />
+              <span>قائمة السور — ١١٤</span>
+              <ChevronLeft className="h-4 w-4 mp-menu-arrow" />
             </button>
-            <p className="mp-hint">علامة آخر وقفة بتتحفظ لوحدها مع كل صفحة بتفتحها.</p>
+            <button className="mp-menu-row" onClick={() => { setMenuOpen(false); openWird(); }}>
+              <CheckCircle2 className="h-4 w-4" />
+              <span>وردي</span>
+              <ChevronLeft className="h-4 w-4 mp-menu-arrow" />
+            </button>
+            <button className="mp-menu-row" onClick={toggleDark}>
+              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span>{dark ? "الوضع النهاري" : "الوضع الليلي"}</span>
+            </button>
+            <Link to="/account" className="mp-menu-row" onClick={() => setMenuOpen(false)}>
+              <Settings className="h-4 w-4" />
+              <span>الإعدادات والحساب — سجلّ الصلوات</span>
+              <ChevronLeft className="h-4 w-4 mp-menu-arrow" />
+            </Link>
+            <p className="mp-hint">الآيات المحددة محفوظة على الجهاز، وبتفضل بعد ما تقفل التطبيق.</p>
           </div>
         </div>
       )}

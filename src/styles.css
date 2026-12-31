@@ -2685,3 +2685,330 @@ html:not(.ramadan) body {
   .mp-audio-meta b { font-size: 0.78rem; }
   .mp-audio-now { font-size: 0.86rem; }
 }
+
+/* ==================================================================== */
+/* v30: بحث السور، الإعدادات، المشغل المطوي، وقائمة الآية بالتظليل        */
+/* ==================================================================== */
+
+/* الشريط العلوي بقى سطرين: هوية + أدوات، وتحتها البحث والإعدادات */
+.mp-top { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 10px 9px; }
+.mp-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mp-top-search { display: flex; align-items: center; gap: 8px; }
+
+.mp-search {
+  direction: rtl;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--gold) 48%, transparent);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.mp-search.is-on {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: color-mix(in srgb, var(--gold) 85%, transparent);
+}
+.mp-search-ic { flex: none; color: color-mix(in srgb, var(--gold) 88%, #fff); }
+.mp-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #FBF3DF;
+  font-family: var(--font-arabic);
+  font-size: 0.8rem;
+  text-align: start;
+  -webkit-appearance: none;
+}
+.mp-search input::placeholder { color: rgba(243, 233, 210, 0.55); }
+.mp-search input::-webkit-search-cancel-button { display: none; }
+.mp-search-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  color: #F3E9D2;
+  background: rgba(255, 255, 255, 0.14);
+}
+.mp-settings-btn { flex: none; }
+
+.mp-search-res {
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  left: 10px;
+  z-index: 60;
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FCF6E7 0%, #F7EEDA 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, #b08c34);
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.55);
+}
+.mp-search-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 11px;
+  text-align: start;
+  color: #14513C;
+}
+.mp-search-row.is-here { background: color-mix(in srgb, var(--gold) 20%, transparent); }
+
+/* طبقة التظليل فوق صورة الصفحة — نسبة من الصورة، فبتتحرك مع التكبير */
+.mp-zoom, .mp-rzoom { position: relative; }
+.mp-hl-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.mp-hl {
+  position: absolute;
+  display: block;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--gold) 34%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent);
+  mix-blend-mode: multiply;
+}
+.dark .mp-hl {
+  background: color-mix(in srgb, var(--gold) 40%, transparent);
+  mix-blend-mode: screen;
+}
+
+/* قائمة الآية العايمة */
+.mp-ctx-back { position: fixed; inset: 0; z-index: 80; }
+.mp-ctx {
+  position: fixed;
+  z-index: 81;
+  width: 200px;
+  padding: 7px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #FCF6E7 0%, #F5EBD4 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 78%, #b08c34);
+  box-shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.6);
+  animation: mp-ctx-in 140ms ease-out both;
+}
+@keyframes mp-ctx-in { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mp-ctx { animation: none; } }
+.mp-ctx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 4px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #14513C;
+}
+.mp-ctx-head button { color: #14513C; opacity: 0.7; }
+.mp-ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  text-align: start;
+  font-family: var(--font-arabic);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0F4A38;
+}
+.mp-ctx-item:active { background: color-mix(in srgb, var(--gold) 20%, transparent); }
+.mp-ctx-item svg { color: color-mix(in srgb, var(--gold) 80%, #7a5a12); }
+.mp-ctx-reciters {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px 2px 4px;
+  border-top: 1px dashed color-mix(in srgb, var(--gold) 40%, transparent);
+  margin-top: 4px;
+}
+.mp-ctx-reciters::-webkit-scrollbar { display: none; }
+.mp-ctx-chip {
+  flex: none;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  color: #14513C;
+  background: #FDFBF2;
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
+}
+.mp-ctx-chip.is-on {
+  background: color-mix(in srgb, var(--gold) 30%, #FDFBF2);
+  border-color: color-mix(in srgb, var(--gold) 80%, transparent);
+  font-weight: 700;
+}
+.mp-ctx-save {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.68rem;
+  color: color-mix(in srgb, #14513C 80%, #fff);
+}
+
+/* ورقة الإعدادات */
+.mp-menu {
+  width: min(420px, 92vw);
+  padding: 14px 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FCF6E7 0%, #F7EEDA 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, #b08c34);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.6);
+}
+.mp-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 7px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  text-align: start;
+  font-family: var(--font-arabic);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #0F4A38;
+  background: #FDFBF2;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.mp-menu-row svg { color: color-mix(in srgb, var(--gold) 80%, #7a5a12); }
+.mp-menu-arrow { margin-inline-start: auto; opacity: 0.5; }
+
+/* المشغل: الحالة الموسّعة فيها شريط تقدم، والمصغّرة شريط صغير */
+.mp-audio-progress {
+  position: relative;
+  height: 4px;
+  margin: 8px 2px 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+}
+.mp-audio-progress > i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F2DEA6 0%, var(--gold) 100%);
+}
+
+.mp-audio-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+}
+.mp-audio-mini .mp-audio-play { width: 32px; height: 32px; }
+.mp-mini-open {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  text-align: start;
+}
+.mp-mini-open b {
+  font-family: var(--font-arabic);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #F6EDD6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-mini-open span {
+  font-size: 0.62rem;
+  color: color-mix(in srgb, var(--gold) 75%, #E8E1CE);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-mini-bar {
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+.mp-mini-bar > b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  background: var(--gold);
+}
+.mp-mini-chev { flex: none; color: color-mix(in srgb, var(--gold) 80%, #fff); }
+.mp-mini-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: #F3E9D2;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* أدوات ملء الشاشة: خروج واضح + نسبة التكبير */
+.mp-ov-exit {
+  width: auto;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mp-ov-exit span { font-size: 0.68rem; font-weight: 700; }
+.mp-ov-pct { font-size: 0.64rem; font-weight: 700; }
+
+/* في ملء الشاشة الصورة بحجمها الطبيعي جوه المساحة (عشان طبقة التظليل تتطابق) */
+.mp-read .mp-rzoom .mp-page-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ==================================================================== */
+/* v30 fixes: شريط التنقل (سابق يمين / تالي شمال / الزوم في الركن)،       */
+/* ومسافات الشريط العلوي                                                  */
+/* ==================================================================== */
+.mp-top { gap: 8px; padding: 8px 10px; }
+.mp-nav {
+  direction: rtl;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 8px;
+}
+.mp-nav > .mp-page-btn { flex: none; }
+.mp-nav .mp-progress { min-width: 0; }
+.mp-nav-zoom {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 2px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+}
