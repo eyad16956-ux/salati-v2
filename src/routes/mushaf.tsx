@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bookmark, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, Settings, X, ZoomIn, ZoomOut, Maximize2, Minimize2 } from "lucide-react";
+import { Bookmark, BookOpen, Check, CheckCircle2, ChevronLeft, ChevronRight, Headphones, Loader2, Pause, Play, Settings, X, ZoomIn, ZoomOut, Maximize2, Minimize2 } from "lucide-react";
 import { assetUrl } from "@/lib/api";
 import { getSavedLocation, getSettings, setSettings } from "@/lib/storage";
 import {
@@ -12,6 +12,9 @@ import {
   getExistingPushSubscription, loadPrayerPrefs, subscribeToPush, updateWirdReminder,
 } from "@/lib/push";
 import { notificationPermission } from "@/lib/notify";
+import {
+  ayahCum, globalOf, pageOfAyah, readAudioMark, useMushafAudio, type AudioMark,
+} from "@/lib/mushaf-audio";
 import salatiLogo from "@/assets/salati-logo.png";
 
 export const Route = createFileRoute("/mushaf")({
@@ -151,6 +154,13 @@ function MushafPage() {
   wirdRef.current = wird;
   const pageRef = useRef(1);
 
+  /* ===== اسمع المصحف (v28): تلاوة الصفحة آية آية ===== */
+  const [listenOpen, setListenOpen] = useState(false);
+  const [listenPick, setListenPick] = useState("yasser");
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [savedListen, setSavedListen] = useState<AudioMark | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
   /* المصحف جوه التطبيق: بيتحمّل مرة واحدة وبيتخزن في الكاش للعمل بلا نت */
   useEffect(() => {
     let alive = true;
@@ -230,7 +240,64 @@ function MushafPage() {
     setPan({ x: 0, y: 0 });
     pinchRef.current = null;
     dragRef.current = null;
+    /* لو بيسمع وقلّب بإيده: التلاوة تروح مع الصفحة الجديدة */
+    if (n !== from) audioApi.current?.followPage(n);
   }, []);
+
+  /* تقليب الصوت: بيغيّر الصفحة وبيسجّل الوقفة، من غير ما يحسبها في الورد
+     (السماع مش قراءة — الورد بيفضل بالتقليب بالإيد). */
+  const goAudio = useCallback((next: number) => {
+    const n = Math.min(604, Math.max(1, Math.round(next)));
+    setPage(n);
+    pageRef.current = n;
+    try {
+      const first = quranRef.current?.pages[n - 1]?.first;
+      const data = { page: n, surah: first?.[0] ?? 0, ayah: first?.[1] ?? 0 };
+      localStorage.setItem(MARK_KEY, JSON.stringify(data));
+      setMark(data as Mark);
+    } catch {
+      /* لا شيء */
+    }
+    setWirdState(notePage(n));
+  }, []);
+
+  const audio = useMushafAudio({ quran, page, onPage: goAudio });
+  const audioApi = useRef<ReturnType<typeof useMushafAudio> | null>(null);
+  audioApi.current = audio;
+
+  /* الوقفة اللي وقف عندها في السماع (لو فيه) */
+  useEffect(() => {
+    setSavedListen(readAudioMark());
+  }, []);
+
+  const cum = quran ? ayahCum(quran.surahs) : [];
+  const audioPage = audio.state.active && quran ? pageOfAyah(cum, quran.pages, audio.state.g) : page;
+  const audioAyahs = quran && audio.state.active ? audio.pageAyahs(audioPage) : [];
+  const recName = (id: string) => audio.reciters.find((r) => r.id === id)?.name ?? "";
+  const audioText = audio.state.bismillah
+    ? (quran?.bismillah ?? "")
+    : (audioAyahs.find((a) => a.g === audio.state.g)?.text ?? "");
+
+  /* الآية اللي بتتقرا بتفضل في وسط ورقة الآيات */
+  useEffect(() => {
+    if (!panelOpen) return;
+    const el = panelRef.current?.querySelector<HTMLElement>(".mp-audio-line.is-on");
+    if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [panelOpen, audio.state.g]);
+
+  const openListen = () => {
+    setSavedListen(readAudioMark());
+    setListenPick(savedListen?.rec ?? "yasser");
+    setListenOpen(true);
+    void audio.loadTimings();
+  };
+
+  const startListen = (recId: string, g?: number) => {
+    setListenOpen(false);
+    setPanelOpen(true);
+    if (g != null) void audio.playGlobal(g, recId);
+    else audio.startFrom(page, recId);
+  };
 
   /* وضع القراءة: الشكل العادي هو الافتراضي، والزرار بيدخّله ويخرجه.
      الأساس CSS (الشاشة كلها والأدوات طبقة)، وطلب Fullscreen من المتصفح تحسين لو مدعوم. */
@@ -521,7 +588,7 @@ function MushafPage() {
       window.clearTimeout(t);
       window.removeEventListener("resize", fit);
     };
-  }, [spread, reading]);
+  }, [spread, reading, panelOpen, audio.state.active]);
 
   /* الصفحات اللي حوالينا بتتحمّل مقدّمًا عشان التقليب يبقى سلس */
   useEffect(() => {
@@ -758,6 +825,131 @@ function MushafPage() {
     </article>
   );
 
+
+  /* ===== واجهة السماع ===== */
+  const playerBar = () => {
+    const st = audio.state;
+    const surahName = quran?.surahs[st.surah - 1]?.name ?? "";
+    return (
+      <div className="mp-audio" role="group" aria-label="اسمع المصحف">
+        <div className="mp-audio-row">
+          <button
+            className="mp-audio-play"
+            onClick={() => void audio.toggle()}
+            disabled={st.missing != null}
+            aria-label={st.playing ? "وقف التلاوة" : "شغّل التلاوة"}
+          >
+            {st.buffering ? (
+              <Loader2 className="h-4 w-4 mp-spin" />
+            ) : st.playing ? (
+              <Pause className="h-4 w-4" />
+            ) : (
+              <Play className="h-4 w-4" />
+            )}
+          </button>
+          <div className="mp-audio-meta">
+            <b>{surahName ? `سورة ${surahName}` : "التلاوة"}</b>
+            <span>{st.bismillah ? "البسملة" : `آية ${toAr(st.ayah)}`} · {recName(st.reciterId)}</span>
+          </div>
+          <div className="mp-audio-nav">
+            <button onClick={() => void audio.prev()} aria-label="الآية اللي قبلها">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <button onClick={() => void audio.next()} aria-label="الآية اللي بعدها">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button onClick={() => audio.stop()} aria-label="قفل السماع">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+        <button
+          className={`mp-audio-now${panelOpen ? " is-open" : ""}`}
+          onClick={() => setPanelOpen((v) => !v)}
+          aria-label="آيات الصفحة"
+        >
+          {audioText || (st.buffering ? "بيحمّل…" : "…")}
+        </button>
+        {st.note && <div className="mp-audio-note">{st.note}</div>}
+        {st.missing != null && (
+          <div className="mp-audio-missing">
+            <span>{recName(st.reciterId)} مالوش تلاوة لسورة {quran?.surahs[st.missing - 1]?.name}</span>
+            <button onClick={() => audio.setReciter("yasser")}>كمّل مع ياسر الدوسري</button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const ayahPanel = () => (
+    <div className="mp-audio-sheet">
+      <div className="mp-audio-sheet-head">
+        <span>{quran?.surahs[audio.state.surah - 1]?.name} · صفحة {toAr(audioPage)}</span>
+        <button onClick={() => setPanelOpen(false)} aria-label="قفل">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <div className="mp-audio-lines" ref={panelRef}>
+        {audioAyahs.map((a) => (
+          <button
+            key={a.g}
+            className={`mp-audio-line${a.g === audio.state.g ? " is-on" : ""}`}
+            onClick={() => void audio.playGlobal(a.g)}
+          >
+            <span className="mp-audio-txt">{a.text}</span>
+            <i className="mp-mark">{toAr(a.ayah)}</i>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const listenSheet = () => {
+    const resumeG = savedListen && quran ? globalOf(cum, savedListen.surah, savedListen.ayah) : null;
+    const busy = audio.loadingTimings || !audio.state.ready;
+    return (
+      <div className="mp-sheet-back" onClick={() => setListenOpen(false)}>
+        <div className="mp-listen" onClick={(e) => e.stopPropagation()}>
+          <div className="mp-sheet-head">
+            <span>اسمع المصحف</span>
+            <button onClick={() => setListenOpen(false)} aria-label="إغلاق">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <p className="mp-hint">تلاوة الصفحة آية آية — الآية اللي بتتقرا بتتعلم، والصفحة بتتقلب لوحدها مع الصوت.</p>
+
+          {savedListen && resumeG != null && (
+            <button className="mp-listen-resume" onClick={() => startListen(savedListen.rec, resumeG)}>
+              <Bookmark className="h-3.5 w-3.5" />
+              كمّل من سورة {quran?.surahs[savedListen.surah - 1]?.name} — آية {toAr(savedListen.ayah)}
+            </button>
+          )}
+
+          <div className="mp-listen-list">
+            {audio.reciters.map((r) => (
+              <button
+                key={r.id}
+                className={`mp-listen-row${listenPick === r.id ? " is-on" : ""}`}
+                onClick={() => setListenPick(r.id)}
+              >
+                <span className="mp-listen-name">{r.name}</span>
+                <span className="mp-listen-sub">
+                  {r.missing.length ? `${toAr(114 - r.missing.length)} سورة` : "١١٤ سورة"}
+                </span>
+                {listenPick === r.id && <Check className="h-4 w-4" />}
+              </button>
+            ))}
+          </div>
+
+          <button className="mp-sheet-btn" disabled={busy} onClick={() => startListen(listenPick)}>
+            {busy ? "بيحمّل التوقيتات…" : `شغّل من صفحة ${toAr(page)}`}
+          </button>
+          <p className="mp-hint">الصوت بيتحمّل من الشبكة وقت السماع بس، والصفحات نفسها شغالة أوفلاين زي ما هي.</p>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className={`mp-root flex h-[100dvh] flex-col overflow-hidden${reading ? " mp-read" : ""}`}>
       <style>{`@font-face{font-family:"UthmanicHafs";src:url("${FONT_URL2}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:"Amiri Quran";src:url("${FONT_URL}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}`}</style>
@@ -767,6 +959,9 @@ function MushafPage() {
         <header className="mp-top">
           <div className="mp-top-weave" aria-hidden="true" />
           <div className="mp-top-actions">
+            <button className="mp-round" onClick={openListen} aria-label="اسمع الصفحة" title="اسمع الصفحة">
+              <Headphones className="h-4 w-4" />
+            </button>
             <button className="mp-round mp-read-pill" onClick={enterReading} aria-label="وضع القراءة" title="وضع القراءة">
               <Maximize2 className="h-4 w-4" />
               <span>قراءة</span>
@@ -858,7 +1053,10 @@ function MushafPage() {
 
         {/* التنقل — اللي بعدها على الشمال، اللي قبلها على اليمين */}
         {!reading && (
-          <div className="mp-nav" ref={navRef}>
+          <div className="mp-bottom" ref={navRef}>
+            {audio.state.active && panelOpen && ayahPanel()}
+            {audio.state.active && playerBar()}
+            <div className="mp-nav">
             <button className="mp-page-btn" onClick={() => go(page + (spread ? 2 : 1))} disabled={page >= 604} aria-label="الصفحة اللي بعدها">
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -884,6 +1082,7 @@ function MushafPage() {
             >
               <ZoomIn className="h-4 w-4" />
             </button>
+            </div>
           </div>
         )}
       </main>
@@ -899,6 +1098,9 @@ function MushafPage() {
               {surahHere} · {pageLabel}
             </span>
             <div className="mp-ov-actions">
+              <button className="mp-ov-btn" onClick={openListen} aria-label="اسمع الصفحة">
+                <Headphones className="h-4 w-4" />
+              </button>
               <button className="mp-ov-btn" onClick={() => applyZoom(zoom - 0.5)} disabled={zoom <= 1.001} aria-label="تصغير الصفحة">
                 <ZoomOut className="h-4 w-4" />
               </button>
@@ -937,6 +1139,17 @@ function MushafPage() {
           )}
         </>
       )}
+
+      {/* السماع في وضع القراءة: شريط عايم فوق الأدوات */}
+      {reading && audio.state.active && (
+        <div className="mp-ov mp-ov-audio">
+          {panelOpen && ayahPanel()}
+          {playerBar()}
+        </div>
+      )}
+
+      {/* عنصر الصوت — بيتحمّل من الشبكة وقت السماع بس */}
+      <audio ref={audio.audioRef} preload="none" playsInline />
 
       {savedFlash && <div className="mp-toast">تم حفظ مكانك — صفحة {toAr(page)}</div>}
       {wirdFlash && <div className="mp-toast mp-toast-wird">خلصت ورد النهاردة ✓ — ربنا يتقبل</div>}
@@ -1109,6 +1322,9 @@ function MushafPage() {
           </div>
         </div>
       )}
+
+      {/* ورقة «اسمع المصحف»: اختيار القارئ والبداية */}
+      {listenOpen && listenSheet()}
     </div>
   );
 }

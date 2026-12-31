@@ -2422,3 +2422,266 @@ html:not(.ramadan) body {
 .rh-scope .font-black,
 .rh-scope .font-extrabold { font-weight: 700; }
 .rh-scope .font-bold { font-weight: 600; }
+
+/* ==================================================================== */
+/* v28: اسمع المصحف — شريط التلاوة، ورقة الآيات، وورقة اختيار القارئ      */
+/* ==================================================================== */
+
+/* التنقل بقى جوه عمود تحت: [آيات الصفحة] [شريط الصوت] [أزرار التقليب] */
+.mp-bottom {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.mp-bottom .mp-nav { position: static; }
+
+/* شريط الصوت */
+.mp-audio {
+  margin: 0 10px;
+  padding: 7px 9px 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(20, 81, 60, 0.97) 0%, rgba(11, 61, 46, 0.98) 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+.mp-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.mp-audio-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  color: #0B3D2E;
+  background: linear-gradient(180deg, #F2DEA6 0%, var(--gold) 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 80%, #fff);
+  box-shadow: 0 3px 10px -6px rgba(0, 0, 0, 0.7);
+}
+.mp-audio-play:disabled { opacity: 0.45; }
+.mp-audio-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  text-align: start;
+}
+.mp-audio-meta b {
+  font-family: var(--font-arabic);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #F6EDD6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-audio-meta span {
+  font-size: 0.66rem;
+  color: color-mix(in srgb, var(--gold) 75%, #E8E1CE);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mp-audio-nav {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.mp-audio-nav button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: #F3E9D2;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+}
+.mp-audio-now {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  text-align: start;
+  font-family: "Amiri Quran", "Amiri", var(--font-arabic);
+  font-size: 0.9rem;
+  line-height: 1.85;
+  color: #FBF6E6;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+  max-height: 3.9em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.mp-audio-note {
+  margin-top: 6px;
+  font-size: 0.68rem;
+  color: #F3D9A6;
+}
+.mp-audio-missing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed color-mix(in srgb, var(--gold) 35%, transparent);
+  font-size: 0.68rem;
+  color: #F3D9A6;
+}
+.mp-audio-missing button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #0B3D2E;
+  background: color-mix(in srgb, var(--gold) 85%, #fff);
+}
+
+/* ورقة آيات الصفحة */
+.mp-audio-sheet {
+  margin: 0 10px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 34dvh;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FCF6E7 0%, #F7EEDA 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, #b08c34);
+  box-shadow: 0 14px 34px -22px rgba(0, 0, 0, 0.6);
+}
+.mp-audio-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  font-family: var(--font-arabic);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #14513C;
+  background: color-mix(in srgb, var(--gold) 16%, #FBF3DF);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.mp-audio-lines {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mp-audio-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  text-align: start;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.mp-audio-line .mp-audio-txt {
+  flex: 1 1 auto;
+  font-family: "Amiri Quran", "Amiri", serif;
+  font-size: 0.92rem;
+  line-height: 2;
+  color: #1B2A22;
+}
+.mp-audio-line .mp-mark { flex: none; margin-top: 0.35em; }
+.mp-audio-line.is-on {
+  background: color-mix(in srgb, var(--gold) 26%, #FFFDF4);
+  border-color: color-mix(in srgb, var(--gold) 75%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+/* ورقة اختيار القارئ */
+.mp-listen {
+  width: min(430px, 94vw);
+  padding: 14px 16px 18px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FCF6E7 0%, #F7EEDA 100%);
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, #b08c34);
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.6);
+}
+.mp-listen-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 10px 0 12px;
+}
+.mp-listen-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-align: start;
+  background: #FDFBF2;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  color: #14513C;
+}
+.mp-listen-row.is-on {
+  background: color-mix(in srgb, var(--gold) 22%, #FDFBF2);
+  border-color: color-mix(in srgb, var(--gold) 80%, transparent);
+}
+.mp-listen-name {
+  font-family: var(--font-arabic);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.mp-listen-sub {
+  margin-inline-start: auto;
+  font-size: 0.66rem;
+  color: color-mix(in srgb, #14513C 65%, #fff);
+}
+.mp-listen-row.is-on .mp-listen-sub { color: #14513C; }
+.mp-listen-resume {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 4px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #14513C;
+  background: color-mix(in srgb, var(--gold) 18%, #FBF3DF);
+  border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+}
+
+/* شريط السماع في وضع القراءة */
+.mp-ov-audio {
+  bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 0 8px;
+  z-index: 42;
+}
+.mp-ov-audio .mp-audio,
+.mp-ov-audio .mp-audio-sheet { margin: 0; }
+.mp-ov-audio .mp-audio-sheet { max-height: 40dvh; }
+
+.mp-spin { animation: mp-spin 1s linear infinite; }
+@keyframes mp-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 400px) {
+  .mp-audio { margin: 0 8px; }
+  .mp-audio-meta b { font-size: 0.78rem; }
+  .mp-audio-now { font-size: 0.86rem; }
+}
