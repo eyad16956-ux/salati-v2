@@ -63,7 +63,8 @@ export function SceneView({ flat, journey, offset, active, motion, onRestart }: 
     pointerEvents: active ? ("auto" as const) : ("none" as const),
   };
   const img = imagePath(s.image);
-  const isEnding = !!s.lessons?.length;
+  // الخاتمة: مشهد فيه دروس أو مصادر (المصادر وحدها كفاية تبقى شاشة ختامية)
+  const isEnding = !!(s.lessons?.length || s.sourcesShort?.length);
   // الصور جاية ٤:٣ بالعرض: مشهد واحد بس بيتقص full-bleed، والباقي صورة + نص تحتها.
   const coverCrop = COVER_CROP.has(s.id);
 

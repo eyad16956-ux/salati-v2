@@ -4,7 +4,8 @@ import type { JourneyData } from "../schema";
  * «أرض وراء البحر» — فتح الأندلس وطارق بن زياد. نسخة v1 (مسودة للمراجعة).
  *
  * الملف ده بيانات بس: نص، مشاهد، فصول، مصادر. أي رحلة تانية = ملف بنفس الشكل.
- * الرسومات البديلة (لحد ما صور إياد تيجي) في src/lib/rihlat/art.ts.
+ * الرسومات البديلة (لصفحات الفصول اللي من غير صورة) في src/lib/rihlat/art.ts.
+ * المصادر: مجمّعة من فصول السيناريو، وبتظهر في الشاشة الختامية.
  */
 export const ardWaraAlBahr: JourneyData = {
   "id": "j1",
@@ -12,364 +13,518 @@ export const ardWaraAlBahr: JourneyData = {
   "category": "history",
   "title": "أرض وراء البحر",
   "subtitle": "فتح الأندلس وطارق بن زياد",
-  "period": "٩٢–٩٧ هـ / ٧١١–٧١٦ م",
-  "summary": "في سنة ٩٢ هـ عبر طارق بن زياد المضيق بجيشٍ معظمه من البربر، فسقطت مملكة القوط في معركة واحدة. رحلة في خمسة فصول وست صور: العبور، والمعركة، والعاصمة، والوالي، وما بقي.",
-  "readingMinutes": 14,
+  "period": "٩١–٩٦ هـ / ٧١٠–٧١٥ م",
+  "summary": "في رجب سنة ٩٢هـ عبر رجال قلائل مضيقًا عرضه أربعة عشر كيلومترًا، فسقطت بعدهم مملكة، وقامت أرض جديدة. هذه رحلة في المصادر: ما قالته، وما سكتت عنه، وما كبر في الحكاية بعدهم.",
   "cover": {
     "image": "/images/rihlat/j1-cover.jpg",
     "size": "1200x1600",
-    "imageDescription": "مضيق جبل طارق من البحر وقت الفجر، سفن شراعية بعيدة، جبل عالٍ وضباب، وفراغ في أعلى الصورة للعنوان.",
-    "imagePrompt": "Cinematic 2D illustrated storybook, painterly digital illustration, dramatic lighting, rich environmental detail, no human figures, no faces, no text, no watermark. The Strait of Gibraltar at dawn seen from the water: two towering rock mountains facing each other across a dark narrow sea, the nearer one wrapped in low fog, distant lateen-rigged sailing ships small and silhouetted, warm orange light breaking behind the eastern ridge, gulls in the middle distance, deep open sky at the top left left empty for a title."
+    "imageDescription": "غلاف رأسي: مضيق عند الغسق، ضفة داكنة في الأمام وضفة أخرى في الأفق، ماء يعكس ضوءًا نحاسيًا، سحاب منخفض، ولا أشخاص.",
+    "imagePrompt": "Cinematic 2D illustration, vertical 3:4 book cover composition, no people, no faces, no text: a narrow sea strait at dusk seen from a dark rocky shore, a faint far shoreline on the horizon, water reflecting muted copper light, low clouds, deep navy and bronze palette, painterly, subtle film grain, empty space at the top for a title."
   },
-  "disclaimer": "الروايات التي تُنسب إلى طارق بن زياد من خطبةٍ وحرق سفن ليست في المصادر الأولى، وقد ذُكرت في القصة على هذا الأساس.",
   "sources": [
     {
-      "id": "ibn-abd-al-hakam",
-      "author": "ابن عبد الحكم",
-      "died": "٢٥٧ هـ",
+      "id": "s1",
+      "author": "ابن عبد الحكم (ت ٢٥٧هـ / ٨٧١م)",
       "title": "فتوح مصر والمغرب",
-      "note": "أقدم رواية مفصّلة عن الفتح: يُليان والسفن، العبور ليلًا، وادي لكة، قرطبة، طليطلة، المائدة، وغضب موسى وحبسه لطارق."
+      "note": "أقدم رواية عربية باقية: سفن يُليان تعود كل ليلة حتى يعبر الجميع، ولا ذكر لحرق سفن ولا لخطبة."
     },
     {
-      "id": "al-tabari",
-      "author": "الطبري",
-      "died": "٣١٠ هـ",
+      "id": "s2",
+      "author": "الطبري (ت ٣١٠هـ / ٩٢٣م)",
       "title": "تاريخ الرسل والملوك",
-      "note": "غضب موسى على طارق سنة ٩٣ هـ وعزله عن الأندلس ومسيره إليه."
+      "note": "خبر مختصر تحت سنة ٩٢هـ: غزو طارق للأندلس ومقتل ملكها."
     },
     {
-      "id": "al-baladhuri",
-      "author": "البلاذري",
-      "died": "٢٧٩ هـ",
-      "title": "فتوح البلدان",
-      "note": "كتاب موسى إلى طارق وعتابه، ودخول موسى بالمائدة على الخليفة."
+      "id": "s3",
+      "author": "ابن القوطية (ت ٣٦٧هـ / ٩٧٧م)",
+      "title": "تاريخ افتتاح الأندلس",
+      "note": "من أبناء البيت الملكي القوطي، يهم في تفاصيل الشقاق الداخلي."
     },
     {
-      "id": "al-yaqubi",
-      "author": "اليعقوبي",
-      "died": "٢٩٢ هـ",
-      "title": "التاريخ",
-      "note": "لقاء موسى وطارق وترضية طارق لمولاه، والمائدة في طليطلة."
+      "id": "s4",
+      "author": "مجهول أندلسي (القرنان الرابع/الخامس الهجريان)",
+      "title": "أخبار مجموعة",
+      "note": "رواية أندلسية مبكرة للفتح."
     },
     {
-      "id": "akhbar-majmua",
-      "author": "مجهول المؤلف",
-      "died": "القرن الرابع الهجري",
-      "title": "أخبار مجموعة في فتح الأندلس",
-      "note": "مشهد نزول طارق عن فرسه لموسى ووضع موسى السوط على رأسه. (التاريخ على الأرجح)."
-    },
-    {
-      "id": "ibn-idhari",
-      "author": "ابن عذاري المراكشي",
-      "died": "بعد ٧١٢ هـ",
-      "title": "البيان المغرب في أخبار الأندلس والمغرب",
-      "note": "اجتماع موسى وطارق على طليطلة، وأخبار الولاة."
-    },
-    {
-      "id": "ibn-khallikan",
-      "author": "ابن خلكان",
-      "died": "٦٨١ هـ",
-      "title": "وفيات الأعيان",
-      "note": "أقدم نصّ معروف للخطبة المنسوبة إلى طارق."
-    },
-    {
-      "id": "al-idrisi",
-      "author": "الشريف الإدريسي",
-      "died": "القرن السادس الهجري",
-      "title": "نزهة المشتاق في اختراق الآفاق",
-      "note": "من أوائل من ذكر حرق السفن."
-    },
-    {
-      "id": "ibn-al-kardabus",
-      "author": "ابن الكردبوس",
-      "died": "القرن السادس الهجري",
-      "title": "الاكتفاء في أخبار الخلفاء",
-      "note": "ذكر حرق السفن باختصار."
-    },
-    {
-      "id": "al-himyari",
-      "author": "الحميري",
-      "died": "٧٢٧ هـ",
-      "title": "الروض المعطار في خبر الأقطار",
-      "note": "رواية حرق السفن. (سنة الوفاة على الأرجح)."
-    },
-    {
-      "id": "al-maqqari",
-      "author": "المقري التلمساني",
-      "died": "١٠٤١ هـ",
+      "id": "s5",
+      "author": "المقري التلمساني (ت ١٠٤١هـ / ١٦٣٢م)",
       "title": "نفح الطيب من غصن الأندلس الرطيب",
-      "note": "الخطبة المشهورة بنصّها، وروايات أصل المائدة، وجمهرة الأخبار المتأخرة."
+      "note": "يجمع روايات متقدمة كثيرة، ومنه تاريخ خامس رجب، ومنه أيضًا الروايات المتأخرة (الخطبة، السفن)."
     },
     {
-      "id": "ibn-khaldun",
-      "author": "ابن خلدون",
-      "died": "٨٠٨ هـ",
-      "title": "العبر",
-      "note": "للإطار العام فقط؛ لم يُبنَ عليه تفصيل بعينه في المشاهد."
+      "id": "s6",
+      "author": "مؤلف لاتيني مجهول في الأندلس",
+      "title": "تاريخ ٧٥٤ (Chronicle of 754)",
+      "note": "أقرب شاهد زمنيًا (نحو ٤٠ سنة بعد الحدث)، لكنه لا يسمّي موضع المعركة."
     },
     {
-      "id": "chronicle-754",
-      "author": "مؤلف لاتيني مجهول",
-      "died": "حوالي ٧٥٤ م",
-      "title": "الكرونيكون الموزارابي (Chronicle of 754)",
-      "note": "مصدر لاتيني قريب من الحدث، يذكر أن كثيرًا من القوط جاءوا وهم ينوون الخيانة."
-    },
-    {
-      "id": "shawara-2022",
-      "author": "فتحي يوسف الشاورة",
-      "died": "٢٠٢٢ م",
-      "title": "خطبة طارق بن زياد وحرق السفن في المصادر التاريخية بين الحقيقة والأسطورة",
-      "note": "دراسة تحليلية محكّمة، DOI 10.21608/dram.2022.218124: تعرض نصوص الخطبة وحرق السفن عند المتأخرين، وترجّح أنهما روايتان أسطوريتان."
-    },
-    {
-      "id": "faroq",
-      "author": "عمر فروخ",
-      "died": "١٩٨٧ م",
-      "title": "تاريخ الأدب العربي",
-      "note": "ينبّه إلى أن الخطبة لم ترد في مصدر معروف قبل نفح الطيب."
-    },
-    {
-      "id": "collins",
+      "id": "s7",
       "author": "Roger Collins",
-      "died": "١٩٨٩ م",
       "title": "The Arab Conquest of Spain 710–797",
-      "note": "قراءة نقدية للمصادر وتقديرات حديثة لأعداد الجيوش."
+      "note": "مراجعة نقدية للمصادر اللاتينية والعربية."
     },
     {
-      "id": "islamqa-296812",
-      "author": "الإسلام سؤال وجواب",
-      "died": "٢٠١٨ م",
-      "title": "هل توجد أحاديث صحيحة في فضل الأندلس؟",
-      "note": "لا تُعرف أحاديث صحيحة في فضل الأندلس؛ ولذلك لم يُدرج أي حديث في نص القصة."
+      "id": "s8",
+      "author": "Hugh Kennedy",
+      "title": "Muslim Spain and Portugal",
+      "note": "سياق الفتح وأولاية الأندلس."
+    },
+    {
+      "id": "s9",
+      "author": "حسين مؤنس",
+      "title": "فجر الأندلس",
+      "note": "مرجع عربي حديث في تاريخ الفتح."
+    },
+    {
+      "id": "s10",
+      "author": "ابن عبد الحكم (ت ٢٥٧هـ)",
+      "title": "فتوح مصر والمغرب",
+      "note": "أقدم سرد عربي للمعركة، ويسمي الموضع شذونة."
+    },
+    {
+      "id": "s11",
+      "author": "الطبري (ت ٣١٠هـ)",
+      "title": "تاريخ الرسل والملوك",
+      "note": "خبر سنة ٩٢هـ: اثنا عشر ألفًا ومقتل الملك؛ وسنة ٩٣هـ: غضب موسى ورضاه."
+    },
+    {
+      "id": "s12",
+      "author": "ابن القوطية (ت ٣٦٧هـ)",
+      "title": "تاريخ افتتاح الأندلس",
+      "note": "أبناء غيطشة والانقسام داخل الجيش القوطي."
+    },
+    {
+      "id": "s13",
+      "author": "مجهول أندلسي",
+      "title": "أخبار مجموعة",
+      "note": "تفاصيل التقدّم بعد المعركة."
+    },
+    {
+      "id": "s14",
+      "author": "ابن عذاري (ت نحو ٧٠٠هـ)",
+      "title": "البيان المغرب",
+      "note": "يجمع روايات الرازي وغيرها في موضع المعركة واللقاء."
+    },
+    {
+      "id": "s15",
+      "author": "مؤلف لاتيني مجهول",
+      "title": "تاريخ ٧٥٤ (Chronicle of 754)",
+      "note": "أقرب شاهد زمنيًا؛ يذكر الهزيمة ولا يسمّي الموضع."
+    },
+    {
+      "id": "s16",
+      "author": "المقري (ت ١٠٤١هـ)",
+      "title": "نفح الطيب",
+      "note": "يجمع روايات ابن حيان والرازي في فتح المدن."
+    },
+    {
+      "id": "s17",
+      "author": "الحميري (ت نحو ٩٠٠هـ)",
+      "title": "الروض المعطار",
+      "note": "أخبار المدن الأندلسية ومواضعها."
+    },
+    {
+      "id": "s18",
+      "author": "ابن خلدون (ت ٨٠٨هـ)",
+      "title": "العبر",
+      "note": "يجمع أخبار الفتح وولاية موسى."
+    },
+    {
+      "id": "s19",
+      "author": "الضبي (ت ٥٩٩هـ)",
+      "title": "بغية الملتمس في تاريخ رجال أهل الأندلس",
+      "note": "يحفظ نص عهد تدمير (رجب ٩٤هـ)."
+    },
+    {
+      "id": "s20",
+      "author": "الحميري (ت نحو ٩٠٠هـ)",
+      "title": "الروض المعطار في خبر الأقطار",
+      "note": "نص عهد تدمير وأخبار المدن."
+    },
+    {
+      "id": "s21",
+      "author": "العُذري (ت ٤٧٨هـ)",
+      "title": "ترصيع الأخبار",
+      "note": "من أقدم من حفظ نص العهد."
+    },
+    {
+      "id": "s22",
+      "author": "المقري (ت ١٠٤١هـ)",
+      "title": "نفح الطيب من غصن الأندلس الرطيب",
+      "note": "الخطبة المنسوبة لطارق، وروايات حرق السفن المتأخرة."
+    },
+    {
+      "id": "s23",
+      "author": "عمر فروخ",
+      "title": "تاريخ الأدب العربي",
+      "note": "مناقشة نحل الخطبة والأشعار المنسوبة لطارق."
     }
   ],
   "chapters": [
     {
-      "id": "j1-c1",
+      "id": "ch1",
       "order": 1,
       "title": "المضيق",
-      "subtitle": "من سبتة إلى الصخرة — ٩١–٩٢ هـ",
-      "summary": "آخر نقطة في بلاد المسلمين، ورجلٌ يقف على طرف الماء، وسفنٌ تعبر ليلًا إلى ضفةٍ لم يدخلها مسلم.",
-      "sourceIds": [
-        "ibn-abd-al-hakam",
-        "al-tabari",
-        "al-idrisi",
-        "ibn-al-kardabus",
-        "al-himyari",
-        "ibn-khallikan",
-        "al-maqqari",
-        "shawara-2022"
-      ],
+      "subtitle": "سبتة، ويُليان، والعبور الأول",
+      "summary": "من أين جاء العبور: مملكة متشققة، وجار له سفن، وسرية صغيرة تختبر الطريق، ثم أربع سفن تعود كل ليلة حتى يعبر الجميع.",
       "scenes": [
         {
-          "id": "j1-c1-s1",
+          "id": "ch1-s01",
           "order": 1,
           "title": "المضيق",
-          "text": "في سنة إحدى وتسعين للهجرة ينتهي الطريق عند سبتة، وأمامها ماءٌ ينفتح على بحر. وعلى الضفة الأخرى أرضٌ لم يدخلها مسلم بعد.",
-          "image": null,
-          "imageDescription": "",
-          "imagePrompt": null,
+          "text": "بين ضفتين، أربعة عشر كيلومترًا من الماء. على الضفة الجنوبية مدينة سبتة، وعلى الشمالية جبل لم يكن له اسم بعد. كل ما في هذه الرحلة يبدأ من هذه المسافة الصغيرة.",
+          "imageDescription": "منظر علوي ليلي لمضيق ضيق بين ضفتين، ماء داكن يعكس القمر، سحاب خفيف، جبال بعيدة.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people, no text: aerial night view of a narrow sea strait between two dark shores, moonlight on deep teal water, thin clouds, distant mountain silhouettes, painterly, muted bronze and navy palette, film grain.",
           "layout": "chapter-title"
         },
         {
-          "id": "j1-c1-s2",
+          "id": "ch1-s02",
           "order": 2,
-          "title": "الليل على الشط",
-          "text": "عبر طارق بسبعة آلاف رجل، أكثرهم من البربر، على سفن يُليان، ليلةً بعد ليلة. كان الجند يُخفون المراكب نهارًا على الشاطئ، وترجع السفن لتأتي بالبقية. وفي الخامس من رجب سنة اثنتين وتسعين وطئ الجيش الصخرة التي ستُعرف باسمه.",
-          "image": "/images/rihlat/j1-s01.jpg",
-          "imageDescription": "الشاطئ بالليل، سفن راسية، نار بعيدة على الشط، موج هادئ.",
-          "imagePrompt": "Cinematic 2D illustrated storybook, painterly digital illustration, dramatic lighting, rich environmental detail, no human figures, no faces, no text, no watermark. A dark shoreline at night seen from the water: several wooden sailing ships anchored close to a shallow beach, ropes and gangplanks trailing into the surf, a single distant campfire glowing on the sand, calm black water reflecting faint stars, low mist, cold blue palette with one warm accent.",
-          "layout": "full-bleed",
-          "size": "1080x1920"
+          "title": "مملكة على شفا شقاق",
+          "text": "كانت الأندلس مملكة قوط غربية، جلس على عرشها لذريق بعد موت الملك قبله. تذكر المصادر أن العرش لم يستقر له، وأن أنصاره وأنصار من سبقه تنازعوا. مملكة متشققة من الداخل، على الضفة الأخرى من الماء.",
+          "imageDescription": "سور حجري قوطي قديم متهدم جزئيًا على تلة، ضباب صباحي، أعلام ممزقة.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an old Visigothic stone wall on a hill, partly crumbled, torn banners hanging limp, morning fog, cold grey-green palette, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "الشقاق داخل المملكة القوطية يذكره «تاريخ ٧٥٤» اللاتيني، وابن القوطية في «تاريخ افتتاح الأندلس»."
         },
         {
-          "id": "j1-c1-s3",
+          "id": "ch1-s03",
           "order": 3,
-          "title": "الجبل",
-          "text": "من قمّة الجبل الذي حمل اسمه، يُرى الماء الذي عبروه خطًّا ضيقًا، ويُرى على الضفة الأخرى جبلٌ آخر. وأما الحكاية المشهورة عن إحراق السفن فلا ترد عند أقدم من كتب عن الفتح، مثل ابن عبد الحكم والطبري، وأول من ذكرها الإدريسي والحميري وابن الكردبوس بعد الحدث بقرون.",
-          "image": "/images/rihlat/j1-s02.jpg",
-          "imageDescription": "قمة جبل طارق، البحر وراء والصخور قدام، نور صبح.",
-          "imagePrompt": "Cinematic 2D illustrated storybook, painterly digital illustration, dramatic lighting, rich environmental detail, no human figures, no faces, no text, no watermark. The summit of a great rock mountain at sunrise: jagged pale limestone in the foreground, a thin path of dry grass, the sea far below with a second mountain on the horizon across the strait, morning haze, gold and cool blue sky.",
+          "title": "يُليان صاحب سبتة",
+          "text": "على الضفة الجنوبية كان يُليان صاحب سبتة، بينه وبين الأندلس تجارة وسفن. تختلف الروايات في سبب ميله إلى المسلمين: بعضها يتحدث عن خلاف مع لذريق، وبعضها عن أمر آخر لم تثبته المصادر الأولى. الثابت أنه صار همزة الوصل: سفن تعبر، وأدلاء يعرفون الطريق.",
+          "imageDescription": "ميناء صغير عند الغروب: أرصفة خشبية، حبال ملفوفة، مراكب شراعية راسية، حصن حجري على الجرف.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a small old harbour at sunset, wooden piers, coiled ropes, a few lateen-sail boats moored, a stone fort on the cliff behind, warm bronze light, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "يُليان والسفن في ابن عبد الحكم؛ أما قصة ابنته فمن الروايات المتأخرة، ولذلك لم تُدرج."
+        },
+        {
+          "id": "ch1-s04",
+          "order": 4,
+          "title": "سرية طريف",
+          "text": "قبل العبور الكبير عبرت سرية صغيرة في سنة ٩١هـ، ونزلت على الساحل ثم رجعت بالخبر والغنيمة. نُسب الموضع بعدها إلى قائدها طريف، فبقي اسمه على الخريطة. كان ذلك اختبارًا قبل الخطوة الكبيرة: هل تصلح الأرض للنزول؟",
+          "imageDescription": "ساحل صخري ضيق عند الفجر، قارب صغير مسحوب على الرمل، آثار أقدام في الطين المبلل، ضباب منخفض.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a narrow rocky coastline at dawn, a small boat pulled up on wet sand, footprints leading to the water, low mist, pale gold and slate palette, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "سرية طريف سنة ٩١هـ في المصادر؛ الأعداد المذكورة لها تختلف من رواية إلى أخرى."
+        },
+        {
+          "id": "ch1-s05",
+          "order": 5,
+          "title": "خامس رجب",
+          "text": "في خامس رجب سنة ٩٢هـ عبر طارق بن زياد، مولى موسى بن نصير والي إفريقية، في سفن يُليان. تقول أقدم رواية عربية إن السفن كانت تعود كل ليلة فتحمل بقية الجيش، حتى لم يبقَ أحد، وأهل الأندلس يحسبونها سفن تجارة.",
+          "image": "/images/rihlat/j1-s01.jpg",
+          "imageDescription": "ليل على المضيق: أربع سفن شراعية صغيرة ظلالًا على ماء فضي، الضفة الأخرى جبل داكن، قمر خلف سحاب، ضباب على الماء.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people, no text: night on a narrow strait, four small lateen-sail ships as dark silhouettes on silver water, a dark mountain on the far shore, moon behind thin cloud, mist over the water, muted teal, navy and bronze palette, painterly, film grain.",
           "layout": "text-over-image",
-          "size": "1080x1920",
-          "sourceNote": "حرق السفن رواية متأخرة (الإدريسي والحميري وابن الكردبوس، ق٦–٧ هـ) وليست عند ابن عبد الحكم ولا الطبري."
+          "sourceNote": "تاريخ العبور «يوم الاثنين خامس رجب سنة ٩٢هـ» عند المقري نقلًا عن ابن بشكوال؛ ورواية السفن تعود كل ليلة عند ابن عبد الحكم."
+        },
+        {
+          "id": "ch1-s06",
+          "order": 6,
+          "title": "الجبل الذي حمل الاسم",
+          "text": "نزل الجيش عند جبل في أقصى الجنوب، عُرف بعد ذلك بجبل طارق. وأُخذت الجزيرة الخضراء، فصار للمسلمين مرسى على الضفة الأخرى. ثم جاءت إمدادات من إفريقية، وبقي الجيش في انتظار الملك.",
+          "imageDescription": "جبل صخري ضخم يطل على البحر عند الشروق، سفن صغيرة راسية في الخليج تحته، ضباب، ضوء ذهبي على الحجر.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a huge rocky mountain headland at sunrise above a calm bay, a few small ships anchored below, sea mist, warm gold light on stone, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "نزول الجبل وأخذ الجزيرة الخضراء والإمدادات في ابن عبد الحكم وابن حيان (نقلًا عن المقري)."
         }
       ]
     },
     {
-      "id": "j1-c2",
+      "id": "ch2",
       "order": 2,
       "title": "وادي لكة",
-      "subtitle": "٢٨ رمضان ٩٢ هـ / ١٩ يوليو ٧١١ م",
-      "summary": "ملك القوط يعود من الشمال بجيشه، وجناحان ينقلبان في اليوم الرابع، ومملكة تنتهي في سهلٍ واحد.",
-      "sourceIds": [
-        "ibn-abd-al-hakam",
-        "al-tabari",
-        "chronicle-754",
-        "collins"
-      ],
+      "subtitle": "رمضان ٩٢هـ / يوليو ٧١١م",
+      "summary": "المعركة التي سقطت فيها مملكة القوط: جيشان على ضفة نهر، أيام من القتال، وملك اختفى فلم يبقَ من يحمل الأمر.",
       "scenes": [
         {
-          "id": "j1-c2-s1",
+          "id": "ch2-s01",
           "order": 1,
           "title": "وادي لكة",
-          "text": "كان لذريق في الشمال يقمع حركةً في جبال البشكنس حين وصلته الأخبار، فعاد جنوبًا بجيشٍ جمع فيه أشراف القوط ونبلاءهم.",
-          "image": null,
-          "imageDescription": "",
-          "imagePrompt": null,
-          "layout": "chapter-title"
+          "text": "بين بحيرة ونهر، في حرّ يوليو، التقى الجيشان. المصادر العربية تسميها وادي لكة، وتسميها أيضًا معركة شذونة، وبعضها يذكر سهل البرباط. الاسم يختلف، والنتيجة واحدة.",
+          "imageDescription": "وادٍ عشبي جاف بين تلال منخفضة عند الغروب، نهر ضيق يعكس السماء، غبار خفيف في الهواء.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a dry grassy river valley between low hills at dusk, a narrow river reflecting an orange sky, dust haze in the air, olive and copper palette, painterly.",
+          "layout": "chapter-title",
+          "sourceNote": "الاسم والموضع: ابن عبد الحكم يذكر «شذونة على وادٍ يقال له اليوم وادي أم حكيم»، والمعركة تُعرف بوادي لكة."
         },
         {
-          "id": "j1-c2-s2",
+          "id": "ch2-s02",
           "order": 2,
-          "title": "السهل بعد الغبار",
-          "text": "التقى الجيشان في الثامن والعشرين من رمضان سنة اثنتين وتسعين على ضفاف وادي لكة، ودام القتال أيامًا. اختفى لذريق في المعركة ولم يُعرف له جسدٌ ولا قبر. وبعد أن سكن الغبار بقي السهل كما هو: رماح مكسورة وتروس ملقاة، وأمام المسلمين طريق مفتوح إلى قلب البلاد.",
-          "image": "/images/rihlat/j1-s03.jpg",
-          "imageDescription": "سهل وادي لكة، غبار معركة، رماح وتروس ملقاة على الأرض، من غير أي شخص.",
-          "imagePrompt": "Cinematic 2D illustrated storybook, painterly digital illustration, dramatic lighting, rich environmental detail, no human figures, no faces, no text, no watermark. A wide river plain after a battle at dusk: churned earth, broken spears standing at angles, abandoned round shields and helmets half sunk in mud, torn cloth caught on a bush, dust hanging in low orange light, deep long shadows.",
-          "layout": "full-bleed",
-          "size": "1080x1920"
+          "title": "الجيشان",
+          "text": "جمع لذريق جيشه وسار جنوبًا. وكان جيش طارق أصغر، أغلبه من البربر والموالي، ثم أمده موسى بعدد آخر. الأرقام في المصادر متضاربة: اثنا عشر ألفًا عند الطبري، وسبعة آلاف ثم خمسة آلاف في روايات أخرى. الأكيد أن أحد الجيشين كان يفوق الآخر عددًا.",
+          "imageDescription": "سهل واسع عند الفجر، صفوف رماح مغروزة في الأرض على غير انتظام، آثار حوافر في الطين.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a wide plain at dawn, irregular rows of spears planted in the ground, hoofprints in mud, cold blue light, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "الأعداد مضطربة بين المصادر، فلا يُبنى عليها مشهد رقمي."
+        },
+        {
+          "id": "ch2-s03",
+          "order": 3,
+          "title": "ثمانية أيام",
+          "text": "في الثامن والعشرين من رمضان سنة ٩٢هـ، الموافق يوليو سنة ٧١١م، بدأ القتال. أكثر الروايات تجعله يستمر أيامًا، وبعضها يذكره في يوم واحد. وتذكر روايات أخرى أن جناحين في جيش لذريق انسحبا في أثناء المعركة بعد مراسلات مع طارق.",
+          "image": "/images/rihlat/j1-s02.jpg",
+          "imageDescription": "ضفة نهر بعد معركة: رماح مكسورة، دروع مهملة في العشب، دخان بعيد، سماء رمادية.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people, no text: a riverbank after a battle, broken spears and abandoned shields in the grass, distant smoke on the horizon, grey sky, dark red and ash palette, somber, painterly, film grain.",
+          "layout": "text-over-image",
+          "sourceNote": "التاريخ: ٢٨ رمضان ٩٢هـ / ١٩ يوليو ٧١١م عند أكثر المصادر؛ مدة القتال بين يوم وثمانية أيام؛ وانسحاب ابني غيطشة رواية في مصادر متأخرة."
+        },
+        {
+          "id": "ch2-s04",
+          "order": 4,
+          "title": "مصير الملك",
+          "text": "اختُرق الجيش، واختفى لذريق. تقول رواية إنهم لم يجدوا منه إلا فرسًا غاصت قوائمه في الطين. سقطت معه مملكة القوط، ولم يبقَ في الأرض من يحمل أمرها.",
+          "imageDescription": "سرج فاخر فارغ على حجر عند حافة الماء، لجام ملقى على الأرض، ضباب كثيف.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an empty ornate saddle resting on a stone at the water's edge, a bridle on the ground, thick fog, muted bronze and grey palette, painterly.",
+          "layout": "quiet-text",
+          "sourceNote": "غياب جثمان لذريق ورواية الفرس من الروايات المتأخرة؛ أقدم المصادر تكتفي بمقتله."
+        },
+        {
+          "id": "ch2-s05",
+          "order": 5,
+          "title": "الطريق يتفتح",
+          "text": "بعد الكسرة لم يبقَ أمام طارق حائط. تذكر المصادر أنه لاحق الفلول إلى استجة، ثم توجّه إلى العاصمة. وكان موسى قد كتب إليه أن يتوقف عند قرطبة، لكن الأدلاء نصحوه ألا يمنح القوط وقتًا للاجتماع، فمضى.",
+          "imageDescription": "طريق روماني حجري مستقيم يقطع سهلًا جافًا، أعمدة أميال قديمة على الجانبين، شمس عالية.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an old straight Roman stone road crossing a dry plain, weathered milestone columns along the sides, harsh midday sun, dusty gold palette, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "أمر موسى لطارق بالتوقف، ومخالفة طارق له، في ابن عبد الحكم."
         }
       ]
     },
     {
-      "id": "j1-c3",
+      "id": "ch3",
       "order": 3,
       "title": "طليطلة",
-      "subtitle": "باب الأندلس — ٩٢ هـ",
-      "summary": "المفارز تنطلق، وطارق يدخل عاصمة القوط فيجد فيها ما لم يتوقعه.",
-      "sourceIds": [
-        "ibn-abd-al-hakam",
-        "al-yaqubi",
-        "al-tabari"
-      ],
+      "subtitle": "قرطبة، والمائدة، والعاصمة التي لم تقاتل",
+      "summary": "سقوط المدن بعد المعركة: قرطبة بثغرة في السور، وطليطلة بلا قتال، وخزائن المملكة ومائدتها، وحكاية البيت المقفول.",
       "scenes": [
         {
-          "id": "j1-c3-s1",
+          "id": "ch3-s01",
           "order": 1,
           "title": "طليطلة",
-          "text": "من ميدان المعركة تفرّق الجيش إلى مفارز: مفرزة نحو قرطبة، وطارق نفسه يأخذ الطريق الأطول نحو العاصمة.",
-          "image": null,
-          "imageDescription": "",
-          "imagePrompt": null,
+          "text": "بعد أن انكسر الجيش، بقيت المدن. كانت طليطلة عاصمة المملكة، وفيها التاج والخزائن. لكن الطريق إليها كان يمر بقرطبة، فلم تكن طليطلة وحدها هي الغنيمة.",
+          "imageDescription": "مدينة قديمة على تلة عالية عند الغروب، أسوار وأبراج حجرية، نهر بعيد في الأسفل، ضوء ذهبي.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an ancient walled city on a high hill at sunset, stone walls and towers, a distant river below, warm golden light, painterly.",
           "layout": "chapter-title"
         },
         {
-          "id": "j1-c3-s2",
+          "id": "ch3-s02",
           "order": 2,
-          "title": "أبواب طليطلة",
-          "text": "دخل طارق طليطلة، عاصمة القوط، وقت المغرب، ولم تكن المدينة قد استعدّت لقتال. ويذكر ابن عبد الحكم أن همّه كان مائدةً تُنسب إلى سليمان بن داود كانت تُحفظ في كنيسة المدينة، فقلع إحدى أرجلها وأبقى الأصلية عنده. ولم يكن يعلم أنها ستكون بعد سنوات حجّةً في يده أمام الخليفة.",
-          "image": "/images/rihlat/j1-s04.jpg",
-          "imageDescription": "أبواب طليطلة القديمة وقت الغروب، حجر وضباب.",
-          "imagePrompt": "Cinematic 2D illustrated storybook, painterly digital illustration, dramatic lighting, rich environmental detail, no human figures, no faces, no text, no watermark. An ancient Visigothic city gate at sunset: a heavy stone arch and weathered walls, iron-studded wooden doors half open, mist on the cobbles, cypress trees beyond, warm amber light raking the stone.",
+          "title": "قرطبة",
+          "text": "ترك طارق حول قرطبة سبعمائة فارس بقيادة مغيث الرومي. طالت المرابطة، ثم وُجد ثغر في السور، فدخل الجيش المدينة. كانت قرطبة أول ما سقط بعد المعركة، وفيها بدأ الحكم الجديد يستقر.",
+          "imageDescription": "سور مدينة قديم عند الفجر، ثغرة ضيقة في الحجارة، سلالم خشبية مسندة إلى السور، غبار في الهواء.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an old city wall at dawn with a narrow breach in the stonework, wooden ladders leaning against it, dust in the air, cool grey-blue palette, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "اسم القائد «مغيث» في أكثر الروايات، و«معتب» في بعض نسخ ابن عبد الحكم؛ والأمان الذي كُتب لأهل قرطبة مذكور في المصادر."
+        },
+        {
+          "id": "ch3-s03",
+          "order": 3,
+          "title": "المائدة",
+          "text": "في حصن قريب من طليطلة كانت مائدة يُقال إنها مائدة سليمان. جاء بها صاحب الحصن بأمان، فوجد طارق فيها ذهبًا وجوهرًا لم يُرَ مثله. وروى ابن عبد الحكم أنه قلع رجلًا من أرجلها ليعلم أنها ليست كاملة.",
+          "image": "/images/rihlat/j1-s03.jpg",
+          "imageDescription": "طاولة ذهبية مزخرفة بالجواهر وحدها في قاعة حجرية مظلمة، شعاع ضوء واحد من شمعة، ظلال عميقة.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people, no text: an ornate golden table inlaid with jewels standing alone in a dark stone hall, a single shaft of candlelight, deep shadows, bronze and black palette, painterly, film grain.",
           "layout": "full-bleed",
-          "size": "1080x1920",
-          "sourceNote": "خبر المائدة عند ابن عبد الحكم واليعقوبي."
+          "sourceNote": "الخبر في «فتوح مصر والمغرب»؛ وفي رواية أخرى أن موسى هو من أمر بصنع رجل ذهبية لها وأدخلها في سفط."
+        },
+        {
+          "id": "ch3-s04",
+          "order": 4,
+          "title": "بيت الأقفال",
+          "text": "يحكي ابن عبد الحكم، عن أبيه وعن غيره، أن في الأندلس بيتًا كانت الملوك تضع عليه قفلًا كلما ملكت. فلما جاء الملك الأخير أبى أن يزيد قفلًا، وأمر بفتحه، فوجد فيه صورًا لقوم، وكتابًا يقول: إذا فُتح هذا الباب دخل هؤلاء القوم البلد. رواية قديمة يتناقلها الناس، تُروى ولا تُثبت وحدها حدثًا.",
+          "imageDescription": "باب خشبي ضخم عليه أقفال حديدية كثيرة متراكمة، في ممر حجري ضيق، ضوء شعلة خافت.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a massive wooden door with many iron locks stacked on it, in a narrow stone corridor, faint torchlight, dust motes, deep shadows, painterly.",
+          "layout": "quiet-text",
+          "sourceNote": "رواية بإسناد داخلي في «فتوح مصر والمغرب»؛ تُقدَّم كرواية لا كخبر مؤكد."
+        },
+        {
+          "id": "ch3-s05",
+          "order": 5,
+          "title": "بلا قتال",
+          "text": "وصل طارق إلى طليطلة فلم يجد من يقاتله. دخل المدينة، وفيها ما تركه البلاط: التاج، والخزائن، وكنيسة كانت أعظم ما في المملكة. لم يكن فتح العاصمة معركة، بل لحظة تسليم.",
+          "imageDescription": "قاعة كاتدرائية قوطية فارغة بأقواس حجرية عالية وأعمدة، شعاع ضوء يمر من نافذة ضيقة.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an empty Visigothic cathedral hall with tall stone arches and columns, a single beam of light through a narrow window, dust motes, cool grey palette with gold light, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "دخول طليطلة دون قتال في المصادر العربية؛ تفاصيل ما وُجد فيها تختلف بين الروايات."
+        },
+        {
+          "id": "ch3-s06",
+          "order": 6,
+          "title": "ما بعد العاصمة",
+          "text": "لم يتوقف عند طليطلة. سار شمالًا حتى وادي الحجارة، ثم عاد إليها في السنة التالية. وفي هذه الأثناء كان موسى بن نصير يستعد للعبور هو الآخر: الرحلة لم تكن رحلة رجل واحد.",
+          "imageDescription": "سهل بارد تحت سماء رمادية، جبال بعيدة، حقول فارغة، طريق ترابي يتعرج.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a cold plain under a grey sky, distant mountains, empty fields, a dirt road winding through, muted green and grey palette, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "مسير طارق إلى وادي الحجارة وعودته إلى طليطلة في المصادر."
         }
       ]
     },
     {
-      "id": "j1-c4",
+      "id": "ch4",
       "order": 4,
       "title": "موسى بن نصير",
-      "subtitle": "الوالي يعبر — ٩٣ هـ",
-      "summary": "والي إفريقية يعبر بنفسه بطريقٍ آخر، ويفتح مدنًا لا معارك، ثم يلتقي مولاه في طليطلة.",
-      "sourceIds": [
-        "ibn-abd-al-hakam",
-        "al-tabari",
-        "al-baladhuri",
-        "al-yaqubi",
-        "akhbar-majmua"
-      ],
+      "subtitle": "رجب ٩٣هـ / ٧١٢م — العبور الثاني",
+      "summary": "الوالي يعبر بنفسه: جيش آخر وطريق آخر، ثم ماردة، ثم لقاء القائدين، وأخيرًا الخلاف على الأرض نفسها.",
       "scenes": [
         {
-          "id": "j1-c4-s1",
+          "id": "ch4-s01",
           "order": 1,
           "title": "موسى بن نصير",
-          "text": "في سنة ثلاث وتسعين للهجرة يعبر والي إفريقية بنفسه، ولا يعبر على طريق مولاه.",
-          "image": null,
-          "imageDescription": "",
-          "imagePrompt": null,
+          "text": "كان موسى بن نصير والي إفريقية، ومنه جاء الأمر، وإليه رجع الخبر. بقي في القيروان سنة كاملة يقرأ رسائل طارق، ثم قرر أن يعبر بنفسه.",
+          "imageDescription": "قاعة ديوان قديمة: صناديق أوراق، ولفائف رق، وأقلام قصب، ومصباح زيت على طاولة خشبية.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an old governor's room with a wooden table, stacks of parchment rolls, reed pens, an oil lamp, warm dim light, deep shadows, painterly.",
           "layout": "chapter-title"
         },
         {
-          "id": "j1-c4-s2",
+          "id": "ch4-s02",
           "order": 2,
-          "title": "المدن",
-          "text": "في سنة ثلاث وتسعين عبر موسى بن نصير بجيشٍ أكبر، ففتح شذونة وقرمونة وإشبيلية وباجة وحاصر ماردة حتى فتحها. لم يكن الفتح معركة واحدة بل مدنًا تُفتح وحامياتٍ تُقيم وعقودَ أمانٍ تُكتب، وكانت قرطبة قد أُخذت قبل سنة وبقي جسرها على النهر كما كان. وفي طليطلة التقى الرجلان: نزل طارق عن فرسه احترامًا لموسى، ووضع موسى سوطه على رأسه ووبّخه لأنه تجاوز أمره، كما تقول «أخبار مجموعة».",
-          "image": "/images/rihlat/j1-s05.jpg",
-          "imageDescription": "قنطرة قرطبة وأقواسها على النهر، نور دافئ.",
-          "imagePrompt": "Cinematic 2D illustrated storybook, painterly digital illustration, dramatic lighting, rich environmental detail, no human figures, no faces, no text, no watermark. A long Roman stone bridge with many arches crossing a wide slow river at golden hour: warm light on the stone, long reflections in the water, an old mill wheel at one end, distant rooftops and palm trees, soft golden haze.",
+          "title": "رسالة الغضب",
+          "text": "كتب موسى إلى طارق ألا يجاوز قرطبة حتى يقدم عليه. لكن الفتح كان قد سبق الرسالة. تذكر المصادر أن موسى غضب لتقدّم طارق دون رأيه، وأنه عاتبه حين التقيا؛ وروايات أخرى تزيد في العتاب ما يضعّفه الباحثون.",
+          "imageDescription": "رسالة مخطوطة ملفوفة بخيط موضوع على حجر بجانب طريق ترابي، ظل شجرة، ضوء عصر.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a rolled parchment tied with string resting on a stone beside a dirt road, tree shadow, dusty afternoon light, painterly.",
           "layout": "image-plus-text",
-          "size": "1080x1920",
-          "sourceNote": "ثلاث روايات للقاء: أخبار مجموعة (السوط)، وابن عبد الحكم (الحبس)، والبلاذري (عتاب في كتاب ثم صلح)."
+          "sourceNote": "العتاب في ابن عبد الحكم؛ تفاصيل الضرب وحلق الرأس في روايات متأخرة ضعّفها باحثون معاصرون."
+        },
+        {
+          "id": "ch4-s03",
+          "order": 3,
+          "title": "رجب ٩٣",
+          "text": "في رجب سنة ٩٣هـ عبر موسى إلى الأندلس بجيش أكبر، أغلبه من العرب، واختار طريقًا غير طريق طارق. أخذ شذونة وقرمونة، ثم إشبيلية. صار للمسلمين طريقان في الأرض، لا طريق واحد.",
+          "image": "/images/rihlat/j1-s04.jpg",
+          "imageDescription": "فجر على المضيق: أسطول من السفن الشراعية يعبر، ضباب على الماء، ضوء وردي على الأفق، بحر أزرق داكن.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people, no text: dawn on a narrow strait with a fleet of lateen-sail ships crossing, mist over the water, pink and gold horizon, dark blue sea, painterly, film grain.",
+          "layout": "full-bleed",
+          "sourceNote": "«رجب سنة ٩٣هـ» عند ابن عبد الحكم؛ وأعداد جيشه تختلف بين الروايات."
+        },
+        {
+          "id": "ch4-s04",
+          "order": 4,
+          "title": "ماردة",
+          "text": "كانت ماردة أمنع حصن في الغرب، وفيها فلول الجيش المنكسر. طال الحصار شهورًا، وتذكر المصادر أنه سقط في رمضان سنة ٩٤هـ بعد قتال شديد وصلح. بمثل هذه الحصون كان الفتح يُبنى: معركة، ثم حصار، ثم عهد.",
+          "imageDescription": "أسوار مدينة قديمة عالية بأبراج تحت سماء شتوية، أرض موحلة أمامها، لا أعلام.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: tall ancient city walls with towers under a winter sky, muddy ground in front, cold grey and brown palette, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "فتح ماردة في رمضان ٩٤هـ عند عدد من المصادر؛ تفاصيل الصلح تختلف."
+        },
+        {
+          "id": "ch4-s05",
+          "order": 5,
+          "title": "اللقاء",
+          "text": "التقى الرجلان. أكثر الروايات تجعل اللقاء عند طليطلة، وبعضها عند قرطبة أو قرب طلبيرة. سلّم طارق ما غنمه، وفيها المائدة التي قلع رجلها، فأمر موسى بصنع رجل ذهبية لها. خلاف على الغنيمة، ثم سارا معًا.",
+          "imageDescription": "طاولة خشبية عليها خريطة مرسومة بالحبر وأحجار صغيرة تمثل مدنًا، مصباح زيت، ضوء دافئ خافت.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a wooden table with an ink-drawn map and small stones marking towns, an oil lamp, dim warm light, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "موضع اللقاء مختلف فيه: طليطلة (الأكثرون)، قرطبة (الطبري)، قرب طلبيرة (الرازي)."
+        },
+        {
+          "id": "ch4-s06",
+          "order": 6,
+          "title": "الأرض والغنيمة",
+          "text": "كان الخلاف الحقيقي على الأرض نفسها: هل تُقسم غنيمة، أم تُترك لأهلها مقابل جزية وعهد؟ اختار موسى أن تُقرّ الأرض في أيدي أهلها ويُفرض عليهم ما يُفرض، ليبقى الناس ويُدافعوا. وهذا القرار هو ما بقي بعد رحيله.",
+          "imageDescription": "حقل زيتون قديم بجذوع ملتوية، وأكوام حجارة على حدوده، ضوء عصر طويل الظلال.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an old olive grove with twisted trunks and dry-stone boundary walls, long late-afternoon shadows, dusty green and gold palette, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "سياسة موسى في إقرار الأرض في المصادر المتأخرة (الرازي نقلًا عن ابن عذاري)، والروايات تختلف."
         }
       ]
     },
     {
-      "id": "j1-c5",
+      "id": "ch5",
       "order": 5,
       "title": "أرض وراء البحر",
-      "subtitle": "ما بقي بعد الرجلين — ٩٥ هـ وما بعدها",
-      "summary": "الأرض صار لها اسم، والرجلان إلى دمشق، وأحدهما يُعزل ويُغرم، والآخر يختفي من كتب المؤرخين.",
-      "sourceIds": [
-        "ibn-abd-al-hakam",
-        "al-baladhuri",
-        "al-tabari",
-        "ibn-idhari",
-        "al-maqqari"
-      ],
+      "subtitle": "ما بُني، وما رُوي",
+      "summary": "بعد المعركة: عهود وصلح، وولاية جديدة، ثم استدعاء إلى دمشق ونهاية غامضة، وأخيرًا حكاية كبرت في المصادر بعد قرون.",
       "scenes": [
         {
-          "id": "j1-c5-s1",
+          "id": "ch5-s01",
           "order": 1,
           "title": "أرض وراء البحر",
-          "text": "بعد ثلاث سنوات من العبور الأول لم تبقَ مملكة القوط، وبقي سؤال واحد: ماذا جرى للرجلين؟",
-          "image": null,
-          "imageDescription": "",
-          "imagePrompt": null,
+          "text": "بعد سنتين من العبور صارت الأندلس ولاية. الأرض التي كانت تُرى من الضفة الأخرى صار لها والٍ، ومسجد، وعهود مكتوبة. هذا الفصل عمّا بُني بعد المعركة، وعمّا بقي من الحكاية.",
+          "imageDescription": "ساحل عند الفجر يُرى من البحر: خط أرض طويل، ضباب، ضوء أول النهار على الماء.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: a long coastline seen from the sea at dawn, mist over the water, first light on the horizon, teal and pale gold palette, painterly.",
           "layout": "chapter-title"
         },
         {
-          "id": "j1-c5-s2",
+          "id": "ch5-s02",
           "order": 2,
-          "title": "الورق",
-          "text": "كل ما نعرفه عن هذه السنوات جاء من كتبٍ كُتبت بعدها بقرن أو أكثر: أقدمها ابن عبد الحكم، ثم البلاذري والطبري واليعقوبي، ثم ابن عذاري. وأما الخطبة المنسوبة إلى طارق فأول نصٍّ معروف لها عند ابن خلكان ثم في نفح الطيب للمقري في القرن الحادي عشر الهجري. ومن هنا تبدأ مسؤولية القارئ: أن يفرّق بين ما نقله الأقدمون وما أضافه المتأخرون.",
-          "image": "/images/rihlat/j1-s06.jpg",
-          "imageDescription": "مخطوطة قديمة على طاولة خشب، شمعة، قلم ريشة، خريطة باهتة.",
-          "imagePrompt": "Cinematic 2D illustrated storybook, painterly digital illustration, dramatic lighting, rich environmental detail, no human figures, no faces, no text, no watermark. A close still life on a dark wooden table: an old Arabic manuscript with worn pages, a brass inkwell and reed pen, a candle burning low, a faded hand-drawn map partly unrolled, dust motes in the candlelight, deep shadows.",
-          "layout": "text-over-image",
-          "size": "1080x1920"
+          "title": "عهد تدمير",
+          "text": "لم يكن كل الفتح بالسيف. في رجب سنة ٩٤هـ عقد عبد العزيز بن موسى صلحًا مع تدمير صاحب الشرق، على سبع مدن، بأمان على الأنفس والنساء والأولاد والكنائس، وجزية معلومة على كل حرّ وعبد. نص هذا العهد بقي محفوظًا، وهو الصلح الوحيد الذي وصلنا نصه من عصر الفتح.",
+          "imageDescription": "رقعة رق قديمة عليها كتابة عربية، على طاولة خشبية، ضوء نافذة جانبي، حبر داكن.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no readable text, no people: an old parchment with faint Arabic-style calligraphy on a wooden table, side light from a window, dust, sepia and bronze palette, painterly.",
+          "layout": "image-plus-text",
+          "sourceNote": "نص العهد محفوظ عند الضبي في «بغية الملتمس» والحُميري في «الروض المعطار» والعُذري؛ تاريخه رجب ٩٤هـ."
         },
         {
-          "id": "j1-c5-s3",
+          "id": "ch5-s03",
           "order": 3,
-          "title": "الخاتمة",
-          "text": "خلاصة الرحلة: في نحو ثلاث سنوات خرجت مملكة القوط من الخريطة، وصارت الأندلس ولايةً في الدولة الأموية، وبقيت دارًا للمسلمين نحو ثمانية قرون حتى سقطت غرناطة سنة ١٤٩٢ م. وفي دمشق، بعد موت الوليد، عُزل موسى واتُّهَم بالمال، وأخرج طارق أمام الخليفة الرِّجل التي قلعها من المائدة. وثلاثة دروس تخرج بها من القصة: أن الفتح قام على مدنٍ وعقودِ أمان أكثر مما قام على معركة، وأن الرجلين اللذين نجحا اختلفا على الغنيمة والسلطة بعد النجاح، وأن أشهر ما يُروى عن طارق من خطبةٍ وحرق سفنٍ لم يرد عند أقدم من كتب عن الفتح. المصادر التي بُني عليها النص: ابن عبد الحكم في «فتوح مصر والمغرب»، والبلاذري في «فتوح البلدان»، والطبري في «تاريخ الرسل والملوك»، واليعقوبي، وابن عذاري في «البيان المغرب»، و«أخبار مجموعة في فتح الأندلس»، وابن خلكان في «وفيات الأعيان»، والمقري في «نفح الطيب»، مع دراسة فتحي الشاورة (٢٠٢٢) عن الخطبة وحرق السفن.",
-          "image": null,
-          "imageDescription": "مشهد ختامي بلا صورة: ملخص ودروس ومصادر.",
-          "imagePrompt": null,
+          "title": "الأرض التي بقيت",
+          "text": "بقيت الأرض لأهلها في مقابل الجزية، وبقيت معاقل في الشمال لم تُفتح. وبقي المهاجرون: بربر في الثغور والجبال، وعرب في الجنوب والمدن. ومع الوقت صار لهذه الأرض اسم: الأندلس، ولاية تُدار من إفريقية ثم من دمشق.",
+          "image": "/images/rihlat/j1-s05.jpg",
+          "imageDescription": "سهل أندلسي عند الفجر: حقول زيتون وكروم، جبال في الأفق، ضباب منخفض، ضوء ذهبي بارد.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people, no text: an Andalusian plain at dawn with olive groves and vineyards, mountains on the horizon, low mist, cool golden light, painterly, film grain.",
+          "layout": "full-bleed",
+          "sourceNote": "الإدارة والولايات في المصادر؛ أما توزيع القبائل على المناطق فتفاصيله تختلف بين الروايات."
+        },
+        {
+          "id": "ch5-s04",
+          "order": 4,
+          "title": "النداء إلى دمشق",
+          "text": "في أواخر سنة ٩٥هـ جاء أمر الخليفة الوليد بن عبد الملك. استخلف موسى ابنه عبد العزيز على الأندلس، وجعل مقرّه إشبيلية، ثم قفل راجعًا ومعه طارق والغنائم. رحل الرجلان، وبقيت الأرض.",
+          "image": "/images/rihlat/j1-s06.jpg",
+          "imageDescription": "طريق طويل يقطع سهلًا عند الغروب، غبار خفيف، جبال بعيدة، ظل قافلة غير مرئية، لا أشخاص.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people, no text: a long road crossing a plain at sunset, faint dust in the air, distant mountains, long shadows, amber and umber palette, painterly, film grain.",
+          "layout": "full-bleed",
+          "sourceNote": "استخلاف عبد العزيز والرحيل في أواخر ٩٥هـ عند ابن عبد الحكم وغيره."
+        },
+        {
+          "id": "ch5-s05",
+          "order": 5,
+          "title": "دمشق",
+          "text": "وصل موسى إلى المشرق، ومات الوليد بن عبد الملك في تلك الأيام؛ فرواية تجعل وصوله قبل موت الخليفة، وأخرى بعده. تولّى سليمان بن عبد الملك، فغضب على موسى ونكّبه، ومات موسى في الحجاز. أما طارق فيغيب ذكره بعد ذلك، ولا تُعرف نهايته بيقين: هكذا ينتهي الفاتحان، لا في ساحة، بل في ديوان.",
+          "imageDescription": "قاعة قصر خالية بأعمدة رخامية عالية، ستارة ثقيلة، ضوء ضيق من الأعلى، أرض رخامية تعكس الضوء.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: an empty palace hall with tall marble columns, a heavy curtain, a narrow shaft of light from above, polished floor reflecting light, cold stone palette, painterly.",
           "layout": "quiet-text",
-          "lessons": [
-            "الفتح قام على مدنٍ وعقودِ أمان أكثر مما قام على معركة.",
-            "الرجلان اللذان نجحا اختلفا على الغنيمة والسلطة بعد النجاح.",
-            "أشهر ما يُروى عن طارق من خطبةٍ وحرق سفن لم يرد عند أقدم من كتب عن الفتح."
-          ],
+          "sourceNote": "الروايات تختلف في وصول موسى: قبل وفاة الوليد (ابن عبد الحكم) أو بعدها (ابن الأثير، ابن خلدون)؛ ونكبة سليمان ووفاة موسى في الحجاز في المصادر؛ ونهاية طارق غامضة."
+        },
+        {
+          "id": "ch5-s06",
+          "order": 6,
+          "title": "الحكاية التي كبرت",
+          "text": "في المصادر الأولى كانت السفن تعود كل ليلة لتحمل البقية، ولا حريق ولا خطبة. بعد قرون ظهرت رواية السفن المحروقة، وظهرت خطبة كاملة منسوبة إلى طارق. صارت أشهر من الحدث نفسه، ويراها الباحثون اليوم أدبًا متأخرًا أكثر منها خبرًا. هذه الرحلة تُروى كما قالها الأقدمون، وتذكر ما أضافه المتأخرون.",
+          "imageDescription": "ماء هادئ عند الغروب، بقايا خشب محترق ملقى على الشاطئ، دخان رفيع، سماء برتقالية باهتة.",
+          "imagePrompt": "Cinematic 2D illustration, vertical 9:16, no people: calm water at sunset with charred wooden planks washed up on the shore, thin smoke rising, pale orange sky, ash and ember palette, painterly.",
+          "layout": "quiet-text",
+          "sourceNote": "أقدم ذكر لحرق السفن متأخر بأربعة قرون تقريبًا؛ والخطبة لا توجد كاملة إلا عند المقري في «نفح الطيب» (١: ٢٤٠–٢٤١) نقلًا عن بعض المؤرخين، وقد حكم الباحثون المعاصرون بأنها منحولة.",
           "sourcesShort": [
-            "ابن عبد الحكم، فتوح مصر والمغرب",
-            "البلاذري، فتوح البلدان",
-            "الطبري، تاريخ الرسل والملوك",
-            "اليعقوبي، التاريخ",
-            "ابن عذاري، البيان المغرب",
-            "أخبار مجموعة في فتح الأندلس",
-            "ابن خلكان، وفيات الأعيان",
-            "المقري، نفح الطيب",
-            "الشاورة، خطبة طارق وحرق السفن (٢٠٢٢)"
+            "ابن عبد الحكم (ت ٢٥٧هـ / ٨٧١م)، فتوح مصر والمغرب",
+            "الطبري (ت ٣١٠هـ / ٩٢٣م)، تاريخ الرسل والملوك",
+            "ابن القوطية (ت ٣٦٧هـ / ٩٧٧م)، تاريخ افتتاح الأندلس",
+            "مجهول أندلسي (القرنان الرابع/الخامس الهجريان)، أخبار مجموعة",
+            "المقري التلمساني (ت ١٠٤١هـ / ١٦٣٢م)، نفح الطيب من غصن الأندلس الرطيب",
+            "مؤلف لاتيني مجهول في الأندلس، تاريخ ٧٥٤ (Chronicle of 754)",
+            "Roger Collins، The Arab Conquest of Spain 710–797",
+            "Hugh Kennedy، Muslim Spain and Portugal",
+            "حسين مؤنس، فجر الأندلس",
+            "ابن عبد الحكم (ت ٢٥٧هـ)، فتوح مصر والمغرب",
+            "الطبري (ت ٣١٠هـ)، تاريخ الرسل والملوك",
+            "ابن القوطية (ت ٣٦٧هـ)، تاريخ افتتاح الأندلس",
+            "مجهول أندلسي، أخبار مجموعة",
+            "ابن عذاري (ت نحو ٧٠٠هـ)، البيان المغرب",
+            "مؤلف لاتيني مجهول، تاريخ ٧٥٤ (Chronicle of 754)",
+            "المقري (ت ١٠٤١هـ)، نفح الطيب",
+            "الحميري (ت نحو ٩٠٠هـ)، الروض المعطار",
+            "ابن خلدون (ت ٨٠٨هـ)، العبر",
+            "الضبي (ت ٥٩٩هـ)، بغية الملتمس في تاريخ رجال أهل الأندلس",
+            "الحميري (ت نحو ٩٠٠هـ)، الروض المعطار في خبر الأقطار",
+            "العُذري (ت ٤٧٨هـ)، ترصيع الأخبار",
+            "المقري (ت ١٠٤١هـ)، نفح الطيب من غصن الأندلس الرطيب",
+            "عمر فروخ، تاريخ الأدب العربي"
           ]
         }
       ]
     }
   ],
   "version": "v1",
-  "sceneCount": 12
+  "sceneCount": 29
 };
