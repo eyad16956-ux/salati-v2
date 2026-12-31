@@ -3019,11 +3019,11 @@ html:not(.ramadan) body {
 .mp-read,
 .mp-read .mp-stage { background: #FCF6E7; }
 .dark .mp-read,
-.dark .mp-read .mp-stage { background: #0B100E; }
+.dark .mp-read .mp-stage { background: #0B3D2E; }
 html:fullscreen { background: #FCF6E7; }
 html:fullscreen::backdrop { background: #FCF6E7; }
 html.dark:fullscreen,
-html.dark:fullscreen::backdrop { background: #0B100E; }
+html.dark:fullscreen::backdrop { background: #0B3D2E; }
 .mp-read .mp-pages { align-content: center; }
 .mp-read .mp-rzoom { display: grid; place-items: center; }
 

@@ -1268,7 +1268,7 @@ function MushafPage() {
         {/* التنقل — اللي بعدها على الشمال، اللي قبلها على اليمين */}
         {!reading && (
           <div className="mp-bottom" ref={navRef}>
-            {audio.state.active && panelOpen && ayahPanel()}
+            {audio.state.active && panelOpen && !miniPlayer && ayahPanel()}
             {audio.state.active && playerBar()}
             <div className="mp-nav">
               <button className="mp-page-btn" onClick={() => go(page - (spread ? 2 : 1))} disabled={page <= 1} aria-label="الصفحة اللي قبلها">
@@ -1363,7 +1363,7 @@ function MushafPage() {
       {/* السماع في وضع القراءة: شريط عايم فوق الأدوات */}
       {reading && audio.state.active && (
         <div className="mp-ov mp-ov-audio">
-          {panelOpen && ayahPanel()}
+          {panelOpen && !miniPlayer && ayahPanel()}
           {playerBar()}
         </div>
       )}
