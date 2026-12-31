@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { assetUrl } from "@/lib/api";
 import type { ArtSpec } from "@/lib/rihlat/types";
 import { SceneArt } from "./SceneArt";
@@ -32,7 +32,17 @@ export function ArtImage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const v = src ? variants(src) : null;
+
+  /* الصورة ممكن تخلص تحميل قبل ما React يعلّق onLoad (كاش سخن أو تحميل سريع)،
+     وساعتها مفيش load هيرن تاني والصورة تفضل شفافة. بنتأكد من حالتها بعد التركيب. */
+  useEffect(() => {
+    const el = imgRef.current;
+    if (!el || !el.complete) return;
+    if (el.naturalWidth > 0) setLoaded(true);
+    else setFailed(true);
+  }, [src]);
 
   return (
     <div className={`rh-artwrap ${className}`}>
@@ -41,6 +51,7 @@ export function ArtImage({
         <picture>
           {v && <source type="image/webp" srcSet={`${assetUrl(v.webp720)} 720w, ${assetUrl(v.webp)} 1080w`} sizes="100vw" />}
           <img
+            ref={imgRef}
             className={`rh-photo${loaded ? " is-on" : ""}`}
             src={assetUrl(src)}
             alt={alt ?? ""}
