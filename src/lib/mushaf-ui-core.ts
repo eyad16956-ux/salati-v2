@@ -239,15 +239,18 @@ export function searchSurahs(surahs: SurahInfo[], query: string, limit = 8): Sur
   const q = normalizeAr(query);
   if (!q) return [];
   const bare = q.replace(/^سوره?\s*/, "").replace(/^ال/, "");
+  /* «ال» لوحدها أو «سورة 18»: بنطابق على الكلمة المتبقية، ومش بنسيب bare فاضي يطابق كل حاجة */
+  const key = bare || q;
+  const num = /^\d+$/.test(key) ? Number(key) : null;
   const hits: { s: SurahInfo; rank: number }[] = [];
   for (const s of surahs) {
     const name = normalizeAr(s.name);
     const nameBare = name.replace(/^ال/, "");
     let rank = -1;
-    if (String(s.n) === q) rank = 0;
-    else if (name === q || nameBare === bare) rank = 1;
-    else if (name.startsWith(q) || nameBare.startsWith(bare)) rank = 2;
-    else if (name.includes(q) || nameBare.includes(bare)) rank = 3;
+    if (String(s.n) === q || (num != null && num === s.n)) rank = 0;
+    else if (name === q || (bare !== "" && nameBare === bare)) rank = 1;
+    else if (name.startsWith(q) || nameBare.startsWith(key)) rank = 2;
+    else if (name.includes(q) || nameBare.includes(key)) rank = 3;
     if (rank >= 0) hits.push({ s, rank });
   }
   return hits

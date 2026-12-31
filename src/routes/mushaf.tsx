@@ -1136,8 +1136,11 @@ function MushafPage() {
             </button>
           </div>
 
-          {searchFocus && surahHits.length > 0 && (
+          {searchFocus && search.trim() !== "" && (
             <div className="mp-search-res">
+              {surahHits.length === 0 && surahs.length > 0 && (
+                <div className="mp-search-empty">مفيش سورة بالاسم ده — جرّب اسمها أو رقمها</div>
+              )}
               {surahHits.map((s) => (
                 <button
                   key={s.n}

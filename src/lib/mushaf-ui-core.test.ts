@@ -121,5 +121,15 @@ describe("بحث السور", () => {
     expect(searchSurahs(quran.surahs, "بقره")[0].n).toBe(2);
     expect(searchSurahs(quran.surahs, "سورة النور")[0].n).toBe(24);
     expect(searchSurahs(quran.surahs, "زشتبس")).toEqual([]);
+    // v36: «ال» لوحدها بتدوّر على الأسماء اللي بتبدأ بـ«ال»، مش بترجّع أول ٦ سور
+    const withAl = searchSurahs(quran.surahs, "ال");
+    expect(withAl.length).toBeGreaterThan(0);
+    expect(withAl.every((s) => normalizeAr(s.name).includes("ال"))).toBe(true);
+    // رقم السورة مع كلمة «سورة»
+    expect(searchSurahs(quran.surahs, "سورة 18")[0].n).toBe(18);
+    expect(searchSurahs(quran.surahs, "سوره ١٨")[0].n).toBe(18);
+    // التشكيل والهمزات مش بتفرق
+    expect(searchSurahs(quran.surahs, "الكَهْف")[0].n).toBe(18);
+    expect(searchSurahs(quran.surahs, "الأنفال")[0].n).toBe(8);
   });
 });
