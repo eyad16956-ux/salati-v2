@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { ArrowUp, Info, RotateCcw, Sparkles } from "lucide-react";
 import { tone as paletteOf } from "@/lib/rihlat/palette";
 import { artForScene } from "@/lib/rihlat/art";
@@ -9,8 +10,9 @@ import { SceneArt } from "./SceneArt";
  * مشهد واحد. كل layout في البيانات ليه تخطيط مختلف:
  * chapter-title / full-bleed / text-over-image / image-plus-text / quiet-text.
  *
- * الحركة: الحاوية بتتحرك بـ offset، والطبقات بسرعات مختلفة (parallax). المؤثرات
- * بتتقفل من زر في الأعلى أو من إعداد تقليل الحركة في الجهاز.
+ * v26: كل مشهد صفحة عادية بتتسكرول لتحت. الصورة ٣:٤، وتحتها العنوان والنص
+ * كامل من غير أي صندوق جوّه بيتقص. شريط التنقل تحت بره الصفحة، فمفيش حاجة
+ * بتغطي الكلام. الحركة (parallax) بقت على طبقة الصورة بس.
  */
 interface Props {
   flat: FlatScene;
@@ -54,6 +56,7 @@ export function SceneView({ flat, journey, offset, active, motion, onRestart }: 
   const art = artForScene(s, flat.chapterOrder);
   const p = paletteOf(art.tone);
   const near = Math.abs(offset) <= 1;
+  const pageRef = useRef<HTMLDivElement | null>(null);
   const style = {
     ["--o" as string]: offset,
     opacity: near ? 1 : 0,
@@ -63,6 +66,11 @@ export function SceneView({ flat, journey, offset, active, motion, onRestart }: 
   const isEnding = !!s.lessons?.length;
   // الصور جاية ٤:٣ بالعرض: مشهد واحد بس بيتقص full-bleed، والباقي صورة + نص تحتها.
   const coverCrop = COVER_CROP.has(s.id);
+
+  /* كل مشهد جديد يبدأ من أول صفحته */
+  useEffect(() => {
+    if (active && pageRef.current) pageRef.current.scrollTop = 0;
+  }, [active]);
 
   return (
     <section
@@ -80,42 +88,44 @@ export function SceneView({ flat, journey, offset, active, motion, onRestart }: 
           <div className="rh-quiet-art" aria-hidden="true">
             {near && <SceneArt spec={art} />}
           </div>
-          <div className={`rh-body rh-center${isEnding ? " rh-end" : ""}`} data-scroll={isEnding ? "1" : undefined}>
-            {isEnding && <span className="rh-badge">الخاتمة</span>}
-            <Body flat={flat} active={active} motion={motion} size="large" />
+          <div className="rh-page" data-scroll="1" ref={pageRef}>
+            <div className={`rh-body rh-center${isEnding ? " rh-end" : ""}`}>
+              {isEnding && <span className="rh-badge">الخاتمة</span>}
+              <Body flat={flat} active={active} motion={motion} size="large" />
 
-            {isEnding && !!s.lessons?.length && (
-              <div className="rh-card">
-                <h3 className="rh-card-t">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" /> أهم الدروس
-                </h3>
-                <ul className="rh-list">
-                  {s.lessons.map((l, i) => (
-                    <li key={i}>{l}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+              {isEnding && !!s.lessons?.length && (
+                <div className="rh-card">
+                  <h3 className="rh-card-t">
+                    <Sparkles className="h-4 w-4" aria-hidden="true" /> أهم الدروس
+                  </h3>
+                  <ul className="rh-list">
+                    {s.lessons.map((l, i) => (
+                      <li key={i}>{l}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
-            {isEnding && !!s.sourcesShort?.length && (
-              <div className="rh-card">
-                <h3 className="rh-card-t">المصادر</h3>
-                <ul className="rh-sources">
-                  {s.sourcesShort.map((src, i) => (
-                    <li key={i}>{src}</li>
-                  ))}
-                </ul>
-                {journey.disclaimer && <p className="rh-caution">{journey.disclaimer}</p>}
-              </div>
-            )}
+              {isEnding && !!s.sourcesShort?.length && (
+                <div className="rh-card">
+                  <h3 className="rh-card-t">المصادر</h3>
+                  <ul className="rh-sources">
+                    {s.sourcesShort.map((src, i) => (
+                      <li key={i}>{src}</li>
+                    ))}
+                  </ul>
+                  {journey.disclaimer && <p className="rh-caution">{journey.disclaimer}</p>}
+                </div>
+              )}
 
-            {isEnding && (
-              <div className="rh-outro-actions">
-                <button type="button" className="rh-btn-primary" onClick={onRestart}>
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" /> أعد الرحلة
-                </button>
-              </div>
-            )}
+              {isEnding && (
+                <div className="rh-outro-actions">
+                  <button type="button" className="rh-btn-primary" onClick={onRestart}>
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" /> أعد الرحلة
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </>
       ) : s.layout === "chapter-title" ? (
@@ -124,12 +134,14 @@ export function SceneView({ flat, journey, offset, active, motion, onRestart }: 
             {near && <ArtImage src={img} alt={s.imageDescription} art={art} priority />}
           </div>
           <div className="rh-scrim-full" />
-          <div className="rh-chapter-body">
-            <span className="rh-ch-num">{arabicIndex(flat.chapterOrder)}</span>
-            <h2 className="rh-ch-title">{flat.chapterTitle}</h2>
-            <span className="rh-rule" aria-hidden="true" />
-            {flat.chapterSubtitle && <p className="rh-ch-sub">{flat.chapterSubtitle}</p>}
-            <p className={`rh-ch-line${active && motion ? " rh-in" : ""}`}>{s.text}</p>
+          <div className="rh-page" data-scroll="1" ref={pageRef}>
+            <div className="rh-chapter-body">
+              <span className="rh-ch-num">{arabicIndex(flat.chapterOrder)}</span>
+              <h2 className="rh-ch-title">{flat.chapterTitle}</h2>
+              <span className="rh-rule" aria-hidden="true" />
+              {flat.chapterSubtitle && <p className="rh-ch-sub">{flat.chapterSubtitle}</p>}
+              <p className={`rh-ch-line${active && motion ? " rh-in" : ""}`}>{s.text}</p>
+            </div>
           </div>
         </>
       ) : coverCrop ? (
@@ -138,13 +150,15 @@ export function SceneView({ flat, journey, offset, active, motion, onRestart }: 
             {near && <ArtImage src={img} alt={s.imageDescription} art={art} priority={active} />}
           </div>
           <div className="rh-scrim-full" />
-          <div className="rh-body rh-center">
-            <Body flat={flat} active={active} motion={motion} />
+          <div className="rh-page" data-scroll="1" ref={pageRef}>
+            <div className="rh-body rh-center">
+              <Body flat={flat} active={active} motion={motion} />
+            </div>
           </div>
         </>
       ) : (
-        /* الشكل الأساسي: صورة بالعرض فوق، ونص في مساحة تحتها على نفس درجة ألوان الصورة */
-        <>
+        /* الشكل الأساسي: صورة ٣:٤ فوق، وتحتها العنوان والنص كامل، والصفحة كلها بتتسكرول */
+        <div className="rh-page" data-scroll="1" ref={pageRef}>
           <div
             className="rh-stack"
             style={{ background: `linear-gradient(180deg, ${p.sky[2]} 0%, ${p.sky[1]} 26%, ${p.sky[0]} 100%)` }}
@@ -156,7 +170,7 @@ export function SceneView({ flat, journey, offset, active, motion, onRestart }: 
               <Body flat={flat} active={active} motion={motion} />
             </div>
           </div>
-        </>
+        </div>
       )}
     </section>
   );
