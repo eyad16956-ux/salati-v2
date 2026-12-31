@@ -724,6 +724,16 @@ function LocationCTA({ onEnable, onPickCity, loading, error, lang }: any) {
 }
 
 /* ---------------- Home ---------------- */
+/* تاريخ الهيرو: بالعربي في الواجهة العربية — اسم اليوم والشهر بالعربي،
+   والأرقام زي باقي الشاشة (أرقام لاتينية زي مواقيت الصلاة)، من غير فاصلة. */
+function heroDate(d: Date, lang: "ar" | "en"): string {
+  if (lang !== "ar") return d.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" });
+  const loc = "ar-EG-u-nu-latn";
+  const wd = new Intl.DateTimeFormat(loc, { weekday: "long" }).format(d);
+  const dm = new Intl.DateTimeFormat(loc, { day: "numeric", month: "long" }).format(d);
+  return `${wd} ${dm}`;
+}
+
 function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, onToggle, loading, xp, lvl, onShare, onSupport, goal, mood, onOpenGoal, onOpenMood, loc, ramadan }: any) {
   const next = times ? nextPrayer(times, now) : null;
   const [mounted, setMounted] = useState(false);
@@ -790,8 +800,8 @@ function HomeView({ times, now, lang, log, today, todayDone, streak, reminder, o
         <LeafBlade className="pointer-events-none absolute -right-6 bottom-2 h-24 w-24" fill="#2E7D5F" opacity={0.35} />
         <div className="relative px-5 pb-6 pt-[104px] text-right" dir={lang === "ar" ? "rtl" : "ltr"}>
           <div className="text-[13px]" style={{ color: "rgba(253,247,231,.8)" }}>{t("greeting", lang)}</div>
-          <div className="mt-1 text-[29px] font-black leading-tight min-h-[2.4rem]" style={{ color: "#FDF7E7" }} dir="ltr">
-            {mounted ? now.toLocaleDateString("en-US", { weekday: "long", day: "numeric", month: "long" }) : ""}
+          <div className="mt-1 text-[29px] font-black leading-tight min-h-[2.4rem]" style={{ color: "#FDF7E7" }} dir={lang === "ar" ? "rtl" : "ltr"}>
+            {mounted ? heroDate(now, lang) : ""}
           </div>
           {mounted && (() => {
             const h = hijriInfo(now);
