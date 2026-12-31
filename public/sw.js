@@ -2,7 +2,7 @@
 //
 // الموقع على GitHub Pages تحت مسار فرعي (/salati-v2/)، فكل رابط بيتحسب
 // بالنسبة لـ scope التسجيل.
-const VERSION = "v37";
+const VERSION = "v38";
 const SHELL_CACHE = `salati-shell-${VERSION}`;
 const ASSET_CACHE = `salati-assets-${VERSION}`;
 
@@ -25,13 +25,12 @@ const CORE = [
   "index.html",
   "manifest.json",
   "icon-192.png",
-  "icon-512.png",
-  "icon-192-maskable.png",
   "badge-96.png",
-  "athan.mp3",
   "fonts/amiri-quran.woff2",
-  "mushaf-footer.webp",
   "fonts/uthmanic-hafs.woff2",
+  // ملاحظة (v38): athan.mp3 (6 ميجا) وmushaf-footer.webp (243 كيلو) وicon-512/192-maskable
+  // اتشالوا من التحميل المبدئي — الصوت بيتحفظ في الكاش أول ما يتشغّل (المعالج العام بيعمل ده)،
+  // والصورة الزخرفية مش محتاجة أوفلاين. قبل كده كان أول تشغيل بينزّل ~6.7 ميجا في الخلفية.
 ];
 
 self.addEventListener("install", (event) => {
