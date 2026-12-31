@@ -748,7 +748,6 @@ function MushafPage() {
   };
 
   /* تخطيط الصفحة: مكان كل آية على الصورة — بيتحسب مرة لكل صفحة */
-  const layout = useMemo(() => (current ? layoutPage(current, surahs) : null), [current, surahs]);
   const cumRef = useRef<number[]>([]);
   cumRef.current = cum;
 
@@ -761,7 +760,6 @@ function MushafPage() {
     }
     return out;
   };
-  const hlRects = hlRectsOf(layout);
 
   /* شريط تقدم الصوت */
   useEffect(() => {
@@ -805,12 +803,19 @@ function MushafPage() {
   const rightPage = spread ? (page % 2 === 0 ? Math.max(1, page - 1) : page) : page;
   const leftPage = spread && rightPage + 1 <= 604 ? rightPage + 1 : null;
 
-  /* تخطيط الصفحة التانية في العرض المزدوج — عشان كل صفحة تعرف آياتها هي */
+  /* تخطيط كل صفحة معروضة لوحدها — اليمين rightPage والشمال leftPage، ومش لازم يساوي `page` */
+  const rightLayout = useMemo(
+    () => (quran ? layoutPage(quran.pages[rightPage - 1], surahs) : null),
+    [quran, surahs, rightPage],
+  );
   const leftLayout = useMemo(
     () => (leftPage != null && quran ? layoutPage(quran.pages[leftPage - 1], surahs) : null),
     [leftPage, quran, surahs],
   );
-  layoutsRef.current = leftPage != null ? { [page]: layout, [leftPage]: leftLayout } : { [page]: layout };
+  layoutsRef.current = leftPage != null
+    ? { [rightPage]: rightLayout, [leftPage]: leftLayout }
+    : { [rightPage]: rightLayout };
+  const hlRectsRight = hlRectsOf(rightLayout);
   const hlRectsLeft = hlRectsOf(leftLayout);
 
   const zoomStyle =
@@ -861,9 +866,9 @@ function MushafPage() {
               imgRef={primary ? imgRef : undefined}
               onReady={() => { setImgOk(true); measure(); }}
             />
-            {(primary ? hlRects : hlRectsLeft).length > 0 && (
+            {(primary ? hlRectsRight : hlRectsLeft).length > 0 && (
               <div className="mp-hl-layer" aria-hidden="true">
-                {(primary ? hlRects : hlRectsLeft).map((r, i) => <i key={i} className="mp-hl" style={r} />)}
+                {(primary ? hlRectsRight : hlRectsLeft).map((r, i) => <i key={i} className="mp-hl" style={r} />)}
               </div>
             )}
           </div>
@@ -895,9 +900,9 @@ function MushafPage() {
           imgRef={primary ? imgRef : undefined}
           onReady={() => { setImgOk(true); measure(); }}
         />
-        {(primary ? hlRects : hlRectsLeft).length > 0 && (
+        {(primary ? hlRectsRight : hlRectsLeft).length > 0 && (
           <div className="mp-hl-layer" aria-hidden="true">
-            {(primary ? hlRects : hlRectsLeft).map((r, i) => <i key={i} className="mp-hl" style={r} />)}
+            {(primary ? hlRectsRight : hlRectsLeft).map((r, i) => <i key={i} className="mp-hl" style={r} />)}
           </div>
         )}
       </div>
