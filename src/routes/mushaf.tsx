@@ -337,6 +337,7 @@ function MushafPage() {
   const enterReading = () => {
     setReading(true);
     setTools(false);
+    setPanelOpen(false);
     try {
       const el = document.documentElement as HTMLElement & { requestFullscreen?: () => Promise<void> };
       if (el.requestFullscreen) void el.requestFullscreen().catch(() => {});
@@ -838,6 +839,7 @@ function MushafPage() {
 
   const setMini = (v: boolean) => {
     setMiniPlayer(v);
+    if (v) setPanelOpen(false);
     try {
       localStorage.setItem(MINI_KEY, v ? "1" : "0");
     } catch {
