@@ -593,9 +593,7 @@ function MushafPage() {
       const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
       const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
       // ارتفاع الشريط + التنقل بس. ورقة الآيات بتطفو فوق الصفحة ومش بتاكل مساحتها.
-      const sheetEl = navRef.current?.querySelector(".mp-audio-sheet") as HTMLElement | null;
-      const sheetH = sheetEl?.offsetHeight ?? 0;
-      const navH = readingRef.current ? 0 : Math.max(0, (navRef.current?.offsetHeight ?? 0) - sheetH);
+      const navH = 0; // شريط التنقل والمشغل بقوا جزء من التخطيط تحت الصفحة، مش طبقة فوقها
       const availH = el.clientHeight - padY - navH;
       const availW = el.clientWidth - padX;
       if (availH <= 0 || availW <= 0) return;
@@ -1118,7 +1116,7 @@ function MushafPage() {
   };
 
   return (
-    <div className={`mp-root flex h-[100dvh] flex-col overflow-hidden${reading ? " mp-read" : ""}`}>
+    <div className={`mp-root flex h-[100dvh] flex-col overflow-hidden${reading ? " mp-read" : ""}${reading && audio.state.active ? " mp-audio-on" : ""}`}>
       <style>{`@font-face{font-family:"UthmanicHafs";src:url("${FONT_URL2}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}@font-face{font-family:"Amiri Quran";src:url("${FONT_URL}") format("woff2");font-weight:400;font-style:normal;font-display:swap;}`}</style>
 
       {/* الشريط الأخضر العلوي: هوية + أدوات، وتحته بحث السور والإعدادات */}
@@ -1265,6 +1263,8 @@ function MushafPage() {
           </div>
         )}
 
+      </main>
+
         {/* التنقل — اللي بعدها على الشمال، اللي قبلها على اليمين */}
         {!reading && (
           <div className="mp-bottom" ref={navRef}>
@@ -1301,7 +1301,6 @@ function MushafPage() {
             </div>
           </div>
         )}
-      </main>
 
       {/* أدوات وضع القراءة: طبقة عايمة فوق الصورة، دوسة على الصفحة تطلّعها وتخفيها */}
       {reading && tools && (

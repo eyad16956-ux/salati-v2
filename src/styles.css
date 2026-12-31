@@ -3049,3 +3049,26 @@ html.dark:fullscreen::backdrop { background: #0B3D2E; }
 }
 .mp-ctx-item svg { width: 18px; height: 18px; }
 .mp-ctx-save { font-size: 0.74rem; }
+
+/* ==================================================================== */
+/* v30.3: شريط التنقل والمشغل جزء من التخطيط تحت الصفحة (مش طبقة فوقها)   */
+/* ==================================================================== */
+.mp-bottom {
+  position: relative;
+  inset: auto;
+  z-index: 3;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  background: transparent;
+}
+.mp-nav { padding: 6px 12px 8px; }
+.mp-audio { margin: 0 10px 4px; }
+
+/* ملء الشاشة مع السماع: نحجز مكان الشريط بدل ما يغطي الآيات */
+.mp-read.mp-audio-on .mp-stage { padding-bottom: 84px; }
+
+/* الديسكتوب: خلفية الصفحة أخضر التطبيق بدل الأسود */
+.dark .mp-root { background: #0B3D2E; }
