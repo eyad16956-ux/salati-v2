@@ -139,13 +139,11 @@ function MushafPage() {
   const zoomRef = useRef(1);
   const panRef = useRef({ x: 0, y: 0 });
   const baseRef = useRef({ w: 0, h: 0, fw: 0, fh: 0, max: 1 });
-  const pinchRef = useRef<{ d: number; z: number; cx: number; cy: number; px: number; py: number } | null>(null);
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
-  const lastTapRef = useRef(0);
   const tapTimer = useRef<number | null>(null);
   const clickTimer = useRef<number | null>(null);
   const tapStartRef = useRef<{ x: number; y: number } | null>(null);
-  const multiRef = useRef(false);
+  const pressFiredRef = useRef(false);
   zoomRef.current = zoom;
   panRef.current = pan;
   const [failed, setFailed] = useState(false);
@@ -271,7 +269,6 @@ function MushafPage() {
     setCtx(null);
     setZoom(1);
     setPan({ x: 0, y: 0 });
-    pinchRef.current = null;
     dragRef.current = null;
     /* لو بيسمع وقلّب بإيده: التلاوة تروح مع الصفحة الجديدة */
     if (n !== from) audioApi.current?.followPage(n);
@@ -378,34 +375,21 @@ function MushafPage() {
   };
 
 
-  /* السحب بين الصفحات + الأسهم */
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const onTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length > 1) {
-      multiRef.current = true;
-      touch.current = null;
-      return;
-    }
-    const t = e.touches[0];
-    touch.current = { x: t.clientX, y: t.clientY };
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const multi = multiRef.current;
-    multiRef.current = false;
-    const s = touch.current;
-    touch.current = null;
-    if (multi || zoomRef.current > 1) return;
-    if (!s) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - s.x;
-    const dy = t.clientY - s.y;
-    if (Math.abs(dx) < 55 || Math.abs(dy) > Math.abs(dx)) return;
-    /* v15: القلب لشمال — السحب لشمال = الصفحة اللي بعدها */
-    const step = spreadRef.current ? 2 : 1;
-    go(dx < 0 ? page + step : page - step);
-  };
+  /* v33: مفيش تحكم بالإيد في صفحة المصحف — لا سحب يقلب الصفحة ولا pinch يكبرها.
+     القلب والتكبير بالأزرار بس، واللمسة الوحيدة المسموحة هي الضغط المطوّل على الآية. */
 
-  /* ===== التكبير: pinch + دبل تاب + ctrl+scroll + أزرار ===== */
+  /* زوم المتصفح نفسه كمان مقفول على الصفحة دي (مش على باقي الموقع) */
+  useEffect(() => {
+    const el = document.querySelector('meta[name="viewport"]');
+    if (!el) return;
+    const before = el.getAttribute("content") ?? "";
+    el.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
+    return () => {
+      el.setAttribute("content", before);
+    };
+  }, []);
+
+  /* ===== التكبير: أزرار + ctrl+scroll (الكمبيوتر) ===== */
   const measure = useCallback(() => {
     const im = imgRef.current;
     const fr = frameRef.current;
@@ -442,12 +426,6 @@ function MushafPage() {
     setPan({ x: 0, y: 0 });
   }, []);
 
-  const toggleZoom = useCallback(() => {
-    const max = baseRef.current.max || 1;
-    if (zoomRef.current > 1.001) resetZoom();
-    else applyZoom(Math.min(2, max));
-  }, [applyZoom, resetZoom]);
-
   useEffect(() => {
     measure();
   }, [measure, sheetBox, page, imgOk]);
@@ -475,46 +453,23 @@ function MushafPage() {
     return () => el.removeEventListener("wheel", onWheel);
   }, [applyZoom]);
 
+  /* اللمس على الصفحة: مفيش pinch ومفيش دبل تاب. اللي فاضل:
+     - تحريك الصفحة بالإصبع وقت ما تكون مكبّرة (من غير كده التكبير مالوش فايدة)
+     - دوسة واحدة تطلّع/تخفي أدوات وضع القراءة (الأزرار) */
   const onFrameTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length === 2) {
-      multiRef.current = true;
+    if (e.touches.length !== 1) {
       dragRef.current = null;
-      const a = e.touches[0];
-      const b = e.touches[1];
-      const fr = frameRef.current?.getBoundingClientRect();
-      if (!fr) return;
-      pinchRef.current = {
-        d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
-        z: zoomRef.current,
-        cx: (a.clientX + b.clientX) / 2 - (fr.left + fr.width / 2),
-        cy: (a.clientY + b.clientY) / 2 - (fr.top + fr.height / 2),
-        px: panRef.current.x,
-        py: panRef.current.y,
-      };
-    } else if (e.touches.length === 1) {
-      const t = e.touches[0];
-      tapStartRef.current = { x: t.clientX, y: t.clientY };
-      if (zoomRef.current > 1) {
-        dragRef.current = { x: t.clientX, y: t.clientY, px: panRef.current.x, py: panRef.current.y };
-      }
+      tapStartRef.current = null;
+      return;
+    }
+    const t = e.touches[0];
+    tapStartRef.current = { x: t.clientX, y: t.clientY };
+    if (zoomRef.current > 1) {
+      dragRef.current = { x: t.clientX, y: t.clientY, px: panRef.current.x, py: panRef.current.y };
     }
   };
 
   const onFrameTouchMove = (e: React.TouchEvent) => {
-    const p = pinchRef.current;
-    if (p && e.touches.length === 2) {
-      const a = e.touches[0];
-      const b = e.touches[1];
-      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-      const max = baseRef.current.max || 1;
-      const nz = Math.min(max, Math.max(1, p.z * (d / p.d)));
-      const k = nz / p.z;
-      const nx = p.cx - (p.cx - p.px) * k;
-      const ny = p.cy - (p.cy - p.py) * k;
-      setZoom(Number(nz.toFixed(3)));
-      setPan(clampPan(nx, ny, nz));
-      return;
-    }
     const g = dragRef.current;
     if (g && e.touches.length === 1 && zoomRef.current > 1) {
       const t = e.touches[0];
@@ -523,34 +478,24 @@ function MushafPage() {
   };
 
   const onFrameTouchEnd = (e: React.TouchEvent) => {
-    if (pinchRef.current) {
-      pinchRef.current = null;
+    dragRef.current = null;
+    const st = tapStartRef.current;
+    tapStartRef.current = null;
+    if (!st || e.touches.length > 0) return;
+    const ct = e.changedTouches[0];
+    if (!ct) return;
+    /* كان سحب/تحريك مش دوسة */
+    if (Math.hypot(ct.clientX - st.x, ct.clientY - st.y) > 12) return;
+    /* الضغط المطوّل فتح قائمة الآية — مش دوسة عادية */
+    if (pressFiredRef.current) {
+      pressFiredRef.current = false;
       return;
     }
-    if (dragRef.current) {
-      dragRef.current = null;
-      return;
-    }
-    if (e.changedTouches.length === 1 && e.touches.length === 0) {
-      const st = tapStartRef.current;
-      tapStartRef.current = null;
-      const ct = e.changedTouches[0];
-      /* مش دبل تاب لو الصباع اتحرك (كان سحب صفحة) */
-      if (st && Math.hypot(ct.clientX - st.x, ct.clientY - st.y) > 12) return;
-      const now = Date.now();
-      if (now - lastTapRef.current < 300) {
-        lastTapRef.current = 0;
-        if (tapTimer.current) { window.clearTimeout(tapTimer.current); tapTimer.current = null; }
-        toggleZoom();
-      } else {
-        lastTapRef.current = now;
-        if (tapTimer.current) window.clearTimeout(tapTimer.current);
-        tapTimer.current = window.setTimeout(() => {
-          tapTimer.current = null;
-          setTools((v) => !v);
-        }, 280);
-      }
-    }
+    if (tapTimer.current) window.clearTimeout(tapTimer.current);
+    tapTimer.current = window.setTimeout(() => {
+      tapTimer.current = null;
+      setTools((v) => !v);
+    }, 280);
   };
 
   useEffect(() => {
@@ -678,6 +623,7 @@ function MushafPage() {
   /* الضغط المطوّل: بنحدد الآية اللي تحت الإصبع من مكانها على الصورة */
   const startPress = (e: React.PointerEvent) => {
     if (pressTimer.current) window.clearTimeout(pressTimer.current);
+    pressFiredRef.current = false;
     const im = imgRef.current;
     if (!im || !layoutRef.current) return;
     const px = e.clientX;
@@ -696,6 +642,7 @@ function MushafPage() {
         x: px,
         y: py,
       });
+      pressFiredRef.current = true;
       if (navigator.vibrate) navigator.vibrate(12);
     }, 420);
   };
@@ -894,7 +841,6 @@ function MushafPage() {
           onTouchStart={onFrameTouchStart}
           onTouchMove={onFrameTouchMove}
           onTouchEnd={onFrameTouchEnd}
-          onDoubleClick={toggleZoom}
         >
           <div className="mp-zoom" style={zoomStyle}>
             <PageImg
@@ -930,7 +876,6 @@ function MushafPage() {
         onTouchMove={onFrameTouchMove}
         onTouchEnd={onFrameTouchEnd}
         onClick={onSheetClick}
-        onDoubleClick={toggleZoom}
       >
         <PageImg
           n={n}
@@ -1246,7 +1191,7 @@ function MushafPage() {
       )}
 
       {/* الصفحة — بإطار في الوضع العادي، ومالية الشاشة في وضع القراءة */}
-      <main className="mp-stage" ref={stageRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <main className="mp-stage" ref={stageRef}>
         {reading ? (
           <div className="mp-pages" dir={spread ? "rtl" : "ltr"}>
             {failed && <div className="mp-error">النص مش متحمّل. افتح الصفحة والنت شغال مرة واحدة، وبعدها بتشتغل أوفلاين.</div>}

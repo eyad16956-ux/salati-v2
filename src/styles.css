@@ -1374,7 +1374,8 @@ html:not(.ramadan) body {
   .mp-page-img.mp-in-next, .mp-page-img.mp-in-prev { animation: none; }
 }
 
-/* ===== v15: التكبير + القلب لشمال ===== */
+/* ===== التكبير: بالأزرار بس (الـpinch والسحب اتشالوا في v33) =====
+/* touch-action:none بيمنع زوم المتصفح نفسه على صفحة المصحف */
 .mp-frame { touch-action: none; }
 .mp-zoom {
   width: 100%;
