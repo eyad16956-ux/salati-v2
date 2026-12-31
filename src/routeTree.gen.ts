@@ -19,9 +19,11 @@ import { Route as GardenRouteImport } from './routes/garden'
 import { Route as MushafRouteImport } from './routes/mushaf'
 import { Route as OpsR7q2m9xk4v8t3b6n1z5cRouteImport } from './routes/ops-r7q2m9xk4v8t3b6n1z5c'
 import { Route as RamadanRouteImport } from './routes/ramadan'
+import { Route as RihlatRouteImport } from './routes/rihlat'
 import { Route as SocialRouteImport } from './routes/social'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as InviteCodeRouteImport } from './routes/invite.$code'
+import { Route as RihlatJourneyIdRouteImport } from './routes/rihlat_.$journeyId'
 import { Route as ApiPublicBroadcastRouteImport } from './routes/api/public/broadcast'
 import { Route as ApiPublicAdminDeleteUserRouteImport } from './routes/api/public/admin/delete-user'
 import { Route as ApiPublicAdminSuggestionsRouteImport } from './routes/api/public/admin/suggestions'
@@ -78,6 +80,11 @@ const RamadanRoute = RamadanRouteImport.update({
   path: '/ramadan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RihlatRoute = RihlatRouteImport.update({
+  id: '/rihlat',
+  path: '/rihlat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SocialRoute = SocialRouteImport.update({
   id: '/social',
   path: '/social',
@@ -91,6 +98,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
 const InviteCodeRoute = InviteCodeRouteImport.update({
   id: '/invite/$code',
   path: '/invite/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RihlatJourneyIdRoute = RihlatJourneyIdRouteImport.update({
+  id: '/rihlat_/$journeyId',
+  path: '/rihlat/$journeyId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicBroadcastRoute = ApiPublicBroadcastRouteImport.update({
@@ -132,9 +144,11 @@ export interface FileRoutesByFullPath {
   '/mushaf': typeof MushafRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/ramadan': typeof RamadanRoute
+  '/rihlat': typeof RihlatRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/rihlat/$journeyId': typeof RihlatJourneyIdRoute
   '/api/public/broadcast': typeof ApiPublicBroadcastRoute
   '/api/public/admin/delete-user': typeof ApiPublicAdminDeleteUserRoute
   '/api/public/admin/suggestions': typeof ApiPublicAdminSuggestionsRoute
@@ -152,9 +166,11 @@ export interface FileRoutesByTo {
   '/mushaf': typeof MushafRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/ramadan': typeof RamadanRoute
+  '/rihlat': typeof RihlatRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/rihlat/$journeyId': typeof RihlatJourneyIdRoute
   '/api/public/broadcast': typeof ApiPublicBroadcastRoute
   '/api/public/admin/delete-user': typeof ApiPublicAdminDeleteUserRoute
   '/api/public/admin/suggestions': typeof ApiPublicAdminSuggestionsRoute
@@ -173,9 +189,11 @@ export interface FileRoutesById {
   '/mushaf': typeof MushafRoute
   '/ops-r7q2m9xk4v8t3b6n1z5c': typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   '/ramadan': typeof RamadanRoute
+  '/rihlat': typeof RihlatRoute
   '/social': typeof SocialRoute
   '/api/chat': typeof ApiChatRoute
   '/invite/$code': typeof InviteCodeRoute
+  '/rihlat_/$journeyId': typeof RihlatJourneyIdRoute
   '/api/public/broadcast': typeof ApiPublicBroadcastRoute
   '/api/public/admin/delete-user': typeof ApiPublicAdminDeleteUserRoute
   '/api/public/admin/suggestions': typeof ApiPublicAdminSuggestionsRoute
@@ -195,9 +213,11 @@ export interface FileRouteTypes {
     | '/mushaf'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/ramadan'
+    | '/rihlat'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
+    | '/rihlat/$journeyId'
     | '/api/public/broadcast'
     | '/api/public/admin/delete-user'
     | '/api/public/admin/suggestions'
@@ -215,9 +235,11 @@ export interface FileRouteTypes {
     | '/mushaf'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/ramadan'
+    | '/rihlat'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
+    | '/rihlat/$journeyId'
     | '/api/public/broadcast'
     | '/api/public/admin/delete-user'
     | '/api/public/admin/suggestions'
@@ -235,9 +257,11 @@ export interface FileRouteTypes {
     | '/mushaf'
     | '/ops-r7q2m9xk4v8t3b6n1z5c'
     | '/ramadan'
+    | '/rihlat'
     | '/social'
     | '/api/chat'
     | '/invite/$code'
+    | '/rihlat_/$journeyId'
     | '/api/public/broadcast'
     | '/api/public/admin/delete-user'
     | '/api/public/admin/suggestions'
@@ -256,9 +280,11 @@ export interface RootRouteChildren {
   MushafRoute: typeof MushafRoute
   OpsR7q2m9xk4v8t3b6n1z5cRoute: typeof OpsR7q2m9xk4v8t3b6n1z5cRoute
   RamadanRoute: typeof RamadanRoute
+  RihlatRoute: typeof RihlatRoute
   SocialRoute: typeof SocialRoute
   ApiChatRoute: typeof ApiChatRoute
   InviteCodeRoute: typeof InviteCodeRoute
+  RihlatJourneyIdRoute: typeof RihlatJourneyIdRoute
   ApiPublicBroadcastRoute: typeof ApiPublicBroadcastRoute
   ApiPublicAdminDeleteUserRoute: typeof ApiPublicAdminDeleteUserRoute
   ApiPublicAdminSuggestionsRoute: typeof ApiPublicAdminSuggestionsRoute
@@ -338,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RamadanRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rihlat': {
+      id: '/rihlat'
+      path: '/rihlat'
+      fullPath: '/rihlat'
+      preLoaderRoute: typeof RihlatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/social': {
       id: '/social'
       path: '/social'
@@ -357,6 +390,13 @@ declare module '@tanstack/react-router' {
       path: '/invite/$code'
       fullPath: '/invite/$code'
       preLoaderRoute: typeof InviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rihlat_/$journeyId': {
+      id: '/rihlat_/$journeyId'
+      path: '/rihlat/$journeyId'
+      fullPath: '/rihlat/$journeyId'
+      preLoaderRoute: typeof RihlatJourneyIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/broadcast': {
@@ -408,9 +448,11 @@ const rootRouteChildren: RootRouteChildren = {
   MushafRoute: MushafRoute,
   OpsR7q2m9xk4v8t3b6n1z5cRoute: OpsR7q2m9xk4v8t3b6n1z5cRoute,
   RamadanRoute: RamadanRoute,
+  RihlatRoute: RihlatRoute,
   SocialRoute: SocialRoute,
   ApiChatRoute: ApiChatRoute,
   InviteCodeRoute: InviteCodeRoute,
+  RihlatJourneyIdRoute: RihlatJourneyIdRoute,
   ApiPublicBroadcastRoute: ApiPublicBroadcastRoute,
   ApiPublicAdminDeleteUserRoute: ApiPublicAdminDeleteUserRoute,
   ApiPublicAdminSuggestionsRoute: ApiPublicAdminSuggestionsRoute,

@@ -6,7 +6,7 @@ import {
   Menu, Shield, Lock, Users, Send, Activity, LogOut, Home as HomeIcon,
   Star, Trophy, Share2, Heart, Sparkles, Target, Smile, BookOpen, Quote, Lightbulb,
   RotateCcw, Save, Plus, Minus, Hand, Trash2, Pause, Info, Sprout, ChevronLeft, ChevronRight,
-  CloudCheck, UserRound, Power, Globe2, Compass
+  CloudCheck, UserRound, Power, Globe2, Compass, BookMarked
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { growthPoints, stageProgress, STAGES } from "@/lib/garden";
@@ -1446,6 +1446,7 @@ function SideMenu({ open, onClose, lang, onHome, onSettings, onTracker, onQuran 
           <MenuItem icon={Crescent as any} label={lang === "ar" ? "رمضان كريم" : "Ramadan Mode"} highlight onClick={() => { onClose(); navigate({ to: "/ramadan" }); }} />
           <MenuItem icon={CheckCircle2} label={t("tracker", lang)} onClick={onTracker} />
           <MenuItem icon={BookOpen} label={lang === "ar" ? "المصحف" : "Mushaf"} onClick={() => { onClose(); navigate({ to: "/mushaf" }); }} />
+          <MenuItem icon={BookMarked} label={lang === "ar" ? "رحلات" : "Journeys"} onClick={() => { onClose(); navigate({ to: "/rihlat" }); }} />
           <MenuItem icon={BookOpen} label={t("quranTitle", lang)} onClick={onQuran} />
           <MenuItem icon={SettingsIcon} label={t("settings", lang)} onClick={onSettings} />
           <MenuItem icon={UserRound} label={lang === "ar" ? "حسابي" : "My account"} onClick={() => { onClose(); navigate({ to: "/account" }); }} />
