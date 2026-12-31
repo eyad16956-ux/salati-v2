@@ -2769,6 +2769,9 @@ html:not(.ramadan) body {
   color: #14513C;
 }
 .mp-search-row.is-here { background: color-mix(in srgb, var(--gold) 20%, transparent); }
+.mp-search-res .mp-sname { color: #14513C; }
+.mp-search-res .mp-meta { color: #6b6250; }
+.mp-search-res .mp-num { color: #7a5c14; }
 .mp-search-empty {
   padding: 14px 12px;
   text-align: center;
