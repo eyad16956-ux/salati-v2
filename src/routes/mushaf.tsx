@@ -57,6 +57,9 @@ function readMark(): Mark | null {
 }
 
 /* صورة صفحة واحدة بحالة تحميل مستقلة (الصفحة ممكن تبقى صفحتين في السبريد) */
+/** الصفحات اللي اتحمّلت خلاص في الجلسة دي — عشان الصورة ماتفضلش شفافة لو الكومبوننت اتعاد بناؤه */
+const loadedPages = new Set<number>();
+
 function PageImg({
   n,
   turnDir,
@@ -68,9 +71,19 @@ function PageImg({
   imgRef?: React.RefObject<HTMLImageElement | null>;
   onReady: () => void;
 }) {
-  const [ok, setOk] = useState(false);
+  const [ok, setOk] = useState(() => loadedPages.has(n));
   useEffect(() => {
-    setOk(false);
+    const el = imgRef?.current;
+    // لو الصفحة اتحمّلت قبل كده أو الصورة خلصت تحميل قبل ما المستمع يتعلق (كاش)،
+    // مفيش load هيرن تاني — فنتأكد هنا.
+    if (loadedPages.has(n) || (el && el.complete && el.naturalWidth > 0)) {
+      loadedPages.add(n);
+      setOk(true);
+      onReady();
+    } else {
+      setOk(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n]);
   return (
     <>
@@ -83,6 +96,7 @@ function PageImg({
         alt={`صفحة ${toAr(n)} من المصحف`}
         draggable={false}
         onLoad={() => {
+          loadedPages.add(n);
           setOk(true);
           onReady();
         }}
@@ -558,7 +572,10 @@ function MushafPage() {
       const cs = window.getComputedStyle(el);
       const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
       const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-      const navH = readingRef.current ? 0 : (navRef.current?.offsetHeight ?? 0);
+      // ارتفاع الشريط + التنقل بس. ورقة الآيات بتطفو فوق الصفحة ومش بتاكل مساحتها.
+      const sheetEl = navRef.current?.querySelector(".mp-audio-sheet") as HTMLElement | null;
+      const sheetH = sheetEl?.offsetHeight ?? 0;
+      const navH = readingRef.current ? 0 : Math.max(0, (navRef.current?.offsetHeight ?? 0) - sheetH);
       const availH = el.clientHeight - padY - navH;
       const availW = el.clientWidth - padX;
       if (availH <= 0 || availW <= 0) return;
