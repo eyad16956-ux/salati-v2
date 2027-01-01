@@ -2,6 +2,10 @@ import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/r
 
 import appCss from "../styles.css?url";
 import { BASE } from "@/lib/api";
+
+/** صورة المشاركة: أيقونة التطبيق نفسها على دومين الموقع (مش أي دومين خارجي). */
+const SITE_ORIGIN = "https://eyad16956-ux.github.io";
+const OG_IMAGE = `${SITE_ORIGIN}${BASE}icon-1024.png`;
 import { usePrayerAlerts } from "@/lib/prayer-alerts";
 
 function NotFoundComponent() {
@@ -38,11 +42,12 @@ export const Route = createRootRoute({
       { property: "og:description", content: "تطبيق صلاتك: مواقيت دقيقة، تذكيرات ذكية، ومتابعة يومية تساعدك على المحافظة على صلاتك في وقتها." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "صلاتك — رفيقك في طاعتك" },
       { name: "twitter:description", content: "تطبيق صلاتك: مواقيت دقيقة، تذكيرات ذكية، ومتابعة يومية تساعدك على المحافظة على صلاتك في وقتها." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/a18eb3cd-74aa-4eb7-8082-9c0dce94602b/id-preview-48cbc98d--feba8742-bc48-461f-91a0-b1c641437c8d.lovable.app-1777490015931.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/a18eb3cd-74aa-4eb7-8082-9c0dce94602b/id-preview-48cbc98d--feba8742-bc48-461f-91a0-b1c641437c8d.lovable.app-1777490015931.png" },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1024" },
+      { property: "og:image:height", content: "1024" },
+      { name: "twitter:image", content: OG_IMAGE },
     ],
     links: [
       {

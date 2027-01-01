@@ -1487,7 +1487,7 @@ function ShareView({ userId }: { userId: string }) {
     ctx.fillText("﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾", 540, 900);
     ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.font = "26px 'Tajawal', sans-serif";
     ctx.fillText("النساء ١٠٣", 540, 950);
-    ctx.fillText("salati-peaceful-prayers.lovable.app", 540, 1020);
+    ctx.fillText("eyad16956-ux.github.io/salati-v2", 540, 1020);
 
     setDownloading(false);
     return canvas.toDataURL("image/png");
