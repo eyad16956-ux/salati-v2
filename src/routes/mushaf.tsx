@@ -16,8 +16,8 @@ import {
   ayahCum, globalOf, pageOfAyah, readAudioMark, useMushafAudio, type AudioMark,
 } from "@/lib/mushaf-audio";
 import {
-  ayahAtPoint, hlKey, layoutPage, parseHighlights, searchSurahs, segsOfAyah, segStyle, toggleKey,
-  HIGHLIGHTS_KEY, type PageLayout,
+  ayahAtPoint, hlKey, layoutPage, parseHighlights, recitingSegs, searchSurahs, segsOfAyah, segStyle,
+  toggleKey, HIGHLIGHTS_KEY, type PageLayout,
 } from "@/lib/mushaf-ui-core";
 import salatiLogo from "@/assets/salati-logo.png";
 
@@ -751,12 +751,12 @@ function MushafPage() {
   const cumRef = useRef<number[]>([]);
   cumRef.current = cum;
 
-  const hlRectsOf = (lay: PageLayout | null) => {
+  const hlRectsOf = (lay: PageLayout | null, pageNum: number) => {
     if (!lay) return [];
     const out: ReturnType<typeof segStyle>[] = [];
     for (const key of hl) {
       const [hs, ha] = key.split(":").map(Number);
-      for (const seg of segsOfAyah(lay, hs, ha)) out.push(segStyle(seg));
+      for (const seg of segsOfAyah(lay, hs, ha)) out.push(segStyle(seg, pageNum));
     }
     return out;
   };
@@ -815,8 +815,27 @@ function MushafPage() {
   layoutsRef.current = leftPage != null
     ? { [rightPage]: rightLayout, [leftPage]: leftLayout }
     : { [rightPage]: rightLayout };
-  const hlRectsRight = hlRectsOf(rightLayout);
-  const hlRectsLeft = hlRectsOf(leftLayout);
+  const hlRectsRight = hlRectsOf(rightLayout, rightPage);
+  const hlRectsLeft = hlRectsOf(leftLayout, leftPage ?? 0);
+
+  /* v53: العلامة اللي بتتبع التلاوة — مقاطع الآية اللي بتتقرا دلوقتي على الصفحة.
+     `playing` هي المفتاح: وقفة أو إيقاف → فاضية → العلامة تختفي على طول. */
+  const reciting = audio.state.playing && !audio.state.bismillah
+    ? { surah: audio.state.surah, ayah: audio.state.ayah, playing: true, bismillah: false }
+    : null;
+  const nowRectsRight = recitingSegs(rightLayout, reciting).map((s) => segStyle(s, rightPage));
+  const nowRectsLeft = recitingSegs(leftLayout, reciting).map((s) => segStyle(s, leftPage ?? 0));
+
+  /* طبقة العلامة: المستطيلات + نقطة ذهبية بتنور في هامش الصفحة عند أول سطر */
+  const nowLayer = (rects: ReturnType<typeof segStyle>[]) =>
+    rects.length === 0 ? null : (
+      <div className="mp-now-layer" aria-hidden="true">
+        {rects.map((r, i) => (
+          <i key={i} className="mp-now" style={r} />
+        ))}
+        <i className="mp-now-dot" style={{ top: rects[0].top, height: rects[0].height }} />
+      </div>
+    );
 
   const zoomStyle =
     zoom === 1 && pan.x === 0 && pan.y === 0
@@ -871,6 +890,7 @@ function MushafPage() {
                 {(primary ? hlRectsRight : hlRectsLeft).map((r, i) => <i key={i} className="mp-hl" style={r} />)}
               </div>
             )}
+            {nowLayer(primary ? nowRectsRight : nowRectsLeft)}
           </div>
         </div>
       </div>
@@ -905,6 +925,7 @@ function MushafPage() {
             {(primary ? hlRectsRight : hlRectsLeft).map((r, i) => <i key={i} className="mp-hl" style={r} />)}
           </div>
         )}
+        {nowLayer(primary ? nowRectsRight : nowRectsLeft)}
       </div>
     </article>
   );

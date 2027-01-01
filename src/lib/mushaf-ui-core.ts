@@ -146,22 +146,55 @@ export function segsOfAyah(layout: PageLayout, surah: number, ayah: number): Aya
   return out;
 }
 
+/**
+ * مقاطع الآية اللي بتتلى دلوقتي على الصفحة دي (v53).
+ * بترجّع فاضي لو التلاوة واقفة أو لسه في البسملة أو الآية مش في الصفحة دي —
+ * يعني العلامة بتختفي أول ما الصوت يقف، وبتظهر تاني أول ما يكمّل.
+ */
+export function recitingSegs(
+  layout: PageLayout | null,
+  now: { surah: number; ayah: number; playing: boolean; bismillah: boolean } | null,
+): AyahSeg[] {
+  if (!layout || !now || !now.playing || now.bismillah) return [];
+  return segsOfAyah(layout, now.surah, now.ayah);
+}
+
+/**
+ * حدود سطور مقاسة من الصور نفسها للصفحتين ١ و٢ بس.
+ * تخطيطهم مختلف عن باقي المصحف (عنوان السورة كبير والنص بيبدأ عند ٤٩٠px مش ٨٥)،
+ * فالقاعدة العامة بتطلّع الآية في مكان غلط. باقي الـ٦٠٤ صفحة على القاعدة.
+ * (مقاسة من بكسلات `mushaf-pages/001.webp` و`002.webp`: حدود الحبر لكل سطر)
+ */
+const PAGE_LINES: Record<number, [number, number, number, number][]> = {
+  1: [
+    [490, 599, 84, 992], [685, 741, 367, 718], [771, 827, 294, 786], [856, 914, 244, 835],
+    [940, 998, 255, 832], [1020, 1084, 254, 831], [1111, 1171, 330, 749], [1201, 1255, 417, 666],
+  ],
+  2: [
+    [487, 596, 84, 992], [668, 745, 357, 730], [750, 822, 275, 804], [847, 909, 256, 831],
+    [932, 996, 249, 832], [1018, 1080, 245, 829], [1100, 1170, 321, 760], [1198, 1251, 402, 677],
+  ],
+};
+
 /** مكان مقطع الآية بالنسبة المئوية جوه صورة الصفحة */
-export function segStyle(seg: AyahSeg): {
+export function segStyle(seg: AyahSeg, page?: number): {
   right: string;
   width: string;
   top: string;
   height: string;
 } {
-  const span = TEXT_RIGHT - TEXT_LEFT;
-  const xR = TEXT_RIGHT - seg.from * span;
-  const xL = TEXT_RIGHT - seg.to * span;
-  const top = TEXT_TOP + seg.line * LINE_H;
+  const band = page != null ? PAGE_LINES[page]?.[seg.line] : undefined;
+  const right = band ? band[3] : TEXT_RIGHT;
+  const span = band ? band[3] - band[2] : TEXT_RIGHT - TEXT_LEFT;
+  const xR = right - seg.from * span;
+  const xL = right - seg.to * span;
+  const top = band ? band[0] - 4 : TEXT_TOP + seg.line * LINE_H;
+  const height = band ? band[1] - band[0] + 8 : LINE_H;
   return {
     right: `${((PAGE_W - xR) / PAGE_W) * 100}%`,
     width: `${(Math.max(0.5, xR - xL) / PAGE_W) * 100}%`,
     top: `${(top / PAGE_H) * 100}%`,
-    height: `${(LINE_H / PAGE_H) * 100}%`,
+    height: `${(height / PAGE_H) * 100}%`,
   };
 }
 

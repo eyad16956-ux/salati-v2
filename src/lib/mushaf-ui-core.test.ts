@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { QuranData } from "./mushaf-audio-core";
 import {
-  LINES_PER_PAGE, TEXT_LEFT, TEXT_RIGHT, ayahAtPoint, layoutPage, segsOfAyah, segStyle,
+  LINES_PER_PAGE, TEXT_LEFT, TEXT_RIGHT, ayahAtPoint, layoutPage, recitingSegs, segsOfAyah, segStyle,
   normalizeAr, searchSurahs, parseHighlights, toggleKey,
 } from "./mushaf-ui-core";
 
@@ -131,5 +131,47 @@ describe("بحث السور", () => {
     // التشكيل والهمزات مش بتفرق
     expect(searchSurahs(quran.surahs, "الكَهْف")[0].n).toBe(18);
     expect(searchSurahs(quran.surahs, "الأنفال")[0].n).toBe(8);
+  });
+});
+
+describe("recitingSegs (v53)", () => {
+  const layout = layoutPage(pageOf(2), quran.surahs);
+
+  it("بيرجّع مقاطع الآية وهي شغالة", () => {
+    const segs = recitingSegs(layout, { surah: 2, ayah: 1, playing: true, bismillah: false });
+    expect(segs.length).toBeGreaterThan(0);
+    for (const s of segs) expect(`${s.surah}:${s.ayah}`).toBe("2:1");
+  });
+
+  it("فاضي أول ما التلاوة تقف (وقفة/إيقاف)", () => {
+    expect(recitingSegs(layout, { surah: 2, ayah: 1, playing: false, bismillah: false })).toEqual([]);
+    expect(recitingSegs(layout, null)).toEqual([]);
+  });
+
+  it("فاضي في البسملة، وفاضي لو الآية مش في الصفحة دي", () => {
+    expect(recitingSegs(layout, { surah: 2, ayah: 1, playing: true, bismillah: true })).toEqual([]);
+    expect(recitingSegs(layout, { surah: 2, ayah: 200, playing: true, bismillah: false })).toEqual([]);
+    expect(recitingSegs(null, { surah: 2, ayah: 1, playing: true, bismillah: false })).toEqual([]);
+  });
+
+  it("الصفحتين ١ و٢ (تخطيط مختلف) — المقاطع بتقع في نص الصفحة مش في العنوان", () => {
+    for (const n of [1, 2]) {
+      const lay = layoutPage(pageOf(n), quran.surahs);
+      const s0 = lay.segs.flat().find((s) => s.line > 0);
+      if (!s0) continue;
+      const r = segStyle(s0, n);
+      expect(parseFloat(r.top), `صفحة ${n}`).toBeGreaterThan(35);
+    }
+  });
+
+  it("الستايل بيرجّع نسب في حدود الصفحة", () => {
+    for (const s of recitingSegs(layout, { surah: 2, ayah: 2, playing: true, bismillah: false })) {
+      const r = segStyle(s, 2);
+      const num = (v: string) => parseFloat(v);
+      expect(num(r.top)).toBeGreaterThanOrEqual(0);
+      expect(num(r.top) + num(r.height)).toBeLessThanOrEqual(100.0001);
+      expect(num(r.right)).toBeGreaterThanOrEqual(0);
+      expect(num(r.right) + num(r.width)).toBeLessThanOrEqual(100.0001);
+    }
   });
 });
