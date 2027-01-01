@@ -43,5 +43,5 @@ APP_BASE_URL = "https://eyad16956-ux.github.io/salati-v2/"
 VAPID_SUBJECT = "https://eyad16956-ux.github.io/salati-v2/"
 # Public Supabase project settings (the publishable key is already public in
 # the app bundle). Used only to persist chat threads for signed-in users.
-SUPABASE_URL = "https://uzhwkllnskpmubzapmsx.supabase.co"
-SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV6aHdrbGxuc2twbXViemFwbXN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0OTUwNjksImV4cCI6MjA5MzA3MTA2OX0.hVocHToXJx7sDA9CXX3dpCGXczzKaZ2gYluIQbK41zo"
+SUPABASE_URL = "https://kmmaxouhvzbozieuvjfs.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MPHyejtLVg2E2QSpHF0u9w__T66kkhR"
