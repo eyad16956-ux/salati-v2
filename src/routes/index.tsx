@@ -1598,7 +1598,6 @@ function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => 
   }, [open]);
 
   if (!open) return null;
-  const tx = (k: keyof typeof L) => L[k][lang];
 
   const send = async (e: any) => {
     e.preventDefault();
@@ -1623,14 +1622,14 @@ function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => 
         kind: "support",
       });
       if (error) {
-        setErr(tx("supportFailed"));
+        setErr(t("supportFailed", lang));
         return;
       }
       setSent(true);
       setText("");
       setName("");
     } catch {
-      setErr(tx("supportFailed"));
+      setErr(t("supportFailed", lang));
     } finally {
       setBusy(false);
     }
@@ -1647,9 +1646,9 @@ function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => 
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/20 text-gold">
                 <Heart className="h-4 w-4" />
               </span>
-              <h3 className="text-lg font-black text-foreground">{tx("supportTitle")}</h3>
+              <h3 className="text-lg font-black text-foreground">{t("supportTitle", lang)}</h3>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">{tx("supportSub")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("supportSub", lang)}</p>
           </div>
           <button onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-accent" aria-label="Close">
             <X className="h-4 w-4" />
@@ -1658,16 +1657,16 @@ function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => 
 
         {sent ? (
           <div className="rounded-2xl border border-primary/30 bg-primary-soft p-4 text-center text-sm font-bold text-primary">
-            {tx("supportSent")}
+            {t("supportSent", lang)}
           </div>
         ) : needLogin ? (
           <div className="space-y-3">
-            <p className="rounded-2xl border border-border bg-background p-4 text-sm leading-6 text-foreground">{tx("supportNeedLogin")}</p>
+            <p className="rounded-2xl border border-border bg-background p-4 text-sm leading-6 text-foreground">{t("supportNeedLogin", lang)}</p>
             <button
               onClick={() => { onClose(); navigate({ to: "/auth" }); }}
               className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground shadow"
             >
-              {tx("supportLogin")}
+              {t("supportLogin", lang)}
             </button>
           </div>
         ) : (
@@ -1675,7 +1674,7 @@ function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => 
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={tx("nameOptional")}
+              placeholder={t("nameOptional", lang)}
               className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
             />
             <textarea
@@ -1683,7 +1682,7 @@ function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => 
               onChange={(e) => setText(e.target.value)}
               required
               rows={5}
-              placeholder={tx("supportPlaceholder")}
+              placeholder={t("supportPlaceholder", lang)}
               className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
             />
             {err && <p className="text-center text-xs font-bold text-destructive">{err}</p>}
@@ -1693,7 +1692,7 @@ function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => 
               className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground shadow disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              {busy ? tx("sendingNow") : tx("supportSend")}
+              {busy ? t("sendingNow", lang) : t("supportSend", lang)}
             </button>
           </form>
         )}
