@@ -2,7 +2,7 @@
 //
 // الموقع على GitHub Pages تحت مسار فرعي (/salati-v2/)، فكل رابط بيتحسب
 // بالنسبة لـ scope التسجيل.
-const VERSION = "v48";
+const VERSION = "v51";
 const SHELL_CACHE = `salati-shell-${VERSION}`;
 const ASSET_CACHE = `salati-assets-${VERSION}`;
 
@@ -77,12 +77,8 @@ self.addEventListener("fetch", (event) => {
         try {
           const res = await fetch(req);
           if (res && res.ok) {
-            // صفحات ثابتة برّه التطبيق (زي /hadiya/) ممنوع تتحفظ كقشرة،
-            // وإلا التطبيق ممكن يفتح على صفحة الهدية أوفلاين.
-            if (!/\/hadiya(\/|$)/.test(url.pathname)) {
-              const cache = await caches.open(SHELL_CACHE);
-              cache.put(scoped("index.html", "index.html"), res.clone());
-            }
+            const cache = await caches.open(SHELL_CACHE);
+            cache.put(scoped("index.html", "index.html"), res.clone());
             return res;
           }
         } catch (e) {}
