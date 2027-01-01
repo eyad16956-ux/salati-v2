@@ -130,3 +130,89 @@ export async function handleSuggestionHook(request, env, cors) {
   );
   return json({ ok: true, status: res.status }, cors);
 }
+
+const MSG = {
+  ar: {
+    ok: "وصلنا اقتراحك، شكراً لك ❤️",
+    empty: "اكتب اقتراحك الأول قبل الإرسال.",
+    tooLong: "الاقتراح طويل أوي — خليه أقصر شوية.",
+    rateLimited: "بعته اقتراح قريب، استنى شوية وجرّب تاني.",
+    server: "مقدرناش نبعت الاقتراح دلوقتي، جرّب تاني بعد شوية.",
+  },
+};
+
+/**
+ * استقبال اقتراح من الزائر (من غير حساب) — الـRLS بيقفل الجدول على الزوار،
+ * فالإدخال بيمر من دالة submit_suggestion المحدودة، والحد اليومي على مستوى الـIP هنا.
+ */
+export async function handleSuggestionSubmit(request, env, cors) {
+  const lang = "ar";
+  const fail = (status, error) =>
+    json({ ok: false, error, message: MSG[lang][error] || MSG[lang].server }, cors, status);
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return fail(400, "empty");
+  }
+
+  const title = String(payload?.title || "").trim().slice(0, 200);
+  const body = String(payload?.body || "").trim();
+  const name = String(payload?.name || "").trim().slice(0, 80);
+
+  if (body.length < 3) return fail(400, "empty");
+  if (body.length > 4000) return fail(400, "tooLong");
+
+  const ip =
+    request.headers.get("cf-connecting-ip") ||
+    request.headers.get("x-forwarded-for") ||
+    "unknown";
+
+  // حد بسيط: اقتراح واحد كل 20 ثانية، و5 في الساعة من نفس العنوان
+  try {
+    const gapKey = `sug:gap:${ip}`;
+    if (await env.SALATI_KV.get(gapKey)) return fail(429, "rateLimited");
+    await env.SALATI_KV.put(gapKey, "1", { expirationTtl: 20 });
+
+    const hourKey = `sug:hour:${ip}:${Math.floor(Date.now() / 3600000)}`;
+    const count = Number((await env.SALATI_KV.get(hourKey)) || 0);
+    if (count >= 5) return fail(429, "rateLimited");
+    await env.SALATI_KV.put(hourKey, String(count + 1), { expirationTtl: 3700 });
+  } catch (err) {
+    console.error("[suggestions] kv rate limit failed", String(err?.message || err));
+    return fail(503, "server");
+  }
+
+  const auth = request.headers.get("authorization") || "";
+  const token = auth.replace(/^Bearer\s+/i, "").trim();
+  const key = env.SUPABASE_PUBLISHABLE_KEY;
+  if (!env.SUPABASE_URL || !key) return fail(500, "server");
+
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/submit_suggestion`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${token || key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ p_title: title, p_body: body, p_username: name || null }),
+  });
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {}
+
+  if (!res.ok) {
+    const detail = String(data?.message || "");
+    console.error("[suggestions] rpc failed", res.status, detail.slice(0, 120));
+    if (detail.includes("rate_limited")) return fail(429, "rateLimited");
+    if (detail.includes("too_long")) return fail(400, "tooLong");
+    if (detail.includes("empty_body")) return fail(400, "empty");
+    return fail(502, "server");
+  }
+
+  console.log("[suggestions] received", JSON.stringify({ id: data, anon: !token, len: body.length }));
+  return json({ ok: true, id: data, message: MSG[lang].ok }, cors);
+}

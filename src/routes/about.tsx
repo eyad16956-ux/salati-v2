@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Heart, Lightbulb, Loader2, Moon, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { apiUrl } from "@/lib/api";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -48,7 +49,7 @@ const L = {
   sugBody: { ar: "اكتب اقتراحك بالتفصيل...", en: "Describe your suggestion..." },
   sendSug: { ar: "إرسال الاقتراح", en: "Send suggestion" },
   sentThanks: { ar: "شكراً لك! وصلنا اقتراحك وسنراجعه قريباً ❤️", en: "Thank you! We received your suggestion ❤️" },
-  err: { ar: "حدث خطأ، حاول مرة أخرى.", en: "Something went wrong, please try again." },
+  err: { ar: "مقدرناش نبعت الاقتراح دلوقتي. اتأكد من الاتصال وجرّب تاني.", en: "We couldn't send your suggestion right now. Check your connection and try again." },
   approvedList: { ar: "مقترحات اعتمدها الفريق", en: "Approved suggestions" },
   mySuggestions: { ar: "اقتراحاتي", en: "My suggestions" },
   statusApproved: { ar: "معتمد ✓", en: "Approved ✓" },
@@ -94,24 +95,36 @@ function AboutPage() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !body.trim()) return;
+    if (!title.trim() || !body.trim() || busy) return;
     setBusy(true); setMsg("");
-    let user_id: string | null = null;
-    let username: string | null = name.trim() || null;
     try {
-      const { data: ud } = await supabase.auth.getUser();
-      if (ud?.user) {
-        user_id = ud.user.id;
-        const { data: p } = await supabase.from("profiles").select("username").eq("id", user_id).maybeSingle();
-        username = (p as any)?.username || username;
+      // الزائر بيبعت من غير حساب: الطلب بيروح للوركر اللي بيحط الحد ويرجّع رسالة واضحة.
+      let token = "";
+      try {
+        const { data } = await supabase.auth.getSession();
+        token = data?.session?.access_token || "";
+      } catch {}
+      const res = await fetch(apiUrl("/api/public/suggestions"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ title: title.trim(), body: body.trim(), name: name.trim() }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) {
+        setMsg(data?.message || L.err[lang]);
+        return;
       }
-    } catch {}
-    const { error } = await supabase.from("suggestions").insert({ user_id, username, title: title.trim(), body: body.trim() });
-    setBusy(false);
-    if (error) { setMsg(L.err[lang]); return; }
-    setMsg(L.sentThanks[lang]);
-    setTitle(""); setBody(""); setName("");
-    load();
+      setMsg(data?.message || L.sentThanks[lang]);
+      setTitle(""); setBody(""); setName("");
+      load();
+    } catch {
+      setMsg(L.err[lang]);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const t = (k: keyof typeof L) => L[k][lang];
