@@ -84,6 +84,7 @@ function AboutPage() {
     const { data } = await supabase
       .from("suggestions")
       .select("id, username, title, body, status, created_at, user_id")
+      .eq("kind", "suggestion")
       .order("created_at", { ascending: false })
       .limit(50);
     setItems((data as any) || []);

@@ -55,20 +55,29 @@ export async function handleSuggestionHook(request, env, cors) {
   const body = String(rec.body || "").trim();
   if (!title && !body) return json({ error: "empty" }, cors, 400);
 
+  // نوع الرسالة: اقتراح (الافتراضي) أو رسالة دعم — بييجي من عمود kind في الجدول.
+  const kind = String(rec.kind || "").toLowerCase() === "support" ? "support" : "suggestion";
+  const isSupport = kind === "support";
+  const typeLabel = isSupport ? "رسالة دعم" : "اقتراح";
+
   const name = String(rec.username || "").trim() || "بدون اسم";
   const when = cairo(rec.created_at);
   const id = String(rec.id || "");
 
-  const subject = `اقتراح جديد على صلاتك: ${title || "(بدون عنوان)"}`;
+  const subject = isSupport
+    ? "رسالة دعم على صلاتك"
+    : `اقتراح جديد على صلاتك: ${title || "(بدون عنوان)"}`;
+
   const text = [
-    "وصل اقتراح جديد لتطبيق صلاتك.",
+    isSupport ? "وصلت رسالة دعم جديدة لتطبيق صلاتك." : "وصل اقتراح جديد لتطبيق صلاتك.",
     "",
-    `العنوان: ${title || "(بدون عنوان)"}`,
+    `النوع: ${typeLabel}`,
+    isSupport ? "" : `العنوان: ${title || "(بدون عنوان)"}`,
     `الاسم: ${name}`,
     `الوقت: ${when}`,
     id ? `المعرّف: ${id}` : "",
     "",
-    "النص:",
+    isSupport ? "الرسالة:" : "النص:",
     body || "(فاضي)",
   ]
     .filter((l) => l !== "")
@@ -76,9 +85,10 @@ export async function handleSuggestionHook(request, env, cors) {
 
   const html = `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#f6f4ee;padding:24px;font-family:system-ui,'Segoe UI',Tahoma,sans-serif">
   <div style="max-width:560px;margin:0 auto;background:#fffdf7;border:1px solid #e6e1d5;border-radius:18px;padding:22px">
-    <h2 style="margin:0 0 4px;font-size:18px;color:#1f4d3a">اقتراح جديد على صلاتك</h2>
+    <h2 style="margin:0 0 4px;font-size:18px;color:#1f4d3a">${esc(isSupport ? "رسالة دعم على صلاتك" : "اقتراح جديد على صلاتك")}</h2>
+    <p style="margin:0 0 6px;font-size:12px;color:#7a7466">النوع: <strong>${esc(typeLabel)}</strong></p>
     <p style="margin:0 0 16px;font-size:13px;color:#7a7466">${esc(when)}</p>
-    <p style="margin:0 0 10px;font-size:15px;color:#222"><strong>العنوان:</strong> ${esc(title || "(بدون عنوان)")}</p>
+    ${isSupport ? "" : `<p style="margin:0 0 10px;font-size:15px;color:#222"><strong>العنوان:</strong> ${esc(title || "(بدون عنوان)")}</p>`}
     <p style="margin:0 0 10px;font-size:15px;color:#222"><strong>الاسم:</strong> ${esc(name)}</p>
     <div style="margin:14px 0 0;padding:14px;background:#f6f4ee;border-radius:12px;font-size:14px;line-height:1.9;color:#222;white-space:pre-wrap">${esc(body || "(فاضي)")}</div>
     ${id ? `<p style="margin:14px 0 0;font-size:11px;color:#9a937f">ID: ${esc(id)}</p>` : ""}
@@ -110,10 +120,13 @@ export async function handleSuggestionHook(request, env, cors) {
   } catch {}
 
   if (!res.ok) {
-    console.error("[suggestions] resend failed", res.status, detail);
+    console.error("[suggestions] resend failed", JSON.stringify({ kind, subject, status: res.status }), detail);
     return json({ ok: false, status: res.status }, cors, 502);
   }
 
-  console.log("[suggestions] notified", JSON.stringify({ id, status: res.status }));
+  console.log(
+    "[suggestions] notified",
+    JSON.stringify({ id, kind, subject, status: res.status }),
+  );
   return json({ ok: true, status: res.status }, cors);
 }

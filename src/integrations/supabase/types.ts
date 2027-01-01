@@ -340,6 +340,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          kind: string
           reviewed_at: string | null
           status: string
           title: string
@@ -350,6 +351,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          kind?: string
           reviewed_at?: string | null
           status?: string
           title: string

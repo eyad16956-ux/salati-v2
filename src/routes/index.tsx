@@ -225,6 +225,16 @@ const T = {
   shareProgress: { ar: "شارك تقدمك", en: "Share progress" },
   support: { ar: "ادعمنا", en: "Support us" },
   thanks: { ar: "شكراً لدعمك ❤️", en: "Thank you ❤️" },
+  supportTitle: { ar: "رسالة دعم", en: "Support message" },
+  supportSub: { ar: "اكتب رسالتك وهتتبعت لفريق صلاتك على الإيميل.", en: "Write your message and it goes to the Salati team by email." },
+  supportPlaceholder: { ar: "اكتب رسالتك هنا...", en: "Write your message here..." },
+  supportSend: { ar: "إرسال الرسالة", en: "Send message" },
+  supportSent: { ar: "وصلتنا رسالتك، شكراً لدعمك ❤️", en: "We got your message. Thank you ❤️" },
+  supportNeedLogin: { ar: "لازم تسجل دخول الأول عشان نبعت الرسالة من حسابك.", en: "Sign in first so the message can be sent from your account." },
+  supportLogin: { ar: "تسجيل الدخول", en: "Sign in" },
+  supportFailed: { ar: "مقدرناش نبعت الرسالة، جرّب تاني.", en: "Couldn't send the message, please try again." },
+  nameOptional: { ar: "اسمك (اختياري)", en: "Your name (optional)" },
+  sendingNow: { ar: "بيتبعت...", en: "Sending..." },
   amazing: { ar: "ما شاء الله!", en: "MashaAllah!" },
   closeBtn: { ar: "إغلاق", en: "Close" },
   shareCopied: { ar: "تم النسخ ✓", en: "Copied ✓" },
@@ -335,6 +345,7 @@ function SalahApp() {
   const [mood, setMoodState] = useState<MoodId | null>(null);
   const [goalPickerOpen, setGoalPickerOpen] = useState(false);
   const [moodPickerOpen, setMoodPickerOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
   const athanPlaying = useAthanPlaybackState();
   const [welcomePending, setWelcomePending] = useState(false);
 
@@ -580,7 +591,7 @@ function SalahApp() {
           <HomeView
             times={times} now={now} lang={lang} log={log} today={today} todayDone={todayDone} loc={loc}
             streak={currentStreak} reminder={REMINDERS[reminderIdx]} onToggle={onToggle} loading={loading && !times}
-            xp={xp} lvl={lvl} onShare={onShare} onSupport={() => alert(t("thanks", lang))}
+            xp={xp} lvl={lvl} onShare={onShare} onSupport={() => setSupportOpen(true)}
             goal={goal} mood={mood}
             onOpenGoal={() => setGoalPickerOpen(true)}
             onOpenMood={() => setMoodPickerOpen(true)}
@@ -604,6 +615,7 @@ function SalahApp() {
       <MotivationModal data={motivation} onClose={() => setMotivation(null)} lang={lang} />
       <GoalPicker open={goalPickerOpen} onClose={() => setGoalPickerOpen(false)} onPick={handlePickGoal} lang={lang} current={goal} />
       <MoodPicker open={moodPickerOpen} onClose={() => setMoodPickerOpen(false)} onPick={handlePickMood} lang={lang} current={mood} />
+      <SupportDialog open={supportOpen} onClose={() => setSupportOpen(false)} lang={lang} />
       {athanPlaying && (
         <button
           onClick={stopAthan}
@@ -1564,6 +1576,128 @@ function DailyCard({ icon: Icon, title, item, lang, accent }: { icon: any; title
       <p className={`text-sm leading-relaxed text-foreground/90 ${lang === "ar" ? "text-base font-medium" : ""}`}>
         {lang === "ar" ? item.ar : item.en}
       </p>
+    </div>
+  );
+}
+
+/* ---------------- Support message ---------------- */
+function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => void; lang: "ar" | "en" }) {
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [needLogin, setNeedLogin] = useState(false);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    setSent(false);
+    setErr("");
+    setNeedLogin(false);
+  }, [open]);
+
+  if (!open) return null;
+  const tx = (k: keyof typeof L) => L[k][lang];
+
+  const send = async (e: any) => {
+    e.preventDefault();
+    const message = text.trim();
+    if (!message || busy) return;
+    setBusy(true);
+    setErr("");
+    try {
+      const { data: ud } = await supabase.auth.getUser();
+      if (!ud?.user) {
+        setNeedLogin(true);
+        return;
+      }
+      let username: string | null = name.trim() || null;
+      const { data: p } = await supabase.from("profiles").select("username").eq("id", ud.user.id).maybeSingle();
+      username = (p as any)?.username || username;
+      const { error } = await (supabase.from("suggestions") as any).insert({
+        user_id: ud.user.id,
+        username,
+        title: message.slice(0, 80),
+        body: message,
+        kind: "support",
+      });
+      if (error) {
+        setErr(tx("supportFailed"));
+        return;
+      }
+      setSent(true);
+      setText("");
+      setName("");
+    } catch {
+      setErr(tx("supportFailed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-in fade-in" onClick={onClose} />
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-glow)] animate-in fade-in zoom-in-95"
+           dir={lang === "ar" ? "rtl" : "ltr"}>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/20 text-gold">
+                <Heart className="h-4 w-4" />
+              </span>
+              <h3 className="text-lg font-black text-foreground">{tx("supportTitle")}</h3>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">{tx("supportSub")}</p>
+          </div>
+          <button onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-accent" aria-label="Close">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {sent ? (
+          <div className="rounded-2xl border border-primary/30 bg-primary-soft p-4 text-center text-sm font-bold text-primary">
+            {tx("supportSent")}
+          </div>
+        ) : needLogin ? (
+          <div className="space-y-3">
+            <p className="rounded-2xl border border-border bg-background p-4 text-sm leading-6 text-foreground">{tx("supportNeedLogin")}</p>
+            <button
+              onClick={() => { onClose(); navigate({ to: "/auth" }); }}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground shadow"
+            >
+              {tx("supportLogin")}
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={send} className="space-y-3">
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={tx("nameOptional")}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+            />
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              required
+              rows={5}
+              placeholder={tx("supportPlaceholder")}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm outline-none focus:border-primary"
+            />
+            {err && <p className="text-center text-xs font-bold text-destructive">{err}</p>}
+            <button
+              type="submit"
+              disabled={busy || !text.trim()}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-2.5 text-sm font-bold text-primary-foreground shadow disabled:opacity-50"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {busy ? tx("sendingNow") : tx("supportSend")}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 }
