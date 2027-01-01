@@ -99,7 +99,6 @@ function RihlatPage() {
                 <div className="rh-card-shade" />
                 <div className="rh-card-badges">
                   <span className="rh-badge-soft">{CATEGORIES.find((c) => c.id === (j.category ?? "history"))?.label}</span>
-                  {j.version && <span className="rh-badge">مسودة {j.version}</span>}
                 </div>
                 {started && (
                   <div className="rh-card-progress" aria-hidden="true">
@@ -167,9 +166,6 @@ function RihlatPage() {
         )}
       </section>
 
-      <p className="mx-4 mt-8 rounded-2xl border border-border bg-muted/50 p-4 text-[11.5px] leading-relaxed text-muted-foreground">
-        محتوى تجريبي — نسخة أولى للمراجعة.
-      </p>
     </main>
   );
 }
