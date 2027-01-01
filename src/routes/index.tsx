@@ -1595,6 +1595,14 @@ function SupportDialog({ open, onClose, lang }: { open: boolean; onClose: () => 
     setSent(false);
     setErr("");
     setNeedLogin(false);
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!cancelled && !data.session) setNeedLogin(true);
+      } catch {}
+    })();
+    return () => { cancelled = true; };
   }, [open]);
 
   if (!open) return null;
