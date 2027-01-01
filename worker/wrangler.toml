@@ -45,3 +45,9 @@ VAPID_SUBJECT = "https://eyad16956-ux.github.io/salati-v2/"
 # the app bundle). Used only to persist chat threads for signed-in users.
 SUPABASE_URL = "https://kmmaxouhvzbozieuvjfs.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_MPHyejtLVg2E2QSpHF0u9w__T66kkhR"
+
+# إشعار الاقتراحات الجديدة بالإيميل (Resend).
+# SUGGESTION_NOTIFY_TO = الإيميل اللي بيستقبل الإشعارات (يتغير من الداشبورد من غير كود).
+# RESEND_API_KEY و SUGGESTION_HOOK_SECRET أسرار: wrangler secret put <NAME>
+SUGGESTION_NOTIFY_TO = ""
+SUGGESTION_FROM = "Salati <onboarding@resend.dev>"
