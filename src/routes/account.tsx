@@ -5,6 +5,7 @@ import { getSettings, getLog, streak } from "@/lib/storage";
 import { shareMyStreakCard } from "@/lib/share-card";
 import { logDayCount, loadSyncMeta, syncLog } from "@/lib/log-sync";
 import { LogBackupButtons } from "@/components/LogBackup";
+import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { AVATARS, Avatar } from "@/lib/social-ui";
 import { badgesOf } from "@/lib/badges";
 import {
@@ -268,6 +269,8 @@ function Guest({ days, onLogChanged }: { days: number; onLogChanged?: () => void
             {busy ? "..." : step === "signup" ? "أنشئ الحساب" : step === "signin" ? "سجّل الدخول" : "ابعت رابط الاستعادة"}
           </button>
         </form>
+
+        {step !== "reset" && <GoogleSignIn redirectPath="account" onError={(m) => setMsg(m)} />}
 
         {step === "signin" && (
           <button onClick={() => { setStep("reset"); setMsg(null); setOk(null); }}

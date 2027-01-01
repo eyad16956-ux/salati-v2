@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ASSISTANT_NAME } from "@/lib/assistant-config";
 import salatiLogo from "@/assets/salati-logo.png";
 import { Loader2 } from "lucide-react";
+import { GoogleSignIn } from "@/components/GoogleSignIn";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -128,6 +129,13 @@ function AuthPage() {
           </button>
           {msg && <p className="text-center text-xs text-muted-foreground">{msg}</p>}
         </form>
+
+        <GoogleSignIn
+          redirectPath=""
+          label="الدخول بجوجل"
+          className="rounded-xl"
+          onError={(m) => setMsg(m)}
+        />
 
         <button
           onClick={() => navigate({ to: "/" })}
