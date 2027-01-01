@@ -16,7 +16,6 @@ import { ATHAN_STATE_EVENT, playAthan, stopAthan, unlockAthan } from "@/lib/atha
 import { notificationPermission, notifyNow, requestNotificationPermission } from "@/lib/notify";
 import { EGYPT_CITIES } from "@/lib/cities";
 import { supabase } from "@/integrations/supabase/client";
-import { BrandIntro, introAlreadySeen } from "@/components/onboarding/BrandIntro";
 import { WelcomeScreen } from "@/components/onboarding/WelcomeScreen";
 import { BotanicalBackdrop, BrandLogo, LeafBlade, LeafBranch, MosqueSkyline, SproutArt } from "@/components/botanical";
 import { TasbihRing, TasbihDigital } from "@/components/tasbih-lux";
@@ -340,15 +339,12 @@ function SalahApp() {
   const [goalPickerOpen, setGoalPickerOpen] = useState(false);
   const [moodPickerOpen, setMoodPickerOpen] = useState(false);
   const athanPlaying = useAthanPlaybackState();
-  const [introVisible, setIntroVisible] = useState(false);
   const [welcomePending, setWelcomePending] = useState(false);
 
-  // المقدمة + شاشة الترحيب: مرة واحدة على الجهاز، ومش بتظهر لأصحاب الجلسة أو البيانات الموجودة
+  // شاشة الترحيب: مرة واحدة على الجهاز، ومش بتظهر لأصحاب الجلسة أو البيانات الموجودة
   useEffect(() => {
     if (typeof window === "undefined") return;
     let cancelled = false;
-    const seenIntro = introAlreadySeen();
-    if (!seenIntro) setIntroVisible(true);
     (async () => {
       let hasSession = false;
       try {
@@ -626,9 +622,7 @@ function SalahApp() {
         </div>
       )}
 
-      {introVisible && <BrandIntro lang={lang} onDone={() => setIntroVisible(false)} />}
-
-      {!introVisible && welcomePending && (
+      {welcomePending && (
         <WelcomeScreen
           lang={lang}
           onLangChange={(nextLang) => setSettings({ ...settings, lang: nextLang })}
