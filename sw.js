@@ -2,7 +2,7 @@
 //
 // الموقع على GitHub Pages تحت مسار فرعي (/salati-v2/)، فكل رابط بيتحسب
 // بالنسبة لـ scope التسجيل.
-const VERSION = "v54";
+const VERSION = "v55";
 const SHELL_CACHE = `salati-shell-${VERSION}`;
 const ASSET_CACHE = `salati-assets-${VERSION}`;
 
