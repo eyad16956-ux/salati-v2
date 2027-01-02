@@ -134,7 +134,7 @@ export async function handleSuggestionHook(request, env, cors) {
 const MSG = {
   ar: {
     ok: "وصلنا اقتراحك، شكراً لك ❤️",
-    empty: "اكتب اقتراحك الأول قبل الإرسال.",
+    empty: "اكتب اقتراحك كامل قبل الإرسال (٨ حروف على الأقل).",
     tooLong: "الاقتراح طويل أوي — خليه أقصر شوية.",
     rateLimited: "بعته اقتراح قريب، استنى شوية وجرّب تاني.",
     server: "مقدرناش نبعت الاقتراح دلوقتي، جرّب تاني بعد شوية.",
@@ -161,7 +161,7 @@ export async function handleSuggestionSubmit(request, env, cors) {
   const body = String(payload?.body || "").trim();
   const name = String(payload?.name || "").trim().slice(0, 80);
 
-  if (body.length < 3) return fail(400, "empty");
+  if (body.length < 8) return fail(400, "empty");
   if (body.length > 4000) return fail(400, "tooLong");
 
   const ip =
@@ -169,19 +169,14 @@ export async function handleSuggestionSubmit(request, env, cors) {
     request.headers.get("x-forwarded-for") ||
     "unknown";
 
-  // حد بسيط: اقتراح واحد كل 20 ثانية، و5 في الساعة من نفس العنوان
+  // بصمة مختصرة لعنوان الزائر (مش بنخزّن الـIP نفسه)، والعدّ نفسه في الداتابيز
+  // لأن KV بيقرا بقيمة قديمة، والحد لازم يبقى دقيق.
+  let ipHash = "";
   try {
-    const gapKey = `sug:gap:${ip}`;
-    if (await env.SALATI_KV.get(gapKey)) return fail(429, "rateLimited");
-    await env.SALATI_KV.put(gapKey, "1", { expirationTtl: 20 });
-
-    const hourKey = `sug:hour:${ip}:${Math.floor(Date.now() / 3600000)}`;
-    const count = Number((await env.SALATI_KV.get(hourKey)) || 0);
-    if (count >= 5) return fail(429, "rateLimited");
-    await env.SALATI_KV.put(hourKey, String(count + 1), { expirationTtl: 3700 });
-  } catch (err) {
-    console.error("[suggestions] kv rate limit failed", String(err?.message || err));
-    return fail(503, "server");
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`salati:${ip}`));
+    ipHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    ipHash = "";
   }
 
   const auth = request.headers.get("authorization") || "";
@@ -196,7 +191,7 @@ export async function handleSuggestionSubmit(request, env, cors) {
       Authorization: `Bearer ${token || key}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ p_title: title, p_body: body, p_username: name || null }),
+    body: JSON.stringify({ p_title: title, p_body: body, p_username: name || null, p_ip: ipHash || null }),
   });
 
   let data = null;
