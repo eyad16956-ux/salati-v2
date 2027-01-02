@@ -4,7 +4,13 @@ import { handleSettings, handleSubscribe, handleTest, handleUnsubscribe, handleV
 import { runCron } from "./cron.js";
 import { getVapid } from "./vapid-store.js";
 import { countSubs } from "./subs.js";
-import { handleSuggestionHook, handleSuggestionSubmit } from "./suggestions.js";
+import {
+  handleSuggestionHook,
+  handleSuggestionSubmit,
+  handleSuggestionStatus,
+  handleSuggestionEdit,
+  handleSuggestionDelete,
+} from "./suggestions.js";
 
 const clean = (p) => p.replace(/\/+$/, "") || "/";
 
@@ -43,6 +49,18 @@ export default {
       // اقتراح جديد من الزائر — بيدخل من هنا عشان الحد والرسائل الواضحة.
       if (path === "/api/public/suggestions" && request.method === "POST") {
         return await handleSuggestionSubmit(request, env, cors);
+      }
+
+      if (path === "/api/public/suggestions/status" && request.method === "POST") {
+        return await handleSuggestionStatus(request, env, cors);
+      }
+
+      if (path === "/api/public/suggestions/update" && request.method === "POST") {
+        return await handleSuggestionEdit(request, env, cors);
+      }
+
+      if (path === "/api/public/suggestions/delete" && request.method === "POST") {
+        return await handleSuggestionDelete(request, env, cors);
       }
 
       // تنبيه إيميل بالاقتراحات الجديدة — بينده من trigger في الداتابيز، مش من المتصفح.

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Heart, Lightbulb, Loader2, Moon, Send } from "lucide-react";
+import { ArrowLeft, Heart, Lightbulb, Loader2, Moon, Pencil, Save, Send, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { apiUrl } from "@/lib/api";
 
@@ -50,6 +50,17 @@ const L = {
   sendSug: { ar: "إرسال الاقتراح", en: "Send suggestion" },
   sentThanks: { ar: "شكراً لك! وصلنا اقتراحك وسنراجعه قريباً ❤️", en: "Thank you! We received your suggestion ❤️" },
   err: { ar: "مقدرناش نبعت الاقتراح دلوقتي. اتأكد من الاتصال وجرّب تاني.", en: "We couldn't send your suggestion right now. Check your connection and try again." },
+  mineTitle: { ar: "اقتراحك الحالي", en: "Your current suggestion" },
+  timeLeft: { ar: "باقي للتعديل", en: "Editable for" },
+  editBtn: { ar: "تعديل", en: "Edit" },
+  deleteBtn: { ar: "حذف", en: "Delete" },
+  saveBtn: { ar: "حفظ التعديل", en: "Save" },
+  cancelBtn: { ar: "إلغاء", en: "Cancel" },
+  confirmDelete: { ar: "متأكد إنك عايز تمسحه؟", en: "Delete this suggestion?" },
+  yesDelete: { ar: "أيوه امسح", en: "Yes, delete" },
+  expiredNote: { ar: "خلص وقت التعديل (١٥ دقيقة). الاقتراح محفوظ عندنا زي ما هو.", en: "The 15-minute edit window has passed. Your suggestion stays saved as it is." },
+  deletedMsg: { ar: "تم مسح الاقتراح ✅", en: "Suggestion deleted ✅" },
+  updatedMsg: { ar: "تم تعديل الاقتراح ✅", en: "Suggestion updated ✅" },
   approvedList: { ar: "مقترحات اعتمدها الفريق", en: "Approved suggestions" },
   mySuggestions: { ar: "اقتراحاتي", en: "My suggestions" },
   statusApproved: { ar: "معتمد ✓", en: "Approved ✓" },
@@ -70,6 +81,16 @@ function AboutPage() {
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  // اقتراح المستخدم القابل للتعديل خلال 15 دقيقة (المفتاح محفوظ في متصفحه بس)
+  type Pending = { id: string; token: string; title: string; body: string; expiresAt: string };
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [left, setLeft] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [eTitle, setETitle] = useState("");
+  const [eBody, setEBody] = useState("");
+  const [eBusy, setEBusy] = useState(false);
+  const [eMsg, setEMsg] = useState("");
 
   useEffect(() => {
     try {
@@ -104,18 +125,28 @@ function AboutPage() {
         const { data } = await supabase.auth.getSession();
         token = data?.session?.access_token || "";
       } catch {}
+      const sugToken = newToken();
       const res = await fetch(apiUrl("/api/public/suggestions"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ title: title.trim(), body: body.trim(), name: name.trim() }),
+        body: JSON.stringify({ title: title.trim(), body: body.trim(), name: name.trim(), token: sugToken }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.ok) {
         setMsg(data?.message || L.err[lang]);
         return;
+      }
+      if (data.id) {
+        savePending({
+          id: data.id,
+          token: sugToken,
+          title: title.trim() || body.trim().slice(0, 80),
+          body: body.trim(),
+          expiresAt: data.expires_at,
+        });
       }
       setMsg(data?.message || L.sentThanks[lang]);
       setTitle(""); setBody(""); setName("");
@@ -124,6 +155,122 @@ function AboutPage() {
       setMsg(L.err[lang]);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const STORE_KEY = "salah:sug:last";
+  const newToken = () => {
+    const b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    return Array.from(b).map((x) => x.toString(16).padStart(2, "0")).join("");
+  };
+  const savePending = (p: Pending | null) => {
+    setPending(p);
+    try {
+      if (p) localStorage.setItem(STORE_KEY, JSON.stringify({ id: p.id, token: p.token, expiresAt: p.expiresAt }));
+      else localStorage.removeItem(STORE_KEY);
+    } catch {}
+  };
+
+  // استرجاع الاقتراح القابل للتعديل لو المستخدم رجع للصفحة في نفس المتصفح
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      let stored: { id: string; token: string; expiresAt: string } | null = null;
+      try {
+        stored = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      } catch {}
+      if (!stored?.id || !stored?.token) return;
+      try {
+        const res = await fetch(apiUrl("/api/public/suggestions/status"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: stored.id, token: stored.token }),
+        });
+        const data = await res.json().catch(() => null);
+        if (cancelled) return;
+        if (data?.ok && data.suggestion) {
+          setPending({
+            id: data.suggestion.id,
+            token: stored.token,
+            title: data.suggestion.title || "",
+            body: data.suggestion.body || "",
+            expiresAt: data.suggestion.expires_at,
+          });
+        } else {
+          try { localStorage.removeItem(STORE_KEY); } catch {}
+        }
+      } catch {}
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // العدّاد
+  useEffect(() => {
+    if (!pending) { setLeft(0); return; }
+    const tick = () => {
+      const ms = new Date(pending.expiresAt).getTime() - Date.now();
+      setLeft(Math.max(0, Math.floor(ms / 1000)));
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [pending]);
+
+  const canEdit = !!pending && left > 0;
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+
+  const startEdit = () => {
+    if (!pending) return;
+    setETitle(pending.title);
+    setEBody(pending.body);
+    setEditing(true);
+    setConfirmDel(false);
+    setEMsg("");
+  };
+
+  const saveEdit = async () => {
+    if (!pending || eBusy) return;
+    setEBusy(true); setEMsg("");
+    try {
+      const res = await fetch(apiUrl("/api/public/suggestions/update"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: pending.id, token: pending.token, title: eTitle.trim(), body: eBody.trim() }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) { setEMsg(data?.message || L.err[lang]); return; }
+      setPending({ ...pending, title: eTitle.trim() || eBody.trim().slice(0, 80), body: eBody.trim() });
+      setEditing(false);
+      setMsg(L.updatedMsg[lang]);
+      load();
+    } catch {
+      setEMsg(L.err[lang]);
+    } finally {
+      setEBusy(false);
+    }
+  };
+
+  const doDelete = async () => {
+    if (!pending || eBusy) return;
+    setEBusy(true); setEMsg("");
+    try {
+      const res = await fetch(apiUrl("/api/public/suggestions/delete"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: pending.id, token: pending.token }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.ok) { setEMsg(data?.message || L.err[lang]); return; }
+      savePending(null);
+      setEditing(false);
+      setConfirmDel(false);
+      setMsg(L.deletedMsg[lang]);
+      load();
+    } catch {
+      setEMsg(L.err[lang]);
+    } finally {
+      setEBusy(false);
     }
   };
 
@@ -190,6 +337,75 @@ function AboutPage() {
             </button>
           </form>
           {msg && <p className="mt-3 text-center text-xs font-bold text-primary">{msg}</p>}
+
+          {pending && (
+            <div className="mt-4 rounded-2xl border border-primary/25 bg-primary-soft/40 p-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-xs font-black text-primary">{t("mineTitle")}</span>
+                {canEdit ? (
+                  <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">
+                    {t("timeLeft")} {mmss(left)}
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-bold text-muted-foreground">{t("expiredNote")}</span>
+                )}
+              </div>
+
+              {editing ? (
+                <div className="space-y-2">
+                  <input value={eTitle} onChange={(e) => setETitle(e.target.value)} placeholder={t("sugTitle")}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <textarea value={eBody} onChange={(e) => setEBody(e.target.value)} rows={4} placeholder={t("sugBody")}
+                    className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+                  <div className="flex gap-2">
+                    <button type="button" onClick={saveEdit} disabled={eBusy || eBody.trim().length < 8}
+                      className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary py-2 text-xs font-bold text-primary-foreground disabled:opacity-50">
+                      {eBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                      {t("saveBtn")}
+                    </button>
+                    <button type="button" onClick={() => { setEditing(false); setEMsg(""); }}
+                      className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground">
+                      {t("cancelBtn")}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <p className="text-sm font-bold text-foreground">{pending.title}</p>
+                  <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-muted-foreground">{pending.body}</p>
+                  {canEdit && (
+                    <div className="mt-3 flex gap-2">
+                      {confirmDel ? (
+                        <>
+                          <span className="flex-1 self-center text-[11px] font-bold text-destructive">{t("confirmDelete")}</span>
+                          <button type="button" onClick={doDelete} disabled={eBusy}
+                            className="rounded-full bg-destructive px-3 py-1.5 text-[11px] font-bold text-destructive-foreground disabled:opacity-50">
+                            {t("yesDelete")}
+                          </button>
+                          <button type="button" onClick={() => setConfirmDel(false)}
+                            className="rounded-full border border-border px-3 py-1.5 text-[11px] font-bold">
+                            {t("cancelBtn")}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button type="button" onClick={startEdit}
+                            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-[11px] font-bold text-foreground">
+                            <Pencil className="h-3 w-3" /> {t("editBtn")}
+                          </button>
+                          <button type="button" onClick={() => setConfirmDel(true)}
+                            className="flex items-center gap-1.5 rounded-full border border-destructive/40 px-3 py-1.5 text-[11px] font-bold text-destructive">
+                            <Trash2 className="h-3 w-3" /> {t("deleteBtn")}
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+              {eMsg && <p className="mt-2 text-center text-[11px] font-bold text-destructive">{eMsg}</p>}
+            </div>
+          )}
         </section>
 
         {/* Approved suggestions */}

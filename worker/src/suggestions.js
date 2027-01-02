@@ -108,6 +108,11 @@ const MSG = {
     tooLong: "الاقتراح طويل أوي — خليه أقصر شوية.",
     rateLimited: "بعته اقتراح قريب، استنى شوية وجرّب تاني.",
     server: "مقدرناش نبعت الاقتراح دلوقتي، جرّب تاني بعد شوية.",
+    badToken: "مش قادرين نتحقق من الاقتراح ده. جرّب من نفس المتصفح اللي بعتّ منه.",
+    expired: "الـ15 دقيقة خلصوا — مبقاش ينفع تعدّل أو تمسح الاقتراح.",
+    notFound: "الاقتراح مش موجود (يمكن اتمسح).",
+    updated: "تم تعديل الاقتراح ✅",
+    deleted: "تم مسح الاقتراح ✅",
   },
 };
 
@@ -130,7 +135,9 @@ export async function handleSuggestionSubmit(request, env, cors) {
   const title = String(payload?.title || "").trim().slice(0, 200);
   const body = String(payload?.body || "").trim();
   const name = String(payload?.name || "").trim().slice(0, 80);
+  const token = String(payload?.token || "").trim();
 
+  if (token.length < 16) return fail(400, "badToken");
   if (body.length < 8) return fail(400, "empty");
   if (body.length > 4000) return fail(400, "tooLong");
 
@@ -150,7 +157,7 @@ export async function handleSuggestionSubmit(request, env, cors) {
   }
 
   const auth = request.headers.get("authorization") || "";
-  const token = auth.replace(/^Bearer\s+/i, "").trim();
+  const bearer = auth.replace(/^Bearer\s+/i, "").trim();
   const key = env.SUPABASE_PUBLISHABLE_KEY;
   if (!env.SUPABASE_URL || !key) return fail(500, "server");
 
@@ -158,10 +165,10 @@ export async function handleSuggestionSubmit(request, env, cors) {
     method: "POST",
     headers: {
       apikey: key,
-      Authorization: `Bearer ${token || key}`,
+      Authorization: `Bearer ${bearer || key}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ p_title: title, p_body: body, p_username: name || null, p_ip: ipHash || null }),
+    body: JSON.stringify({ p_title: title, p_body: body, p_username: name || null, p_ip: ipHash || null, p_token: token }),
   });
 
   let data = null;
@@ -178,8 +185,12 @@ export async function handleSuggestionSubmit(request, env, cors) {
     return fail(502, "server");
   }
 
-  console.log("[suggestions] received", JSON.stringify({ id: data, anon: !token, len: body.length }));
-  return json({ ok: true, id: data, message: MSG[lang].ok }, cors);
+  const row = data && typeof data === "object" ? data : {};
+  console.log("[suggestions] received", JSON.stringify({ id: row.id || null, anon: !auth, len: body.length }));
+  return json(
+    { ok: true, id: row.id || null, expires_at: row.expires_at || null, message: MSG[lang].ok },
+    cors,
+  );
 }
 
 /**
@@ -250,4 +261,116 @@ export function buildSuggestionEmail(rec) {
 </body></html>`;
 
   return { subject, text, html, kind, isSupport, who };
+}
+
+
+function rpcError(res, data) {
+  const detail = String(data?.message || "");
+  if (detail.includes("expired")) return [410, "expired"];
+  if (detail.includes("not_found")) return [404, "notFound"];
+  if (detail.includes("forbidden") || detail.includes("bad_token")) return [403, "badToken"];
+  if (detail.includes("empty_body")) return [400, "empty"];
+  if (detail.includes("too_long")) return [400, "tooLong"];
+  return [502, "server"];
+}
+
+async function callRpc(env, fn, args, bearer) {
+  const key = env.SUPABASE_PUBLISHABLE_KEY;
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${bearer || key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(args),
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {}
+  return { res, data };
+}
+
+/** حالة اقتراح صاحبه — بترجع النص والوقت الباقي لو المفتاح صح. */
+export async function handleSuggestionStatus(request, env, cors) {
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: "badToken", message: MSG.ar.badToken }, cors, 400);
+  }
+  const id = String(payload?.id || "").trim();
+  const token = String(payload?.token || "").trim();
+  if (!id || token.length < 16) {
+    return json({ ok: false, error: "badToken", message: MSG.ar.badToken }, cors, 400);
+  }
+  const auth = request.headers.get("authorization") || "";
+  const bearer = auth.replace(/^Bearer\s+/i, "").trim();
+  const { res, data } = await callRpc(env, "suggestion_status", { p_id: id, p_token: token }, bearer);
+  if (!res.ok) {
+    console.error("[suggestions] status failed", res.status);
+    return json({ ok: false, error: "server", message: MSG.ar.server }, cors, 502);
+  }
+  if (!data?.ok) {
+    const reason = data?.reason === "expired" ? "expired" : data?.reason === "not_found" ? "notFound" : "badToken";
+    return json({ ok: false, error: reason, message: MSG.ar[reason] }, cors, 200);
+  }
+  return json({ ok: true, suggestion: data, message: "" }, cors);
+}
+
+/** تعديل الاقتراح خلال 15 دقيقة. */
+export async function handleSuggestionEdit(request, env, cors) {
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: "badToken", message: MSG.ar.badToken }, cors, 400);
+  }
+  const id = String(payload?.id || "").trim();
+  const token = String(payload?.token || "").trim();
+  const title = String(payload?.title || "").trim().slice(0, 200);
+  const body = String(payload?.body || "").trim();
+  if (!id || token.length < 16) {
+    return json({ ok: false, error: "badToken", message: MSG.ar.badToken }, cors, 400);
+  }
+  if (body.length < 8) return json({ ok: false, error: "empty", message: MSG.ar.empty }, cors, 400);
+  if (body.length > 4000) return json({ ok: false, error: "tooLong", message: MSG.ar.tooLong }, cors, 400);
+
+  const auth = request.headers.get("authorization") || "";
+  const bearer = auth.replace(/^Bearer\s+/i, "").trim();
+  const { res, data } = await callRpc(
+    env,
+    "edit_suggestion",
+    { p_id: id, p_token: token, p_title: title, p_body: body },
+    bearer,
+  );
+  if (!res.ok) {
+    const [status, key] = rpcError(res, data);
+    return json({ ok: false, error: key, message: MSG.ar[key] }, cors, status);
+  }
+  return json({ ok: true, expires_at: data?.expires_at || null, message: MSG.ar.updated }, cors);
+}
+
+/** حذف الاقتراح خلال 15 دقيقة. */
+export async function handleSuggestionDelete(request, env, cors) {
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: "badToken", message: MSG.ar.badToken }, cors, 400);
+  }
+  const id = String(payload?.id || "").trim();
+  const token = String(payload?.token || "").trim();
+  if (!id || token.length < 16) {
+    return json({ ok: false, error: "badToken", message: MSG.ar.badToken }, cors, 400);
+  }
+  const auth = request.headers.get("authorization") || "";
+  const bearer = auth.replace(/^Bearer\s+/i, "").trim();
+  const { res, data } = await callRpc(env, "delete_suggestion", { p_id: id, p_token: token }, bearer);
+  if (!res.ok) {
+    const [status, key] = rpcError(res, data);
+    return json({ ok: false, error: key, message: MSG.ar[key] }, cors, status);
+  }
+  return json({ ok: true, message: MSG.ar.deleted }, cors);
 }
