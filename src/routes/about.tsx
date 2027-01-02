@@ -63,9 +63,6 @@ const L = {
   updatedMsg: { ar: "تم تعديل الاقتراح ✅", en: "Suggestion updated ✅" },
   approvedList: { ar: "مقترحات اعتمدها الفريق", en: "Approved suggestions" },
   mySuggestions: { ar: "اقتراحاتي", en: "My suggestions" },
-  statusApproved: { ar: "معتمد ✓", en: "Approved ✓" },
-  statusPending: { ar: "قيد المراجعة", en: "Under review" },
-  statusDeclined: { ar: "غير معتمد", en: "Declined" },
   empty: { ar: "لا توجد اقتراحات معتمدة بعد — كن أول من يقترح!", en: "No approved suggestions yet — be the first!" },
   anon: { ar: "زائر", en: "Guest" },
   sending: { ar: "جاري الإرسال...", en: "Sending..." },
@@ -278,11 +275,6 @@ function AboutPage() {
   const approved = items.filter((s) => s.status === "approved");
   const mine = items.filter((s) => s.user_id && s.user_id === myId && s.status !== "approved");
 
-  const badge = (status: string) => {
-    if (status === "approved") return "bg-primary/15 text-primary";
-    if (status === "declined") return "bg-destructive/15 text-destructive";
-    return "bg-gold/15 text-gold";
-  };
 
   return (
     <div className="min-h-screen bg-background pb-16" dir={lang === "ar" ? "rtl" : "ltr"}>
@@ -437,9 +429,6 @@ function AboutPage() {
                 <li key={s.id} className="rounded-2xl border border-border bg-background p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-bold text-foreground">{s.title}</span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold ${badge(s.status)}`}>
-                      {s.status === "declined" ? t("statusDeclined") : t("statusPending")}
-                    </span>
                   </div>
                   <p className="mt-1 text-xs leading-6 text-muted-foreground">{s.body}</p>
                 </li>
