@@ -60,40 +60,10 @@ export async function handleSuggestionHook(request, env, cors) {
   const isSupport = kind === "support";
   const typeLabel = isSupport ? "رسالة دعم" : "اقتراح";
 
-  const name = String(rec.username || "").trim() || "بدون اسم";
-  const when = cairo(rec.created_at);
-  const id = String(rec.id || "");
-
-  const subject = isSupport
-    ? "رسالة دعم على صلاتك"
-    : `اقتراح جديد على صلاتك: ${title || "(بدون عنوان)"}`;
-
-  const text = [
-    isSupport ? "وصلت رسالة دعم جديدة لتطبيق صلاتك." : "وصل اقتراح جديد لتطبيق صلاتك.",
-    "",
-    `النوع: ${typeLabel}`,
-    isSupport ? "" : `العنوان: ${title || "(بدون عنوان)"}`,
-    `الاسم: ${name}`,
-    `الوقت: ${when}`,
-    id ? `المعرّف: ${id}` : "",
-    "",
-    isSupport ? "الرسالة:" : "النص:",
-    body || "(فاضي)",
-  ]
-    .filter((l) => l !== "")
-    .join("\n");
-
-  const html = `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#f6f4ee;padding:24px;font-family:system-ui,'Segoe UI',Tahoma,sans-serif">
-  <div style="max-width:560px;margin:0 auto;background:#fffdf7;border:1px solid #e6e1d5;border-radius:18px;padding:22px">
-    <h2 style="margin:0 0 4px;font-size:18px;color:#1f4d3a">${esc(isSupport ? "رسالة دعم على صلاتك" : "اقتراح جديد على صلاتك")}</h2>
-    <p style="margin:0 0 6px;font-size:12px;color:#7a7466">النوع: <strong>${esc(typeLabel)}</strong></p>
-    <p style="margin:0 0 16px;font-size:13px;color:#7a7466">${esc(when)}</p>
-    ${isSupport ? "" : `<p style="margin:0 0 10px;font-size:15px;color:#222"><strong>العنوان:</strong> ${esc(title || "(بدون عنوان)")}</p>`}
-    <p style="margin:0 0 10px;font-size:15px;color:#222"><strong>الاسم:</strong> ${esc(name)}</p>
-    <div style="margin:14px 0 0;padding:14px;background:#f6f4ee;border-radius:12px;font-size:14px;line-height:1.9;color:#222;white-space:pre-wrap">${esc(body || "(فاضي)")}</div>
-    ${id ? `<p style="margin:14px 0 0;font-size:11px;color:#9a937f">ID: ${esc(id)}</p>` : ""}
-  </div>
-</body></html>`;
+  const built = buildSuggestionEmail(rec);
+  const subject = built.subject;
+  const text = built.text;
+  const html = built.html;
 
   const send = () =>
     fetch(RESEND_URL, {
@@ -210,4 +180,74 @@ export async function handleSuggestionSubmit(request, env, cors) {
 
   console.log("[suggestions] received", JSON.stringify({ id: data, anon: !token, len: body.length }));
   return json({ ok: true, id: data, message: MSG[lang].ok }, cors);
+}
+
+/**
+ * بيبني موضوع ونص وHTML الإيميل من صف الاقتراح.
+ * النص الكامل بيدخل زي ما هو، والـHTML بيلفّ السطور الطويلة بدل ما يقطعها.
+ */
+export function buildSuggestionEmail(rec) {
+  const kind = String(rec.kind || "").toLowerCase() === "support" ? "support" : "suggestion";
+  const isSupport = kind === "support";
+  const typeLabel = isSupport ? "رسالة دعم" : "اقتراح";
+
+  const title = String(rec.title || "").trim();
+  const body = String(rec.body || "").trim();
+  const name = String(rec.username || "").trim();
+  const accountEmail = String(rec.account_email || "").trim();
+  const who = accountEmail
+    ? `${name || "بدون اسم"} (مسجل — ${accountEmail})`
+    : name
+      ? `${name} (زائر — من غير حساب)`
+      : "زائر (من غير حساب)";
+
+  const when = cairo(rec.created_at);
+  const id = String(rec.id || "");
+
+  const subject = isSupport
+    ? "رسالة دعم على صلاتك"
+    : `اقتراح جديد على صلاتك: ${title || "(بدون عنوان)"}`;
+
+  const text = [
+    isSupport ? "وصلت رسالة دعم جديدة لتطبيق صلاتك." : "وصل اقتراح جديد لتطبيق صلاتك.",
+    "",
+    `النوع: ${typeLabel}`,
+    isSupport ? "" : `العنوان: ${title || "(بدون عنوان)"}`,
+    `من: ${who}`,
+    `الوقت: ${when}`,
+    id ? `المعرّف: ${id}` : "",
+    "",
+    isSupport ? "الرسالة كاملة:" : "النص كامل:",
+    body || "(فاضي)",
+  ]
+    .filter((l) => l !== "")
+    .join("\n");
+
+  const rows = [
+    ["النوع", typeLabel],
+    isSupport ? null : ["العنوان", title || "(بدون عنوان)"],
+    ["من", who],
+    ["الوقت", when],
+    id ? ["المعرّف", id] : null,
+  ].filter(Boolean);
+
+  const html = `<!doctype html><html dir="rtl" lang="ar"><body style="margin:0;background:#f6f4ee;padding:24px;font-family:system-ui,'Segoe UI',Tahoma,sans-serif">
+  <div style="max-width:600px;margin:0 auto;background:#fffdf7;border:1px solid #e6e1d5;border-radius:18px;padding:22px">
+    <h2 style="margin:0 0 14px;font-size:19px;color:#1f4d3a">${esc(isSupport ? "رسالة دعم على صلاتك" : "اقتراح جديد على صلاتك")}</h2>
+    <table style="width:100%;border-collapse:collapse;margin:0 0 16px;font-size:13.5px;color:#3a3730">
+      ${rows
+        .map(
+          ([k, v]) =>
+            `<tr><td style="padding:5px 0;color:#7a7466;white-space:nowrap;vertical-align:top">${esc(k)}:</td><td style="padding:5px 0 5px 8px;word-break:break-word;overflow-wrap:anywhere">${esc(v)}</td></tr>`,
+        )
+        .join("")}
+    </table>
+    <div style="border-top:1px solid #eee8da;padding-top:14px">
+      <p style="margin:0 0 8px;font-size:13px;color:#7a7466">${isSupport ? "الرسالة كاملة" : "النص كامل"}</p>
+      <div style="font-size:14.5px;line-height:1.95;color:#222;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere">${esc(body || "(فاضي)")}</div>
+    </div>
+  </div>
+</body></html>`;
+
+  return { subject, text, html, kind, isSupport, who };
 }
