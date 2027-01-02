@@ -2,7 +2,7 @@
 //
 // الموقع على GitHub Pages تحت مسار فرعي (/salati-v2/)، فكل رابط بيتحسب
 // بالنسبة لـ scope التسجيل.
-const VERSION = "v64";
+const VERSION = "v65";
 const SHELL_CACHE = `salati-shell-${VERSION}`;
 const ASSET_CACHE = `salati-assets-${VERSION}`;
 
@@ -144,18 +144,64 @@ self.addEventListener("push", (event) => {
     vibrate: [200, 100, 200, 100, 400],
     dir: "rtl",
     lang: "ar",
-    data: { url: scoped(data.url, "."), playAthan: !!data.playAthan },
+    data: {
+      url: scoped(data.url, "."),
+      playAthan: !!data.playAthan,
+      prayer: data.data && data.data.prayer ? data.data.prayer : null,
+      date: data.data && data.data.date ? data.data.date : null,
+      checkin: !!(data.data && data.data.checkin),
+    },
   };
+  if (Array.isArray(data.actions) && data.actions.length) options.actions = data.actions;
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
+// الوركر اللي بيستقبل تسجيل الصلاة من زرار الإشعار.
+const API_BASE = "https://salati-v2.eyad16956.workers.dev";
+
+async function logPrayerFromNotification(meta) {
+  try {
+    const sub = await self.registration.pushManager.getSubscription();
+    if (!sub || !meta.prayer) return false;
+    const res = await fetch(API_BASE + "/api/public/push/log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: sub.endpoint, prayer: meta.prayer, date: meta.date }),
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
 self.addEventListener("notificationclick", (event) => {
+  const meta = event.notification.data || {};
+  const url = meta.url || self.registration.scope;
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || self.registration.scope;
+
+  if (event.action === "done" && meta.prayer) {
+    event.waitUntil(
+      logPrayerFromNotification(meta).then((ok) =>
+        self.registration.showNotification(ok ? "اتسجلت ✅" : "مقدرناش نسجل", {
+          body: ok ? "الصلاة اتسجلت في سجلّك." : "افتح التطبيق وسجّلها.",
+          tag: "salati-checkin-done",
+          icon: scoped(FALLBACK_ICON, FALLBACK_ICON),
+          badge: scoped(FALLBACK_BADGE, FALLBACK_BADGE),
+          dir: "rtl",
+          lang: "ar",
+        }),
+      ),
+    );
+    return;
+  }
+
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
       for (const c of clients) {
-        if ("focus" in c) return c.focus();
+        if ("focus" in c) {
+          if (c.navigate && url && c.url !== url) c.navigate(url).catch(() => {});
+          return c.focus();
+        }
       }
       if (self.clients.openWindow) return self.clients.openWindow(url);
     }),
