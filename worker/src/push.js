@@ -7,8 +7,10 @@ import {
   listSubs,
   normalizePrayers,
   normalizeWird,
+  readLogState,
   readSub,
   validSubscription,
+  writeLogState,
   writeSub,
 } from "./subs.js";
 
@@ -141,3 +143,59 @@ export async function handleTest(request, env, cors) {
 }
 
 export { listSubs };
+
+/** التطبيق بيبعت ملخص سجل الصلوات بعد كل تعديل — عشان إشعار «خلصت؟» يتحسب صح. */
+export async function handleLogState(request, env, cors) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "bad_json" }, cors, 400);
+  }
+  const endpoint = typeof body?.endpoint === "string" ? body.endpoint : "";
+  if (!endpoint) return json({ error: "missing endpoint" }, cors, 400);
+
+  const id = await endpointId(endpoint);
+  const record = await readSub(env, id);
+  if (!record) return json({ error: "not_subscribed" }, cors, 404);
+
+  const state = await writeLogState(env, id, {
+    date: body?.date,
+    prayers: body?.prayers,
+  });
+  return json({ ok: true, state }, cors);
+}
+
+/** قراءة الملخص — التطبيق بيستخدمها لو سجّل من الإشعار وهو مقفول. */
+export async function handleLogStateGet(request, env, cors) {
+  const url = new URL(request.url);
+  const endpoint = url.searchParams.get("endpoint") || "";
+  if (!endpoint) return json({ error: "missing endpoint" }, cors, 400);
+  const id = await endpointId(endpoint);
+  const state = await readLogState(env, id);
+  return json({ ok: true, state }, cors);
+}
+
+/** تسجيل صلاة من زرار الإشعار نفسه (السيرفس وركر بينده هنا). */
+export async function handleLogPrayer(request, env, cors) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "bad_json" }, cors, 400);
+  }
+  const endpoint = typeof body?.endpoint === "string" ? body.endpoint : "";
+  const prayer = typeof body?.prayer === "string" ? body.prayer : "";
+  const date = typeof body?.date === "string" ? body.date.slice(0, 10) : "";
+  if (!endpoint || !prayer) return json({ error: "missing fields" }, cors, 400);
+
+  const id = await endpointId(endpoint);
+  const record = await readSub(env, id);
+  if (!record) return json({ error: "not_subscribed" }, cors, 404);
+
+  const prev = (await readLogState(env, id)) || { date, prayers: {} };
+  const prayers = prev.date === date ? { ...(prev.prayers || {}) } : {};
+  prayers[prayer] = true;
+  const state = await writeLogState(env, id, { date, prayers });
+  return json({ ok: true, state }, cors);
+}

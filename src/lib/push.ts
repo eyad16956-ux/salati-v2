@@ -233,3 +233,40 @@ export async function sendTestPush(): Promise<{ ok: boolean; error?: string }> {
   if (r.ok && r.json?.ok) return { ok: true };
   return { ok: false, error: r.json?.error || "send failed" };
 }
+
+/**
+ * ملخص سجل الصلوات للوركر: عشان إشعار «خلصت <الصلاة>؟» ميبعتش لصلاة مسجّلة.
+ * بيتبعت عند كل تعديل بس، ومش بيرجع أي حاجة مهمة للتطبيق.
+ */
+export async function sendLogState(log: Record<string, Record<string, boolean>>): Promise<void> {
+  try {
+    const sub = await getExistingPushSubscription();
+    if (!sub) return;
+    // دايمًا حالة «النهاردة» — الكرون بيسأل عن صلاة النهاردة بس.
+    const d = new Date();
+    const date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const prayers = log?.[date] || {};
+    await pushRequest("/api/public/push/log-state", { endpoint: sub.endpoint, date, prayers });
+  } catch {}
+}
+
+/** الصلوات اللي اتسجلت من الإشعار وهو مقفول — بنقراها ونضمّها للسجل المحلي. */
+export async function pullLoggedPrayers(): Promise<Record<string, Record<string, boolean>>> {
+  try {
+    const sub = await getExistingPushSubscription();
+    if (!sub) return {};
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), PUSH_TIMEOUT_MS);
+    const res = await fetch(
+      apiUrl(`/api/public/push/log-state?endpoint=${encodeURIComponent(sub.endpoint)}`),
+      { headers: { accept: "application/json" }, signal: ctrl.signal },
+    );
+    clearTimeout(timer);
+    const data = await res.json().catch(() => null);
+    const state = data?.state;
+    if (!state?.date || !state?.prayers) return {};
+    return { [state.date]: state.prayers };
+  } catch {
+    return {};
+  }
+}

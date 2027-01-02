@@ -1,6 +1,15 @@
 import { corsHeaders, json } from "./http.js";
 import { handleChat } from "./chat.js";
-import { handleSettings, handleSubscribe, handleTest, handleUnsubscribe, handleVapidKey } from "./push.js";
+import {
+  handleLogPrayer,
+  handleLogState,
+  handleLogStateGet,
+  handleSettings,
+  handleSubscribe,
+  handleTest,
+  handleUnsubscribe,
+  handleVapidKey,
+} from "./push.js";
 import { runCron } from "./cron.js";
 import { getVapid } from "./vapid-store.js";
 import { countSubs } from "./subs.js";
@@ -36,6 +45,15 @@ export default {
       if (path === "/api/public/push/subscribe") {
         if (request.method === "POST") return await handleSubscribe(request, env, cors);
         if (request.method === "DELETE") return await handleUnsubscribe(request, env, cors);
+      }
+
+      if (path === "/api/public/push/log-state") {
+        if (request.method === "POST") return await handleLogState(request, env, cors);
+        if (request.method === "GET") return await handleLogStateGet(request, env, cors);
+      }
+
+      if (path === "/api/public/push/log" && request.method === "POST") {
+        return await handleLogPrayer(request, env, cors);
       }
 
       if (path === "/api/public/push/settings" && request.method === "POST") {

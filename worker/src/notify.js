@@ -97,3 +97,20 @@ export function prayerNotification(env, { prayer, offset = 0, language }) {
     ...shell(env, { tag: `salati-${prayer}`, language }),
   };
 }
+
+/** إشعار «خلصت <الصلاة>؟» بعد الصلاة بربع ساعة — فيه زرار تسجيل مباشر. */
+export function checkinNotification(env, { prayer, dateKey, language }) {
+  const ar = language !== "en";
+  const label = (ar ? LABELS.ar : LABELS.en)[prayer] || prayer;
+  return {
+    title: ar ? "صلاتك" : "Salati",
+    body: ar ? `خلصت ${label}؟` : `Did you pray ${label}?`,
+    tag: `salati-checkin-${prayer}-${dateKey || ""}`,
+    actions: ar
+      ? [{ action: "done", title: "صليت ✅" }, { action: "later", title: "لسه" }]
+      : [{ action: "done", title: "I prayed ✅" }, { action: "later", title: "Not yet" }],
+    data: { prayer, date: dateKey || "", checkin: true },
+    ...shell(env, { tag: `salati-checkin-${prayer}`, language }),
+    url: appUrl(env, `?tab=tracker&prayer=${prayer}`),
+  };
+}

@@ -84,7 +84,7 @@ import { hijriInfo, getHijriAdjustment, setHijriAdjustment } from "@/lib/hijri";
 import {
   subscribeToPush, unsubscribeFromPush, getExistingPushSubscription,
   loadPrayerPrefs, savePrayerPrefs, updatePushSettings, pushSupported, sendTestPush,
-  PRAYER_KEYS, type PrayerPrefs,
+  PRAYER_KEYS, type PrayerPrefs, sendLogState, pullLoggedPrayers,
 } from "@/lib/push";
 import { syncLog, scheduleLogPush, loadSyncMeta, logDayCount, logStats } from "@/lib/log-sync";
 import { LogBackupButtons } from "@/components/LogBackup";
@@ -393,6 +393,24 @@ function SalahApp() {
     void syncLog().then((r) => {
       if (cancelled) return;
       if (r.restored) setLog(r.log);
+      // صلوات اتسجلت من زرار الإشعار والتطبيق مقفول — بنضمّها للسجل المحلي.
+      void pullLoggedPrayers().then((remote) => {
+        const days = Object.keys(remote || {});
+        if (cancelled || days.length === 0) return;
+        const local = getLog();
+        let changed = false;
+        for (const d of days) {
+          const day = { ...(local[d] || {}) };
+          for (const [p, v] of Object.entries(remote[d] || {})) {
+            if (v && !day[p as keyof typeof day]) {
+              (day as any)[p] = true;
+              changed = true;
+            }
+          }
+          if (changed) local[d] = day;
+        }
+        if (changed) setLog(local);
+      });
       // الأرقام اللي على المتصدرين تتحدّث أول ما التطبيق يفتح
       void pushMyStats();
     });
@@ -542,6 +560,7 @@ function SalahApp() {
     const wasDone = !!log[today]?.[name];
     const next = togglePrayer(today, name);
     setLog(next);
+    void sendLogState(next);
     scheduleLogPush(next);
     scheduleStatsPush();
     if (!wasDone) {

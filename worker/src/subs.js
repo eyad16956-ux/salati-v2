@@ -153,3 +153,27 @@ export function validSubscription(sub) {
       typeof sub.keys?.auth === "string",
   );
 }
+
+/** ملخص سجل الصلوات لجهاز واحد — عشان الكرون يعرف الصلاة اتسجلت ولا لأ. */
+const LOG_PREFIX = "log:";
+
+export async function readLogState(env, id) {
+  try {
+    const raw = await env.SALATI_KV.get(LOG_PREFIX + id, "json");
+    return raw && typeof raw === "object" ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function writeLogState(env, id, state) {
+  const clean = {
+    date: String(state?.date || "").slice(0, 10),
+    prayers: state?.prayers && typeof state.prayers === "object" ? state.prayers : {},
+    updated_at: new Date().toISOString(),
+  };
+  await env.SALATI_KV.put(LOG_PREFIX + id, JSON.stringify(clean), {
+    expirationTtl: 60 * 60 * 24 * 10,
+  });
+  return clean;
+}
