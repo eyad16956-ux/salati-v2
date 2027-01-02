@@ -1,5 +1,5 @@
 import { json } from "./http.js";
-import { testNotification } from "./notify.js";
+import { checkinNotification, testNotification } from "./notify.js";
 import { getVapid, sendPush } from "./vapid-store.js";
 import {
   deleteSub,
@@ -198,4 +198,49 @@ export async function handleLogPrayer(request, env, cors) {
   prayers[prayer] = true;
   const state = await writeLogState(env, id, { date, prayers });
   return json({ ok: true, state }, cors);
+}
+
+/**
+ * تجربة إشعار «خلصت <الصلاة>؟» فورًا — محمي بالسر المشترك، بيبعت لكل الأجهزة المشتركة.
+ * مثال: POST /api/public/push/test-checkin  {"prayer":"fajr"}  + هيدر x-salati-hook
+ */
+export async function handleCheckinTest(request, env, cors) {
+  const secret = String(env.SUGGESTION_HOOK_SECRET || "");
+  const given = request.headers.get("x-salati-hook") || "";
+  if (!secret || given !== secret) return json({ error: "unauthorized" }, cors, 401);
+
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {}
+  const prayer = typeof body?.prayer === "string" ? body.prayer : "fajr";
+
+  const subs = await listSubs(env);
+  if (subs.length === 0) return json({ ok: false, error: "no_subscriptions" }, cors, 404);
+
+  const vapid = await getVapid(env);
+  const date = new Date().toISOString().slice(0, 10);
+  let sent = 0;
+  let failed = 0;
+  for (const { id, record } of subs) {
+    try {
+      const status = await sendPush(
+        vapid,
+        { endpoint: record.endpoint, keys: record.keys },
+        checkinNotification(env, { prayer, dateKey: date, language: record.language }),
+      );
+      if (status === 404 || status === 410) {
+        await deleteSub(env, id);
+        failed += 1;
+      } else if (status >= 200 && status < 300) {
+        sent += 1;
+      } else {
+        failed += 1;
+      }
+    } catch (err) {
+      console.error("[push] checkin test failed:", String(err?.message || err).slice(0, 160));
+      failed += 1;
+    }
+  }
+  return json({ ok: sent > 0, sent, failed, prayer }, cors);
 }

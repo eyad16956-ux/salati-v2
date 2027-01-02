@@ -1,6 +1,7 @@
 import { corsHeaders, json } from "./http.js";
 import { handleChat } from "./chat.js";
 import {
+  handleCheckinTest,
   handleLogPrayer,
   handleLogState,
   handleLogStateGet,
@@ -84,6 +85,10 @@ export default {
       // تنبيه إيميل بالاقتراحات الجديدة — بينده من trigger في الداتابيز، مش من المتصفح.
       if (path === "/api/public/hooks/suggestion" && request.method === "POST") {
         return await handleSuggestionHook(request, env, cors);
+      }
+
+      if (path === "/api/public/push/test-checkin" && request.method === "POST") {
+        return await handleCheckinTest(request, env, cors);
       }
 
       if (path === "/api/health") {
